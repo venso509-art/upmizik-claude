@@ -38,6 +38,11 @@ const FILTERS = [
   { key: "admin", label: "🛡️ Admin sèlman" },
 ] as const;
 
+// Pou rechèch: miniskil, san aksan
+function norm(v: string) {
+  return v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 function when(iso: string) {
   return new Date(iso).toLocaleString("fr-HT", { dateStyle: "short", timeStyle: "short", timeZone: "America/Port-au-Prince" });
 }
@@ -62,13 +67,14 @@ function Panel({ title, subtitle, children }: { title: string; subtitle?: string
   );
 }
 
-export default async function AdminSecurityPage({ searchParams }: { searchParams: { koneksyon?: string } }) {
+export default async function AdminSecurityPage({ searchParams }: { searchParams: { koneksyon?: string; q?: string } }) {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");
 
   const filter = FILTERS.find((f) => f.key === searchParams.koneksyon)?.key ?? "tout";
+  const q = (searchParams.q ?? "").trim().slice(0, 80);
   const since24h = new Date(Date.now() - 86400 * 1000).toISOString();
 
   const { data: admins } = await supabase.rpc("admin_ids");
@@ -82,7 +88,7 @@ export default async function AdminSecurityPage({ searchParams }: { searchParams
   if (filter === "echek") loginQuery = loginQuery.eq("success", false);
   if (filter === "admin") loginQuery = loginQuery.in("user_id", adminIds.length ? adminIds : ["00000000-0000-0000-0000-000000000000"]);
 
-  const [{ data: logins }, { data: audit }, { data: suspicious }, ok24, fail24, { data: accountRows }] = await Promise.all([
+  const [{ data: logins }, { data: audit }, { data: suspicious }, ok24, fail24, accountsRes] = await Promise.all([
     loginQuery.returns<LoginRow[]>(),
     supabase
       .from("audit_log")
@@ -93,10 +99,15 @@ export default async function AdminSecurityPage({ searchParams }: { searchParams
     supabase.rpc("admin_suspicious_logins"),
     supabase.from("login_events").select("id", { count: "exact", head: true }).eq("success", true).gte("created_at", since24h),
     supabase.from("login_events").select("id", { count: "exact", head: true }).eq("success", false).gte("created_at", since24h),
-    // Vid si migration 20261204000000 poko kouri
-    supabase.rpc("admin_accounts", { p_limit: 200 }),
+    supabase.rpc("admin_accounts", { p_limit: 500 }),
   ]);
+  const accountRows = accountsRes.data;
   const accounts = (accountRows ?? []) as Account[];
+  const accountsError = accountsRes.error?.message ?? null;
+  const needle = norm(q);
+  const shownAccounts = needle
+    ? accounts.filter((a) => norm(`${a.display_name} ${a.email} ${a.phone ?? ""}`).includes(needle) || (a.phone ?? "").replace(/\D/g, "").includes(q.replace(/\D/g, "") || "-"))
+    : accounts;
   const accountById = new Map(accounts.map((a) => [a.id, a]));
   const alerts = (suspicious ?? []) as Suspicious[];
   const adminSet = new Set(adminIds);
@@ -115,6 +126,84 @@ export default async function AdminSecurityPage({ searchParams }: { searchParams
       </section>
 
       <div className="mt-6 space-y-6">
+        {/* ===== KONT YO ===== */}
+        <Panel
+          title="👥 Kont yo"
+          subtitle="Tout moun ki enskri: non, imèl, telefòn, lè yo kreye kont lan ak dènye fwa yo konekte. Modpas yo pa vizib: yo chifre, pèsonn pa ka li yo."
+        >
+          <form action="/admin/sekirite" className="mb-4 flex flex-wrap gap-2">
+            {filter !== "tout" && <input type="hidden" name="koneksyon" value={filter} />}
+            <input
+              name="q"
+              defaultValue={q}
+              placeholder="Chache non, imèl oswa telefòn…"
+              className="min-w-0 flex-1 rounded-full border border-zinc-700 bg-zinc-900 px-4 py-2 text-base text-white placeholder:text-zinc-500 focus:border-citron-400 focus:outline-none"
+            />
+            <button className="btn-primary rounded-full px-4 py-2 text-sm font-semibold">Chache</button>
+            {q && (
+              <Link href="/admin/sekirite" className="rounded-full bg-zinc-800 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-700">
+                ✕ Efase
+              </Link>
+            )}
+          </form>
+          <p className="mb-3 text-sm text-zinc-400">
+            {q ? `${shownAccounts.length} rezilta pou « ${q} » (sou ${accounts.length} kont)` : `${accounts.length} kont`} ·{" "}
+            {accounts.filter((a) => a.phone).length} gen telefòn
+          </p>
+          {accountsError ? (
+            <p className="rounded-xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">
+              ❌ Kont yo pa ka chaje: {accountsError}
+            </p>
+          ) : shownAccounts.length === 0 ? (
+            <p className="py-6 text-center text-sm text-zinc-500">{q ? "Pa gen kont ki koresponn ak rechèch sa a." : "Poko gen kont."}</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead className="text-xs uppercase tracking-wider text-zinc-500">
+                  <tr className="border-b border-zinc-800">
+                    <th className="py-2 pr-3 font-medium">Moun nan</th>
+                    <th className="py-2 pr-3 font-medium">Imèl</th>
+                    <th className="py-2 pr-3 font-medium">Telefòn</th>
+                    <th className="py-2 pr-3 font-medium">Enskri</th>
+                    <th className="py-2 font-medium">Dènye koneksyon</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800/70">
+                  {shownAccounts.map((a) => (
+                    <tr key={a.id}>
+                      <td className="py-2.5 pr-3">
+                        <span className="block font-semibold text-white">
+                          {a.display_name}
+                          {adminSet.has(a.id) && <span className="ml-1.5 text-xs text-amber-300">🛡️</span>}
+                        </span>
+                        <span className="text-xs text-zinc-500">
+                          {ROLE_LABEL[a.role] ?? a.role}
+                          {a.status !== "approved" ? ` · ${a.status}` : ""}
+                        </span>
+                      </td>
+                      <td className="py-2.5 pr-3 text-zinc-300">
+                        {a.email}
+                        {!a.email_confirmed && <span className="ml-1.5 text-xs text-amber-300">(poko konfime)</span>}
+                      </td>
+                      <td className="py-2.5 pr-3">
+                        {a.phone ? (
+                          <a href={waLink(a.phone)} target="_blank" rel="noopener noreferrer" className="text-emerald-300 hover:underline">
+                            📱 {a.phone}
+                          </a>
+                        ) : (
+                          <span className="text-zinc-600">—</span>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap py-2.5 pr-3 text-zinc-400">{when(a.created_at)}</td>
+                      <td className="whitespace-nowrap py-2.5 text-zinc-400">{a.last_sign_in_at ? when(a.last_sign_in_at) : "Poko konekte"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Panel>
+
         {/* ===== ALÈT ===== */}
         <Panel title="⚠️ Tantativ sispèk" subtitle="Imèl oswa IP ki gen 5 move modpas oswa plis nan dènye èdtan an.">
           {alerts.length === 0 ? (
@@ -181,61 +270,6 @@ export default async function AdminSecurityPage({ searchParams }: { searchParams
                       <td className="py-2.5 pr-3">{l.success ? <span className="text-emerald-300">✅ Reyisi</span> : <span className="text-red-300">❌ Echwe</span>}</td>
                       <td className="py-2.5 pr-3 font-mono text-xs text-zinc-400">{l.ip ?? "—"}</td>
                       <td className="py-2.5 text-zinc-400">{describeUserAgent(l.user_agent)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Panel>
-
-        {/* ===== KONT YO ===== */}
-        <Panel
-          title="👥 Kont yo"
-          subtitle="Tout moun ki enskri: non, imèl, telefòn, lè yo kreye kont lan ak dènye fwa yo konekte. Modpas yo pa vizib: yo chifre, pèsonn pa ka li yo."
-        >
-          {accounts.length === 0 ? (
-            <p className="py-6 text-center text-sm text-zinc-500">Kouri migration 20261204000000_admin_alerts_accounts.sql pou w wè kont yo.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm">
-                <thead className="text-xs uppercase tracking-wider text-zinc-500">
-                  <tr className="border-b border-zinc-800">
-                    <th className="py-2 pr-3 font-medium">Moun nan</th>
-                    <th className="py-2 pr-3 font-medium">Imèl</th>
-                    <th className="py-2 pr-3 font-medium">Telefòn</th>
-                    <th className="py-2 pr-3 font-medium">Enskri</th>
-                    <th className="py-2 font-medium">Dènye koneksyon</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-800/70">
-                  {accounts.map((a) => (
-                    <tr key={a.id}>
-                      <td className="py-2.5 pr-3">
-                        <span className="block font-semibold text-white">
-                          {a.display_name}
-                          {adminSet.has(a.id) && <span className="ml-1.5 text-xs text-amber-300">🛡️</span>}
-                        </span>
-                        <span className="text-xs text-zinc-500">
-                          {ROLE_LABEL[a.role] ?? a.role}
-                          {a.status !== "approved" ? ` · ${a.status}` : ""}
-                        </span>
-                      </td>
-                      <td className="py-2.5 pr-3 text-zinc-300">
-                        {a.email}
-                        {!a.email_confirmed && <span className="ml-1.5 text-xs text-amber-300">(poko konfime)</span>}
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        {a.phone ? (
-                          <a href={waLink(a.phone)} target="_blank" rel="noopener noreferrer" className="text-emerald-300 hover:underline">
-                            📱 {a.phone}
-                          </a>
-                        ) : (
-                          <span className="text-zinc-600">—</span>
-                        )}
-                      </td>
-                      <td className="whitespace-nowrap py-2.5 pr-3 text-zinc-400">{when(a.created_at)}</td>
-                      <td className="whitespace-nowrap py-2.5 text-zinc-400">{a.last_sign_in_at ? when(a.last_sign_in_at) : "Poko konekte"}</td>
                     </tr>
                   ))}
                 </tbody>
