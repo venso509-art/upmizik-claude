@@ -24,6 +24,7 @@ import { ArtistProfileHero } from "@/components/artist/ArtistProfileHero";
 import { computeTrophies, type TrophyStats } from "@/lib/trophies";
 import { formatPlays } from "@/lib/levels";
 import { RELEASE_LABELS, type ReleaseKind } from "@/lib/releases";
+import { LineIcon } from "@/components/LineIcon";
 
 type Props = { params: { id: string } };
 
@@ -106,12 +107,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // Kat yon seksyon (kolòn bò kote a, ak biyografi a)
-function SideCard({ icon, title, children }: { icon: string; title: string; children: React.ReactNode }) {
+function SideCard({ title, children }: { icon?: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5">
-      <h2 className="flex items-center gap-2 font-bold text-white">
-        <span aria-hidden>{icon}</span> {title}
-      </h2>
+    <section className="rounded-xl bg-zinc-900 p-5">
+      <h2 className="font-bold text-white">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -122,7 +121,7 @@ function Empty({ isOwner, text, cta, href }: { isOwner: boolean; text: string; c
   return isOwner ? (
     <Link
       href={href}
-      className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-citron-400/50 bg-citron-400/5 px-4 py-4 text-sm font-semibold text-citron-300 transition hover:bg-citron-400/10"
+      className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-zinc-700 px-4 py-4 text-sm font-semibold text-zinc-300 transition hover:border-zinc-500 hover:text-white"
     >
       {cta}
     </Link>
@@ -229,7 +228,7 @@ export default async function ArtistPage({ params }: Props) {
   const missing = checklist.filter((c) => !c.done);
 
   const avatarFallback = (
-    <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-fuchsia-600 to-violet-800 text-4xl font-extrabold text-white">
+    <span className="flex h-full w-full items-center justify-center bg-zinc-800 text-4xl font-bold text-zinc-300">
       {initials}
     </span>
   );
@@ -244,10 +243,10 @@ export default async function ArtistPage({ params }: Props) {
               Pwofil ou ranpli <span className="text-citron-300">{percent}%</span>
             </p>
             <div className="h-2 min-w-[8rem] flex-1 overflow-hidden rounded-full bg-zinc-800" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-full rounded-full bg-gradient-to-r from-fuchsia-500 to-citron-400" style={{ width: `${percent}%` }} />
+              <div className="h-full rounded-full bg-citron-400" style={{ width: `${percent}%` }} />
             </div>
             <Link href={missing[0].href} className="text-sm font-medium text-citron-300 hover:text-citron-200">
-              Pwochen: {missing[0].label} →
+              Pwochen: {missing[0].label}
             </Link>
           </div>
         </div>
@@ -262,12 +261,7 @@ export default async function ArtistPage({ params }: Props) {
             className="h-full w-full object-cover"
             fallback={
               // Pa gen kouvèti: gradyan UpMizik ak inisyal atis la an gwo
-              <div className="relative h-full w-full bg-gradient-to-br from-fuchsia-800 via-violet-900 to-zinc-950">
-                <span className="absolute -right-6 top-1/2 -translate-y-1/2 select-none text-[11rem] font-black leading-none text-white/[0.06] sm:text-[16rem]" aria-hidden>
-                  {initials}
-                </span>
-                <span className="absolute -left-20 -top-24 h-80 w-80 rounded-full bg-citron-400/10 blur-3xl" aria-hidden />
-              </div>
+              <div className="h-full w-full bg-zinc-900" />
             }
           />
           {/* Fonse anba a pou tèks la toujou li byen */}
@@ -281,14 +275,14 @@ export default async function ArtistPage({ params }: Props) {
               <div className="relative">
                 {/* Wonn vèt + klike = stati atis la (si l gen stati vivan) */}
                 <StatusRing artist={{ id: artist.id, name, avatarUrl: artist.avatar_url, verified: artist.is_verified }} statusIds={statusIds}>
-                  <div className="h-48 w-48 overflow-hidden rounded-full shadow-[0_0_0_5px_rgba(255,215,0,0.28),0_28px_60px_-12px_rgba(0,0,0,0.75)] ring-4 ring-zinc-950 sm:h-56 sm:w-56 lg:h-64 lg:w-64">
+                  <div className="h-48 w-48 overflow-hidden rounded-full shadow-[0_8px_40px_rgba(0,0,0,0.5)] sm:h-56 sm:w-56 lg:h-64 lg:w-64">
                     <SafeImage src={artist.avatar_url} alt={name} className="h-full w-full object-cover" fallback={avatarFallback} />
                   </div>
                 </StatusRing>
                 <VerifiedCorner show={artist.is_verified} size="xl" position="bottom-2.5 right-2.5 sm:bottom-4 sm:right-4" />
                 {/* An live kounye a: wonn wouj k ap bat + badj LIVE */}
                 {liveId && (
-                  <Link href={`/live/${liveId}`} className="absolute inset-0 rounded-full ring-4 ring-red-600 motion-safe:animate-pulse" aria-label="Gade live la">
+                  <Link href={`/live/${liveId}`} className="absolute inset-0 rounded-full ring-4 ring-red-600" aria-label="Gade live la">
                     <LiveBadge size="md" className="absolute -bottom-2 left-1/2 -translate-x-1/2" />
                   </Link>
                 )}
@@ -306,11 +300,11 @@ export default async function ArtistPage({ params }: Props) {
           />
           <div className="min-w-0 pt-4 sm:pt-0">
             {artist.is_verified && (
-              <p className="inline-flex items-center gap-1 rounded-full bg-[#1D9BF0]/15 px-3 py-1 text-xs font-semibold text-sky-200 ring-1 ring-[#1D9BF0]/40">
+              <p className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-200">
                 <VerifiedBadge className="!ml-0" /> Kont verifye
               </p>
             )}
-            <h1 className="mt-2 break-words text-4xl font-black tracking-tight text-white sm:text-6xl lg:text-7xl">
+            <h1 className="mt-2 break-words text-4xl font-bold tracking-tight text-white sm:text-6xl lg:text-7xl">
               {name}
               {/* Badj la bò kote non an, tankou sou gwo rezo sosyal yo */}
               {artist.is_verified && <VerifiedBadge size="lg" className="ml-2 align-middle" />}
@@ -319,11 +313,11 @@ export default async function ArtistPage({ params }: Props) {
             </h1>
             <p className="mt-3 text-sm text-zinc-300 sm:text-base">
               <span className="font-semibold text-white">{totalPlays.toLocaleString("fr-HT")}</span> ekout total
-              {artist.location && <> · 📍 {artist.location}</>}
+              {artist.location && <> · {artist.location}</>}
             </p>
             {nextLiveAt && (
-              <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-red-600/15 px-3 py-1.5 text-sm text-red-100 ring-1 ring-red-500/40">
-                <span className="h-2 w-2 rounded-full bg-red-500 motion-safe:animate-pulse" />
+              <p className="mt-3 inline-flex items-center gap-2 text-sm text-zinc-300">
+                <span className="h-2 w-2 rounded-full bg-red-500" />
                 <span>
                   Pwochen live:{" "}
                   <span className="font-semibold text-white">
@@ -335,7 +329,7 @@ export default async function ArtistPage({ params }: Props) {
             )}
             {isOwner && !artist.banner_url && (
               <Link href="/pwofil#kouveti" className="mt-3 inline-block text-sm font-medium text-citron-300 hover:text-citron-200">
-                🖼️ Ajoute yon foto kouvèti
+                Ajoute yon foto kouvèti
               </Link>
             )}
           </div>
@@ -350,12 +344,12 @@ export default async function ArtistPage({ params }: Props) {
           />
           {isOwner && !hasSocial && (
             <Link href="/pwofil#lyen" className="rounded-full border border-dashed border-zinc-600 px-4 py-2 text-sm text-zinc-400 hover:text-white">
-              🔗 Ajoute rezo sosyal ou
+              Ajoute rezo sosyal ou
             </Link>
           )}
           {isOwner && (
             <Link href="/pwofil" className="ml-auto hidden rounded-full border border-zinc-700 px-4 py-2 text-sm text-zinc-300 transition hover:text-white sm:inline-block">
-              ✏️ Modifye pwofil
+              Modifye pwofil
             </Link>
           )}
         </div>
@@ -365,19 +359,19 @@ export default async function ArtistPage({ params }: Props) {
           <div className="min-w-0 space-y-10">
             {/* CHANTE AN VEDÈT (atis Pro) */}
             {featured && (
-              <section className="relative overflow-hidden rounded-3xl border border-citron-400/40 bg-gradient-to-br from-citron-400/15 via-zinc-900 to-zinc-950 p-5 sm:p-6">
+              <section className="relative overflow-hidden rounded-xl bg-zinc-900 p-5 sm:p-6">
                 <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
-                  <div className="h-40 w-40 shrink-0 overflow-hidden rounded-2xl bg-zinc-800 shadow-2xl shadow-black/50 sm:h-36 sm:w-36">
+                  <div className="h-40 w-40 shrink-0 overflow-hidden rounded-lg bg-zinc-800 sm:h-36 sm:w-36">
                     {featured.coverUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={featured.coverUrl} alt={featured.title} className="h-full w-full object-cover" />
                     ) : (
-                      <span className="flex h-full items-center justify-center text-5xl">🎵</span>
+                      <span className="flex h-full items-center justify-center text-zinc-500"><LineIcon name="music" className="h-12 w-12" /></span>
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold uppercase tracking-widest text-citron-300">📌 An vedèt</p>
-                    <h2 className="mt-1 break-words text-2xl font-extrabold text-white sm:text-3xl">{featured.title}</h2>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">An vedèt</p>
+                    <h2 className="mt-1 break-words text-2xl font-bold text-white sm:text-3xl">{featured.title}</h2>
                     <p className="mt-1 text-sm text-zinc-400">
                       {formatPlays(plays[featured.id] ?? 0)} ekout{featured.genre ? ` · ${featured.genre}` : ""}
                     </p>
@@ -385,7 +379,7 @@ export default async function ArtistPage({ params }: Props) {
                       <PlayAllButton tracks={[featured, ...tracks.filter((t) => t.id !== featured.id)]} label="Jwe l" />
                       <Link
                         href={`/chante/${featured.id}`}
-                        className="inline-flex items-center rounded-full border border-zinc-700 px-4 py-2.5 text-sm font-medium text-zinc-200 hover:border-citron-400 hover:text-white"
+                        className="inline-flex items-center rounded-full border border-zinc-700 px-4 py-2.5 text-sm font-medium text-zinc-200 hover:border-white hover:text-white"
                       >
                         Wè chante a
                       </Link>
@@ -397,18 +391,18 @@ export default async function ArtistPage({ params }: Props) {
 
             {/* 3. POPILÈ */}
             <section>
-              <h2 className="text-2xl font-extrabold tracking-tight text-white">🔥 Popilè</h2>
+              <h2 className="text-2xl font-bold tracking-tight text-white">Popilè</h2>
               <div className="mt-4">
                 {popular.length > 0 ? (
                   <TrackList tracks={popular} plays={plays} sales={sales} loggedIn={!!user} />
                 ) : (
-                  <div className="rounded-2xl border border-dashed border-zinc-800 px-6 py-10 text-center">
+                  <div className="rounded-xl border border-dashed border-zinc-800 px-6 py-10 text-center">
                     {isOwner ? (
                       <Link href="/upload" className="btn-primary inline-block rounded-full px-6 py-3">
-                        ➕ Pibliye premye chante w
+                        Pibliye premye chante w
                       </Link>
                     ) : (
-                      <p className="text-zinc-300">🎶 Premye chante {name} an ap rive byento. Rete branche!</p>
+                      <p className="text-zinc-300">Premye chante {name} an ap rive byento. Rete branche!</p>
                     )}
                   </div>
                 )}
@@ -416,8 +410,8 @@ export default async function ArtistPage({ params }: Props) {
               {tracks.length > 5 && (
                 <details className="group mt-4">
                   <summary className="cursor-pointer list-none text-sm font-semibold text-zinc-300 hover:text-white">
-                    <span className="group-open:hidden">Wè tout {tracks.length} chante yo ↓</span>
-                    <span className="hidden group-open:inline">Kache ↑</span>
+                    <span className="group-open:hidden">Wè tout {tracks.length} chante yo</span>
+                    <span className="hidden group-open:inline">Kache</span>
                   </summary>
                   <div className="mt-3">
                     <TrackList tracks={tracks} plays={plays} sales={sales} loggedIn={!!user} />
@@ -429,19 +423,19 @@ export default async function ArtistPage({ params }: Props) {
             {/* DISKOGRAFI: EP, Mixtape, Album */}
             {discography.length > 0 && (
               <section>
-                <h2 className="text-2xl font-extrabold tracking-tight text-white">💿 Diskografi</h2>
+                <h2 className="text-2xl font-bold tracking-tight text-white">Diskografi</h2>
                 <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {discography.map((r) => (
                     <li key={r.id}>
-                      <Link href={`/albom/${r.id}`} className="group block rounded-2xl border border-zinc-800 bg-zinc-900/40 p-3 transition hover:border-citron-400/40 hover:bg-zinc-900">
-                        <span className="block aspect-square overflow-hidden rounded-xl">
+                      <Link href={`/albom/${r.id}`} className="group block rounded-lg p-3 transition hover:bg-zinc-900">
+                        <span className="block aspect-square overflow-hidden rounded-md shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
                           <SafeImage
                             src={r.coverUrl}
                             alt={r.title}
                             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                             fallback={
-                              <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-fuchsia-700 to-violet-900 text-4xl">
-                                {RELEASE_LABELS[r.kind].icon}
+                              <span className="flex h-full w-full items-center justify-center bg-zinc-800 text-zinc-500">
+                                <LineIcon name="music" className="h-10 w-10" />
                               </span>
                             }
                           />
@@ -459,14 +453,14 @@ export default async function ArtistPage({ params }: Props) {
 
             {/* 4. BIYOGRAFI: tèks la sou foto atis la, ak yon fon fonse */}
             <section>
-              <h2 className="text-2xl font-extrabold tracking-tight text-white">📖 Biyografi</h2>
-              <div className="relative isolate mt-4 overflow-hidden rounded-3xl border border-zinc-800">
+              <h2 className="text-2xl font-bold tracking-tight text-white">Biyografi</h2>
+              <div className="relative isolate mt-4 overflow-hidden rounded-xl">
                 <div className="absolute inset-0 -z-10">
                   <SafeImage
                     src={artist.avatar_url}
                     alt=""
                     className="h-full w-full scale-110 object-cover opacity-40 blur-[2px]"
-                    fallback={<div className="h-full w-full bg-gradient-to-br from-fuchsia-900/60 to-zinc-950" />}
+                    fallback={<div className="h-full w-full bg-zinc-900" />}
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/85 to-zinc-950/50" />
                 </div>
@@ -474,7 +468,7 @@ export default async function ArtistPage({ params }: Props) {
                   {artist.bio ? (
                     <p className="max-w-2xl whitespace-pre-line break-words text-[15px] leading-relaxed text-zinc-200">{artist.bio}</p>
                   ) : (
-                    <Empty isOwner={isOwner} text={`${name} poko rakonte istwa l. Sa pral vini.`} cta="✍️ Ekri bio w" href="/pwofil#bio" />
+                    <Empty isOwner={isOwner} text={`${name} poko rakonte istwa l. Sa pral vini.`} cta="Ekri bio w" href="/pwofil#bio" />
                   )}
                   <p className="mt-6 text-xs text-zinc-500">Sou UpMizik depi {new Date(artist.created_at).getFullYear()}</p>
                 </div>
@@ -484,21 +478,21 @@ export default async function ArtistPage({ params }: Props) {
 
           {/* ===== 5. KOLÒN BÒ KOTE ===== */}
           <aside className="space-y-4">
-            <SideCard icon="🌟" title="Atis ki enspire m">
+            <SideCard title="Atis ki enspire m">
               {artist.influences ? (
                 <p className="whitespace-pre-line break-words text-sm text-zinc-300">{artist.influences}</p>
               ) : (
-                <Empty isOwner={isOwner} text="Toujou ap chèche enspirasyon 🎧" cta="🌟 Di ki atis ki enspire w" href="/pwofil#mizik" />
+                <Empty isOwner={isOwner} text="Toujou ap chèche enspirasyon." cta="Di ki atis ki enspire w" href="/pwofil#mizik" />
               )}
             </SideCard>
-            <SideCard icon="🎯" title="Vizyon mwen">
+            <SideCard title="Vizyon mwen">
               {artist.vision ? (
                 <p className="whitespace-pre-line break-words text-sm text-zinc-300">{artist.vision}</p>
               ) : (
-                <Empty isOwner={isOwner} text="Vizyon an ap prepare nan estidyo a." cta="🎯 Pataje vizyon w" href="/pwofil#mizik" />
+                <Empty isOwner={isOwner} text="Vizyon an ap prepare nan estidyo a." cta="Pataje vizyon w" href="/pwofil#mizik" />
               )}
             </SideCard>
-            <SideCard icon="🏆" title={earned.length ? `Trofe (${earned.length})` : "Trofe"}>
+            <SideCard title={earned.length ? `Trofe (${earned.length})` : "Trofe"}>
               {earned.length > 0 || (isOwner && allTrophies.length > 0) ? (
                 <>
                   <ul className="grid grid-cols-3 gap-x-2 gap-y-4">
@@ -513,8 +507,8 @@ export default async function ArtistPage({ params }: Props) {
                   {isOwner && earned.length < allTrophies.length && (
                     <details className="group mt-4">
                       <summary className="cursor-pointer list-none text-xs font-semibold text-zinc-400 hover:text-white">
-                        <span className="group-open:hidden">Wè {allTrophies.length - earned.length} trofe pou debloke ↓</span>
-                        <span className="hidden group-open:inline">Kache ↑</span>
+                        <span className="group-open:hidden">Wè {allTrophies.length - earned.length} trofe pou debloke</span>
+                        <span className="hidden group-open:inline">Kache</span>
                       </summary>
                       <ul className="mt-3 space-y-3">
                         {allTrophies
@@ -539,7 +533,7 @@ export default async function ArtistPage({ params }: Props) {
                   )}
                 </>
               ) : isOwner ? (
-                <Empty isOwner text="" cta="➕ Pibliye yon chante pou premye trofe w" href="/upload" />
+                <Empty isOwner text="" cta="Pibliye yon chante pou premye trofe w" href="/upload" />
               ) : (
                 <div className="space-y-3">
                   <p className="text-sm italic text-zinc-400">Premye trofe a tou pre. Sipòte l pou l ka rive!</p>
@@ -549,7 +543,7 @@ export default async function ArtistPage({ params }: Props) {
             </SideCard>
             {totalPlays > 0 && (
               <p className="text-center text-xs text-zinc-500">
-                🎧 {formatPlays(totalPlays)} ekout sou {songs.length} chante
+                {formatPlays(totalPlays)} ekout sou {songs.length} chante
               </p>
             )}
           </aside>

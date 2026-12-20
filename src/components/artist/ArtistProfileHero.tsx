@@ -51,10 +51,10 @@ function Arc({ from, to, className }: { from: number; to: number; className: str
         strokeDasharray={1}
         fill="none"
         stroke="#FFD700"
-        strokeWidth={0.8}
+        strokeOpacity={0.5}
+        strokeWidth={0.6}
         strokeLinecap="round"
         className="motion-safe:animate-orbit-draw"
-        style={{ filter: "drop-shadow(0 0 2px rgba(255,215,0,0.55))" }}
       />
       {/* Ti boul jòn nan 2 bout liy lan */}
       <circle cx={sx} cy={sy} r={1.6} fill="#FFD700" />
@@ -173,19 +173,19 @@ export function ArtistProfileHero({
         const [mx, my] = pt(spread(MOBILE.icons, n, i));
         const cls = `group relative flex h-10 w-10 items-center justify-center rounded-full ring-2 transition duration-300 sm:h-11 sm:w-11 ${
           a.active
-            ? "bg-[#FFD700] text-[#0E0E0E] ring-[#FFD700] shadow-[0_0_18px_rgba(255,215,0,0.55)]"
-            : "bg-[#0B0F1A] text-[#FFD700] ring-[#FFD700]/30 shadow-lg shadow-black/50"
-        } ${a.disabled ? "cursor-default" : "hover:-rotate-6 hover:scale-[1.15] hover:bg-[#FFD700] hover:text-[#0E0E0E] hover:ring-[#FFD700] hover:shadow-[0_0_22px_rgba(255,215,0,0.65)] focus-visible:outline-none focus-visible:ring-[#FFD700] active:scale-95"}`;
+            ? "bg-[#FFD700] text-[#0E0E0E] ring-[#FFD700]"
+            : "bg-[#181818] text-white ring-[#333333]"
+        } ${a.disabled ? "cursor-default" : "hover:scale-110 hover:bg-[#FFD700] hover:text-[#0E0E0E] hover:ring-[#FFD700] focus-visible:outline-none focus-visible:ring-[#FFD700] active:scale-95"}`;
         const inner = (
           <>
             {a.icon}
             {a.badge && (
-              <span className="absolute -right-1.5 -top-1.5 min-w-[1.25rem] rounded-full bg-[#FFD700] px-1 text-center text-[9px] font-black leading-[1.1rem] text-[#0E0E0E] ring-2 ring-[#0B0F1A]">
+              <span className="absolute -right-1.5 -top-1.5 min-w-[1.25rem] rounded-full bg-[#FFD700] px-1 text-center text-[9px] font-bold leading-[1.1rem] text-[#0E0E0E] ring-2 ring-[#0E0E0E]">
                 {a.badge}
               </span>
             )}
             {/* Non aksyon an: anba ikòn nan sou telefòn; yon ti etikèt ki parèt adwat lè w pase sourit la sou òdinatè */}
-            <span className="pointer-events-none absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap text-[10px] font-bold text-zinc-200 [text-shadow:0_1px_4px_rgba(0,0,0,0.8)] sm:left-full sm:top-1/2 sm:ml-3 sm:mt-0 sm:-translate-x-2 sm:-translate-y-1/2 sm:rounded-full sm:bg-[#0B0F1A] sm:px-3 sm:py-1.5 sm:text-xs sm:text-[#FFD700] sm:opacity-0 sm:ring-1 sm:ring-[#FFD700]/30 sm:transition sm:duration-200 sm:[text-shadow:none] sm:group-hover:translate-x-0 sm:group-hover:opacity-100 sm:group-focus-visible:translate-x-0 sm:group-focus-visible:opacity-100">
+            <span className="pointer-events-none absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap text-[10px] font-bold text-zinc-200 [text-shadow:0_1px_4px_rgba(0,0,0,0.8)] sm:left-full sm:top-1/2 sm:ml-3 sm:mt-0 sm:-translate-x-2 sm:-translate-y-1/2 sm:rounded-md sm:bg-[#242424] sm:px-3 sm:py-1.5 sm:text-xs sm:text-white sm:opacity-0 sm:transition sm:duration-200 sm:[text-shadow:none] sm:group-hover:translate-x-0 sm:group-hover:opacity-100 sm:group-focus-visible:translate-x-0 sm:group-focus-visible:opacity-100">
               {a.label}
             </span>
           </>
