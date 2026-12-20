@@ -9,6 +9,9 @@ export const CROSSFADE = 0.6;
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 
+// The audio is an artist upload, so ffmpeg may only read a local file in a plain audio container:
+// no playlists (hls, concat), no network protocols. These match the formats the site accepts.
+export const AUDIO_FORMATS = "mp3,mov,mp4,m4a,3gp,3g2,mj2,wav,flac,ogg,aac,webm,matroska";
 const PATH_RE = /^[0-9a-f-]{36}\/[0-9a-f]{32}\.mp4$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -69,8 +72,9 @@ export function ffmpegArgs({ base, end, audio, out, bar, plan }) {
 
   return [
     "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
-    "-loop", "1", "-framerate", String(FPS), "-t", String(L), "-i", base,
-    "-loop", "1", "-framerate", String(FPS), "-t", String(endLen), "-i", end,
+    "-protocol_whitelist", "file", "-f", "image2", "-loop", "1", "-framerate", String(FPS), "-t", String(L), "-i", base,
+    "-protocol_whitelist", "file", "-f", "image2", "-loop", "1", "-framerate", String(FPS), "-t", String(endLen), "-i", end,
+    "-protocol_whitelist", "file", "-format_whitelist", AUDIO_FORMATS,
     "-ss", String(plan.start), "-t", String(plan.audio), "-i", audio,
     "-filter_complex", filter,
     "-map", "[v]", "-map", "[a]",

@@ -62,5 +62,8 @@ test("ffmpegArgs: fixed codecs, timing and safe inputs", () => {
   assert.match(filter, /min\(t\/12\\,1\)/);
   assert.match(filter, /afade=t=out:st=13\.5:d=1\.5/);
   assert.equal(args.at(-1), "/t/clip.mp4");
-  assert.ok(!args.includes("-protocol_whitelist"));
+  // every input is local-only; the audio may only be a plain audio container
+  assert.equal(args.filter((v) => v === "-protocol_whitelist").length, 3);
+  assert.match(s, /-protocol_whitelist file -format_whitelist [a-z0-9,]+ -ss 30 -t 15 -i \/t\/audio/);
+  assert.ok(!/hls|concat/.test(args[args.indexOf("-format_whitelist") + 1]));
 });
