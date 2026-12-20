@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getLang } from "@/lib/i18n/server";
+import { translateNotification } from "@/lib/i18n/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -16,5 +18,10 @@ export async function GET() {
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
+  if (data) {
+    const lang = getLang();
+    data.title = translateNotification(data.title, lang);
+    data.body = translateNotification(data.body, lang);
+  }
   return NextResponse.json(data ?? {}, { headers: { "Cache-Control": "no-store" } });
 }

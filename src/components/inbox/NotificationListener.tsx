@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Portal } from "@/components/Portal";
 import { useT } from "@/components/LangProvider";
+import { translateNotification } from "@/lib/i18n/notifications";
 
 export type Incoming = { id: string; type: string; title: string; body: string; link: string | null };
 
@@ -121,7 +122,9 @@ function playChime(ctxRef: React.MutableRefObject<AudioContext | null>, type = "
 
 // Kat blan + kare jòn (stil afich UpMizik la). Koulè yo fiks: menm kat la an mòd sonb ak light.
 export function NotificationCard({ n, onClose }: { n: Incoming; onClose: () => void }) {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const title = translateNotification(n.title, lang);
+  const body = translateNotification(n.body, lang);
   return (
     <div
       className="group pointer-events-auto relative w-full max-w-sm rounded-[1.25rem] bg-[#FFFFFF] shadow-[0_18px_45px_-12px_rgba(14, 14, 14,0.55),0_4px_14px_rgba(14, 14, 14,0.18)] ring-1 ring-[#0E0E0E]/5 motion-safe:animate-toast-pop"
@@ -134,9 +137,9 @@ export function NotificationCard({ n, onClose }: { n: Incoming; onClose: () => v
           <span className={`flex ${LOVE.has(n.type) ? "motion-safe:animate-heartbeat" : ""}`}>{ICONS[n.type] ?? BELL}</span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-bold leading-tight text-[#0E0E0E]">{cleanTitle(n.title)}</span>
+          <span className="block truncate text-[15px] font-bold leading-tight text-[#0E0E0E]">{cleanTitle(title)}</span>
           <span className="mt-1 block truncate text-[13px] text-[#64708A]">
-            {n.body ? `${n.body} · ` : ""}{t("kounye a")}
+            {body ? `${body} · ` : ""}{t("kounye a")}
           </span>
         </span>
       </Link>
