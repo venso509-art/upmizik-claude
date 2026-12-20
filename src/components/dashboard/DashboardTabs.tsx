@@ -9,6 +9,7 @@ export function DashboardTabs() {
         tabs={[
           { href: "/dashboard", label: t("Apèsi") },
           { href: "/dashboard/estatistik", label: t("Estatistik") },
+          { href: "/dashboard/streams", label: t("Streams ak lajan") },
           { href: "/dashboard/revni", label: t("Revni mwen") },
           { href: "/dashboard/finans", label: t("Revni & Finans") },
           { href: "/dashboard/revni-live", label: t("Revni live") },
