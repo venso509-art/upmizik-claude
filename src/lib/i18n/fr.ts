@@ -913,4 +913,6 @@ export const FR: Record<string, string> = {
   Kont: "Compte",
   "Gratis pou koute, like ak kòmante.": "Gratuit pour écouter, aimer et commenter.",
   "Mòd klè / sonb": "Mode clair / sombre",
+  "Plis vizibilite sou paj akèy la": "Plus de visibilité sur la page d'accueil",
+  "Parèt sou paj akèy la ak nan notifikasyon vizitè yo": "Mis en avant sur l'accueil et dans les notifications des visiteurs",
 };

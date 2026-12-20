@@ -9,6 +9,7 @@ import { LineIcon } from "@/components/LineIcon";
 import { SONG_SELECT, toTrack, type SongRow } from "@/lib/songs";
 import type { Track } from "@/components/player/PlayerProvider";
 import { useT } from "@/components/LangProvider";
+import { getProArtists } from "@/lib/proPromotion";
 
 // Notifikasyon boost pou VIZITÈ (pa konekte): anlè sit la, menm stil ak notifikasyon like/kòmantè yo.
 // Plizyè boost an menm tan: chak boost gen pwòp notifikasyon li, youn apre lòt, a 1, 4, 7, 10, 15 minit
@@ -120,7 +121,23 @@ export function BoostPopup() {
           avatarUrl: a.avatar_url,
         })),
       ];
-      setQueue(hourShuffle(options));
+      // Avantaj Pro: apre Boost peye yo, chante an vedèt atis Pro yo (oswa pwofil yo)
+      const takenArtists = new Set(options.map((o) => (o.kind === "song" ? o.track.artistId : o.id)));
+      const pros = (await getProArtists(supabase, 20)).filter((a) => !takenArtists.has(a.id));
+      const featIds = pros.map((a) => a.featured_song_id).filter((x): x is string => !!x);
+      const { data: featSongs } = featIds.length
+        ? await supabase.from("songs").select(SONG_SELECT).in("id", featIds).is("archived_at", null).returns<SongRow[]>()
+        : { data: [] as SongRow[] };
+      if (cancelled) return;
+      const featById = new Map((featSongs ?? []).map((s) => [s.id, s]));
+      const proOptions: Pick[] = pros.map((a) => {
+        const song = a.featured_song_id ? featById.get(a.featured_song_id) : undefined;
+        return song
+          ? { kind: "song" as const, track: toTrack(supabase, song), gift: false }
+          : { kind: "artist" as const, id: a.id, name: a.display_name, avatarUrl: a.avatar_url };
+      });
+      // Maksimòm 5 atis Pro pa vizit, pou vizitè yo pa resevwa twòp notifikasyon
+      setQueue([...hourShuffle(options), ...hourShuffle(proOptions).slice(0, 5)]);
     })();
     return () => {
       cancelled = true;

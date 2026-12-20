@@ -6,7 +6,8 @@ import { GENRES, normalizeGenre } from "@/lib/genres";
 import { getTop10, getTop3 } from "@/lib/top";
 import { Top10Section } from "@/components/Top10Section";
 import { AdBanner, type PublicAd } from "@/components/ads/AdBanner";
-import { PromoSection } from "@/components/promos/PromoSection";
+import { PromoSection, type Promo } from "@/components/promos/PromoSection";
+import { getProArtists } from "@/lib/proPromotion";
 import { getActivePromos } from "@/lib/promos";
 import { Top3Section } from "@/components/Top3Section";
 import { ArtistBubbles, type BubbleArtist } from "@/components/ArtistBubbles";
@@ -63,7 +64,7 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
 
   // Vitès: demann ki pa depann youn de lòt yo pati ANSANM (3 vag olye 6+ youn apre lòt)
   // Vag 1: tout sa ki pa bezwen anyen
-  const [{ data: rows }, { data: { user } }, top3, { data: adRows }, promos, { data: feedRows }, { data: popularRows }, { data: boostedRows }, { data: boostedArtists }] = await Promise.all([
+  const [{ data: rows }, { data: { user } }, top3, { data: adRows }, adminPromos, { data: feedRows }, { data: popularRows }, { data: boostedRows }, { data: boostedArtists }, proArtists] = await Promise.all([
     songsQuery.limit(genre ? 24 : 8).returns<SongRow[]>(),
     supabase.auth.getUser(),
     getTop3(supabase),
@@ -83,6 +84,8 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
       .eq("status", "approved")
       .is("archived_at", null)
       .limit(10),
+    // Avantaj Pro: atis Pro yo (melanje chak èdtan) pou pwomosyon sou paj akèy la
+    getProArtists(supabase),
   ]);
   // Mizik boosted yo an premye, epi rès lis la (san doublon)
   const boostedSongs = (boostedRows ?? []).map((s) => ({ ...toTrack(supabase, s), boosted: true }));
@@ -113,6 +116,29 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
     .slice(0, 10)
     .map((a) => ({ id: a.id, title: a.title, imageUrl: supabase.storage.from("ads").getPublicUrl(a.image_path).data.publicUrl }));
 
+  // "Atis pou dekouvri": chwa ekip la an premye; si gen mwens pase 4, atis Pro yo ranpli plas vid yo
+  const featuredIds = proArtists.map((a) => a.featured_song_id).filter((x): x is string => !!x);
+  const { data: featuredRows } = featuredIds.length
+    ? await supabase.from("songs").select("id, title").in("id", featuredIds).is("archived_at", null)
+    : { data: [] as { id: string; title: string }[] };
+  const featuredTitle = new Map((featuredRows ?? []).map((r) => [r.id, r.title]));
+  const promoArtistIds = new Set(adminPromos.map((p) => p.artistId));
+  const proPromos: Promo[] = proArtists
+    .filter((a) => !promoArtistIds.has(a.id) && (a.banner_url || a.avatar_url))
+    .slice(0, Math.max(0, 4 - adminPromos.length))
+    .map((a) => ({
+      id: `pro-${a.id}`,
+      title: (a.featured_song_id && featuredTitle.get(a.featured_song_id)) || t("Atis Pro"),
+      artistId: a.id,
+      artistName: a.display_name,
+      artistVerified: a.is_verified,
+      videoUrl: null,
+      imageUrl: a.banner_url || a.avatar_url,
+      youtubeId: null,
+      youtubeUrl: null,
+    }));
+  const promos = [...adminPromos, ...proPromos];
+
   // Atis moun nan koute plis; si li poko gen istwa, atis ki pi popilè yo
   let bubbles = (myArtists.data ?? []) as BubbleArtist[];
   let bubblesTitle = t("Atis ou koute plis");
@@ -135,7 +161,13 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
     (a) => ({ artist_id: a.id, display_name: a.display_name, avatar_url: a.avatar_url, plays: 0, is_verified: a.is_verified, boosted: true }),
   );
   const boostedArtistIds = new Set(boostedBubbles.map((b) => b.artist_id));
-  bubbles = [...boostedBubbles, ...bubbles.filter((b) => !boostedArtistIds.has(b.artist_id))];
+  // Avantaj Pro: jiska 6 atis Pro (yo chanje chak èdtan) jis apre atis boosted yo
+  const proBubbles: BubbleArtist[] = proArtists
+    .filter((a) => !boostedArtistIds.has(a.id))
+    .slice(0, 6)
+    .map((a) => ({ artist_id: a.id, display_name: a.display_name, avatar_url: a.avatar_url, plays: 0, is_verified: a.is_verified }));
+  const frontIds = new Set([...Array.from(boostedArtistIds), ...proBubbles.map((b) => b.artist_id)]);
+  bubbles = [...boostedBubbles, ...proBubbles, ...bubbles.filter((b) => !frontIds.has(b.artist_id))];
 
   // Vag 3: badj ✓ ak stati vivan (wonn vèt) atis yo nan sèk yo
   const bubbleIds = bubbles.map((b) => b.artist_id);

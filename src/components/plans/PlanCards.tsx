@@ -71,6 +71,7 @@ const COMPARE: { group: string; rows: { label: string; cells: [Cell, Cell, Cell]
       { label: tk("Lyen pwofil kout (upmizik.com/@non)"), cells: [false, false, true] },
       { label: tk("Badj PRO"), cells: [false, false, true] },
       { label: tk("An premye nan lis atis yo"), cells: [false, false, true] },
+      { label: tk("Parèt sou paj akèy la ak nan notifikasyon vizitè yo"), cells: [false, false, true] },
       { label: tk("Badj verifye"), cells: [false, false, tk("Ak 12 mwa")] },
     ],
   },
