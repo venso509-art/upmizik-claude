@@ -57,13 +57,24 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   const fileName = `${safeName(`${artistLine} - ${song.title}`)}.${ext}`;
   const audioUrl = supabase.storage.from("audio").getPublicUrl(song.audio_path).data.publicUrl;
 
-  // Fòma ki pa MP3 (WAV, M4A...): nou pa ka mete tag ID3, nou voye fichye a ak bon non an
-  if (ext !== "mp3") {
-    return NextResponse.redirect(supabase.storage.from("audio").getPublicUrl(song.audio_path, { download: fileName }).data.publicUrl);
-  }
-
+  const disposition = `attachment; filename="${fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(fileName)}`;
   const audioRes = await fetch(audioUrl, { cache: "no-store" });
-  if (!audioRes.ok) return NextResponse.json({ error: "Fichye a pa disponib kounye a. Eseye ankò." }, { status: 502 });
+  if (!audioRes.ok || !audioRes.body) return NextResponse.json({ error: "Fichye a pa disponib kounye a. Eseye ankò." }, { status: 502 });
+
+  // Fòma ki pa MP3 (WAV, M4A...): pa gen tag ID3, men fichye a soti sou upmizik.com ak bon non an
+  // (moun nan pa janm wè lyen depo a)
+  if (ext !== "mp3") {
+    const types: Record<string, string> = { wav: "audio/wav", m4a: "audio/mp4", aac: "audio/aac", flac: "audio/flac", ogg: "audio/ogg" };
+    const length = audioRes.headers.get("content-length");
+    return new NextResponse(audioRes.body, {
+      headers: {
+        "Content-Type": types[ext] ?? "application/octet-stream",
+        ...(length ? { "Content-Length": length } : {}),
+        "Content-Disposition": disposition,
+        "Cache-Control": "private, no-store",
+      },
+    });
+  }
   const audio = stripId3(new Uint8Array(await audioRes.arrayBuffer()));
 
   // Pochèt la (si li pa twò gwo)
@@ -103,7 +114,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     headers: {
       "Content-Type": "audio/mpeg",
       "Content-Length": String(body.length),
-      "Content-Disposition": `attachment; filename="${fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+      "Content-Disposition": disposition,
       "Cache-Control": "private, no-store",
     },
   });
