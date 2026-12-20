@@ -60,19 +60,19 @@ function Bubble({ artist: a, statusIds, liveId, onOpen }: { artist: BubbleArtist
     <>
       {/* Bòdi a: vèt si gen stati pou wè, gri si l deja wè yo, gradyan UpMizik la si pa gen stati */}
       <span
-        className={`relative rounded-full transition group-hover:scale-105 ${
-          liveId ? "bg-red-600 p-[3px] shadow-[0_0_18px_rgba(220,38,38,0.65)] motion-safe:animate-pulse" : hasStatus ? "p-[5px]" : "bg-gradient-to-tr from-amber-400 via-fuchsia-500 to-violet-600 p-[3px]"
+        className={`relative rounded-full transition ${
+          liveId ? "bg-red-600 p-[3px]" : hasStatus ? "p-[5px]" : "bg-gradient-to-tr from-[#FBBF24]/70 via-[#FBBF24]/15 via-40% to-transparent to-75% p-[3px]"
         }`}
       >
         {/* Wonn stati a: yon moso pou chak stati (tankou WhatsApp) */}
         {hasStatus && <SegmentedRing seen={seen} />}
         <span className={`relative block rounded-full bg-zinc-950 ${hasStatus ? "p-[1px]" : "p-[3px]"}`}>
-          <span className="block h-16 w-16 overflow-hidden rounded-full bg-gradient-to-br from-fuchsia-500 to-violet-700">
+          <span className="block h-16 w-16 overflow-hidden rounded-full bg-zinc-800">
             {a.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={a.avatar_url} alt="" className="h-full w-full object-cover" />
             ) : (
-              <span className="flex h-full items-center justify-center text-xl font-extrabold text-white">{a.display_name.charAt(0).toUpperCase()}</span>
+              <span className="flex h-full items-center justify-center text-xl font-semibold text-zinc-300">{a.display_name.charAt(0).toUpperCase()}</span>
             )}
           </span>
         </span>

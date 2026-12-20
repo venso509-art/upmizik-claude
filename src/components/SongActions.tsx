@@ -10,6 +10,7 @@ import { songShareText } from "@/lib/shareMessages";
 import { recordShare, shareLink } from "@/lib/share";
 import { DownloadButton } from "@/components/offline/DownloadButton";
 import type { Track } from "@/components/player/PlayerProvider";
+import { LineIcon } from "@/components/LineIcon";
 
 function YouTubeIcon() {
   return (
@@ -97,21 +98,25 @@ export function SongActions({
       <div className={`flex flex-wrap items-center justify-center md:justify-start ${compact ? "gap-1 md:gap-2" : "gap-2"}`}>
         {typeof plays === "number" && (
           <span className={`inline-flex items-center gap-1 px-1 font-semibold tabular-nums text-zinc-300 ${compact ? "text-xs md:text-sm" : "text-sm"}`} title={`${plays.toLocaleString("fr-HT")} ekout`}>
-            🎧 {plays.toLocaleString("fr-HT")}
+            <LineIcon name="headphones" className="h-3.5 w-3.5 text-zinc-500" /> {plays.toLocaleString("fr-HT")}
           </span>
         )}
         <button
           type="button"
           onClick={toggleLike}
-          className={`${pill} ${liked ? "bg-red-500/15 text-red-300 ring-1 ring-red-400/40" : ""}`}
+          className={`${pill} ${liked ? "text-citron-400" : ""}`}
           aria-pressed={liked}
           aria-label={liked ? "Retire like" : "Like"}
         >
-          {liked ? "❤️" : "🤍"} <span className="tabular-nums">{likeCount}</span>
+          <LineIcon name="heart" className={`h-4 w-4 ${liked ? "fill-current" : ""}`} /> <span className="tabular-nums">{likeCount}</span>
         </button>
         <Link href={`/chante/${songId}#komante`} className={pill} aria-label="Kòmante">
-          💬 <span className="tabular-nums">{extras.commentCount}</span>
+          <LineIcon name="comment" className="h-4 w-4" /> <span className="tabular-nums">{extras.commentCount}</span>
         </Link>
+        <button type="button" onClick={share} className={pill} aria-label={`Pataje (${shareCount} pataj)`}>
+          <LineIcon name="share" className="h-4 w-4" />
+          {copied ? <span>Kopye</span> : shareCount > 0 ? <span className="tabular-nums">{shareCount}</span> : null}
+        </button>
         <DonateButton
           artistId={artistId}
           artistName={artistName}
@@ -126,14 +131,14 @@ export function SongActions({
 
   return (
     <div className="flex flex-wrap items-center gap-0.5">
-      <button type="button" onClick={toggleLike} className={`${cls} ${liked ? "text-fuchsia-400" : ""}`} aria-pressed={liked} aria-label={liked ? "Retire like" : "Like"}>
-        {liked ? "❤️" : "🤍"} <span className="tabular-nums">{likeCount}</span>
+      <button type="button" onClick={toggleLike} className={`${cls} ${liked ? "text-citron-400" : ""}`} aria-pressed={liked} aria-label={liked ? "Retire like" : "Like"}>
+        <LineIcon name="heart" className={`h-4 w-4 ${liked ? "fill-current" : ""}`} /> <span className="tabular-nums">{likeCount}</span>
       </button>
       <Link href={`/chante/${songId}#komante`} className={cls} aria-label="Kòmante">
-        💬 <span className="tabular-nums">{extras.commentCount}</span>
+        <LineIcon name="comment" className="h-4 w-4" /> <span className="tabular-nums">{extras.commentCount}</span>
       </Link>
       <button type="button" onClick={share} className={cls} aria-label={`Pataje (${shareCount} pataj)`}>
-        🔗 {copied ? "Kopye!" : shareCount > 0 ? <span className="tabular-nums">{shareCount}</span> : size === "lg" ? "Pataje" : ""}
+        <LineIcon name="share" className="h-4 w-4" /> {copied ? "Kopye" : shareCount > 0 ? <span className="tabular-nums">{shareCount}</span> : size === "lg" ? "Pataje" : ""}
       </button>
       {track && <DownloadButton track={track} currentUserId={currentUserId} className={cls} showLabel={size === "lg"} />}
       <DonateButton
@@ -141,7 +146,7 @@ export function SongActions({
         artistName={artistName}
         songId={songId}
         songTitle={title}
-        className={`${cls} hover:text-fuchsia-300`}
+        className={`${cls} hover:text-white`}
         label={size === "lg" ? "Don" : undefined}
       />
       {extras.youtubeUrl && (

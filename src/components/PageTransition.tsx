@@ -5,7 +5,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 
 // ===== Tranzisyon ant paj yo (CSS sèlman, san Framer Motion: pi lejè pou telefòn yo) =====
 
-// 1. Paj la parèt dousman epi l glise monte yon ti kras (~0,65 s) chak fwa w chanje paj.
+// 1. Paj la parèt vit epi l glise monte yon ti kras (~0,2 s) chak fwa w chanje paj.
 //    "key" = chemen paj la: React rekreye anvlòp la, kidonk animasyon an rejwe.
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -81,7 +81,7 @@ function TopLoaderInner() {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px]" aria-hidden>
       <div
-        className="h-full rounded-r-full bg-gradient-to-r from-[#0A5C36] via-[#FFD700] to-[#FFE34D] shadow-[0_0_10px_rgba(255,215,0,0.7)] transition-[width,opacity] duration-300 ease-out"
+        className="h-full bg-[#FFD700] transition-[width,opacity] duration-300 ease-out"
         style={{ width: `${progress}%`, opacity: progress >= 100 ? 0 : 1, transitionDelay: progress >= 100 ? "0ms, 150ms" : undefined }}
       />
     </div>

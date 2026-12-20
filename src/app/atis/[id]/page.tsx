@@ -275,8 +275,11 @@ export default async function ArtistPage({ params }: Props) {
               <div className="relative">
                 {/* Wonn vèt + klike = stati atis la (si l gen stati vivan) */}
                 <StatusRing artist={{ id: artist.id, name, avatarUrl: artist.avatar_url, verified: artist.is_verified }} statusIds={statusIds}>
-                  <div className="h-48 w-48 overflow-hidden rounded-full shadow-[0_8px_40px_rgba(0,0,0,0.5)] sm:h-56 sm:w-56 lg:h-64 lg:w-64">
-                    <SafeImage src={artist.avatar_url} alt={name} className="h-full w-full object-cover" fallback={avatarFallback} />
+                  {/* Wònn degrade UpMizik la (jòn ki fonn dousman nan transparan) ozalantou foto a */}
+                  <div className="h-48 w-48 rounded-full bg-gradient-to-tr from-[#FBBF24]/70 via-[#FBBF24]/15 via-40% to-transparent to-75% p-[4px] shadow-[0_8px_40px_rgba(0,0,0,0.5)] sm:h-56 sm:w-56 lg:h-64 lg:w-64">
+                    <div className="h-full w-full overflow-hidden rounded-full border-4 border-zinc-950 bg-zinc-950">
+                      <SafeImage src={artist.avatar_url} alt={name} className="h-full w-full object-cover" fallback={avatarFallback} />
+                    </div>
                   </div>
                 </StatusRing>
                 <VerifiedCorner show={artist.is_verified} size="xl" position="bottom-2.5 right-2.5 sm:bottom-4 sm:right-4" />

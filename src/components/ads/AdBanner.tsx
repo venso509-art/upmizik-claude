@@ -47,12 +47,12 @@ export function AdBanner({ ads }: { ads: PublicAd[] }) {
 
   return (
     <section className="mx-auto max-w-6xl px-4 pt-10" aria-label="Piblisite" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <p className="mb-2 text-[11px] uppercase tracking-widest text-zinc-500">Piblisite</p>
+      <p className="mb-2 text-xs text-zinc-500">Piblisite</p>
       <a
         href={`/pub/${ad.id}`}
         target="_blank"
         rel="noopener sponsored"
-        className="group relative block aspect-[4/1] min-h-[96px] w-full overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900"
+        className="group relative block aspect-[4/1] min-h-[96px] w-full overflow-hidden rounded-xl bg-zinc-900"
         title={ad.title}
       >
         {ads.map((a, i) => (

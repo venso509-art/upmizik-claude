@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { recordShare, shareLink, type ShareKind } from "@/lib/share";
+import { LineIcon } from "@/components/LineIcon";
 
 // Bouton 🔗 Pataje ki montre kantite pataj yo epi ki ogmante kontè a lè moun nan pataje
 export function ShareCountButton({
@@ -37,7 +38,7 @@ export function ShareCountButton({
 
   return (
     <button type="button" onClick={onClick} className={className} aria-label={`Pataje (${count} pataj)`}>
-      🔗 {copied ? "Lyen an kopye!" : count > 0 ? <span className="tabular-nums">{count}</span> : "Pataje"}
+      <LineIcon name="share" className="h-4 w-4" /> {copied ? "Lyen kopye" : count > 0 ? <span className="tabular-nums">{count}</span> : "Pataje"}
     </button>
   );
 }

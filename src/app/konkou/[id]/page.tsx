@@ -81,10 +81,10 @@ export default async function ContestTeamPage({ params }: Props) {
               {!finished && <VoteButton big teamId={t.id} teamName={t.team_name} schoolName={t.school_name} price={contest.vote_price_htg} open={contest.voting_open} />}
               <ShareLinkButton
                 path={`/konkou/${t.id}`}
-                label="📤 Pataje"
+                label="Pataje"
                 title={`${t.team_name} · Konkou Nwèl UpMizik`}
                 text={`🎄 Vote pou ${t.team_name} (${t.school_name}) nan Konkou Chante Nwèl UpMizik!`}
-                className="rounded-full bg-white/10 px-6 py-4 font-bold text-white ring-1 ring-white/25 hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-full bg-white/10 px-6 py-4 font-bold text-white ring-1 ring-white/25 hover:bg-white/20"
               />
             </div>
           </div>

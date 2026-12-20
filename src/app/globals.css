@@ -81,17 +81,19 @@ html.light .amb-waves {
   /* Paj w ap kite a fonn dousman pandan pwochen an ap chaje (PageTransition.tsx).
      Opasite sèlman: yon "transform" ta kase eleman "fixed" nan paj la. */
   main > div {
-    transition: opacity 0.3s ease;
+    transition: opacity 0.15s ease;
   }
+  /* Ti reta: si pwochen paj la chaje vit, ansyen an pa janm pal (pa gen flash) */
   html.page-leaving main > div {
-    opacity: 0.35;
+    opacity: 0.6;
+    transition: opacity 0.2s ease 0.2s;
   }
   /* Fenèt pop-up yo (kado, boost, Pro, enskripsyon...): fon nwa a fonn, kat la glise monte */
   .fixed.inset-0.justify-center:is(.items-end, .items-center):is([class*="bg-black/"]) {
-    animation: up-overlay-in 0.28s ease-out backwards;
+    animation: up-overlay-in 0.2s ease-out backwards;
   }
   .fixed.inset-0.justify-center:is(.items-end, .items-center):is([class*="bg-black/"]) > :first-child:not(.absolute) {
-    animation: up-sheet-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: up-sheet-in 0.26s cubic-bezier(0.2, 0, 0, 1) backwards;
   }
 }
 @keyframes up-overlay-in {
@@ -103,7 +105,7 @@ html.light .amb-waves {
 @keyframes up-sheet-in {
   from {
     opacity: 0;
-    transform: translateY(48px) scale(0.97);
+    transform: translateY(16px) scale(0.98);
   }
   to {
     opacity: 1;

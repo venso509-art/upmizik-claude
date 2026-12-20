@@ -69,10 +69,10 @@ export const HandIcon = ({ className }: P) => (
     <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
   </svg>
 );
+// Pataje: menm flèch koube ak rès sit la (tankou YouTube)
 export const ShareIcon = ({ className }: P) => (
   <svg {...base(className)}>
-    <path d="M15 14l5-5-5-5" />
-    <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
+    <path d="m14 4 7 7.5-7 7.5v-4.2c-5.4 0-8.8 1.6-11.5 5.6.9-5.6 4.3-10.2 11.5-11.2z" />
   </svg>
 );
 export const CloseIcon = ({ className }: P) => (

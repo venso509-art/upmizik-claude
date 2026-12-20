@@ -107,10 +107,10 @@ export default async function ContestPage() {
             </a>
             <ShareLinkButton
               path="/konkou"
-              label="📤 Pataje konkou a"
+              label="Pataje konkou a"
               title={contest.title}
               text={`🎄 ${contest.title}: vote pou lekòl ou sou UpMizik!`}
-              className="rounded-full bg-white/10 px-6 py-3.5 font-bold text-white ring-1 ring-white/25 transition hover:bg-white/20"
+              className="inline-flex items-center gap-2 rounded-full bg-white/10 px-6 py-3.5 font-bold text-white ring-1 ring-white/25 transition hover:bg-white/20"
             />
           </div>
         </div>

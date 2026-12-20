@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import { shareLink } from "@/lib/share";
+import { LineIcon } from "@/components/LineIcon";
 
 // Kopye (oswa pataje sou telefòn) yon lyen sit la: paj don, pwofil atis, pòs...
 export function ShareLinkButton({
   path,
-  label = "🔗 Pataje lyen don an",
+  label = "Pataje lyen don an",
   title = "Sipòte atis sa a sou UpMizik",
   text,
-  className = "rounded-full border border-zinc-700 px-4 py-2 text-sm text-zinc-300 transition hover:border-citron-400 hover:text-white",
+  className = "inline-flex items-center gap-2 rounded-full border border-zinc-700 px-4 py-2 text-sm text-zinc-300 transition hover:border-white hover:text-white",
 }: {
   path: string;
   label?: string;
@@ -32,7 +33,8 @@ export function ShareLinkButton({
       onClick={share}
       className={className}
     >
-      {copied ? "✓ Mesaj ak lyen an kopye" : label}
+      <LineIcon name="share" className="h-4 w-4 shrink-0" />
+      {copied ? "Lyen kopye" : label}
     </button>
   );
 }

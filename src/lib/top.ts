@@ -21,29 +21,19 @@ export async function getTop3(supabase: SupabaseClient): Promise<{ entries: TopE
     };
   }
 
-  const { data: popular } = await supabase
-    .from("songs")
-    .select(SONG_SELECT)
-    .is("archived_at", null)
-    .order("play_count", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(3)
-    .returns<SongRow[]>();
-
+  // Otomatik: menm règ ak Top 10 la (total ekout + stream)
+  const ranked = await rankedSongs(supabase, [], 3);
   return {
     auto: true,
-    entries: (popular ?? []).map((s, i) => ({ position: i + 1, track: toTrack(supabase, s), plays: s.play_count })),
+    entries: ranked.map((r, i) => ({ position: i + 1, track: r.track, plays: r.total })),
   };
 }
 
-export type Top10Entry = { rank: number; track: Track; plays: number; plays30d: number; donationsUsd30d: number };
-
-// Top 10 otomatik (#4 a #13): lòd la soti nan fonksyon SQL top10_songs (ekout + don 30 jou)
-export async function getTop10(supabase: SupabaseClient, excludeIds: string[]): Promise<Top10Entry[]> {
-  const { data: ranked } = await supabase.rpc("top10_songs", { p_exclude: excludeIds });
-  const order = (ranked ?? []) as { song_id: string; plays_30d: number; donations_usd_30d: number }[];
+// Chante yo nan lòd TOTAL ekout + stream (fonksyon SQL top10_songs). total = chif klasman an.
+async function rankedSongs(supabase: SupabaseClient, excludeIds: string[], limit: number) {
+  const { data: ranked } = await supabase.rpc("top10_songs", { p_exclude: excludeIds, p_limit: limit });
+  const order = (ranked ?? []) as { song_id: string; plays: number; streams: number; score: number }[];
   if (order.length === 0) return [];
-
   const { data: rows } = await supabase
     .from("songs")
     .select(SONG_SELECT)
@@ -51,11 +41,16 @@ export async function getTop10(supabase: SupabaseClient, excludeIds: string[]): 
     .is("archived_at", null)
     .returns<SongRow[]>();
   const byId = new Map((rows ?? []).map((s) => [s.id, s]));
-
-  return order.flatMap((r, i) => {
+  return order.flatMap((r) => {
     const s = byId.get(r.song_id);
-    return s
-      ? [{ rank: i + 4, track: toTrack(supabase, s), plays: s.play_count, plays30d: Number(r.plays_30d), donationsUsd30d: Number(r.donations_usd_30d) }]
-      : [];
+    return s ? [{ track: toTrack(supabase, s), plays: Number(r.plays), streams: Number(r.streams), total: Number(r.score) }] : [];
   });
+}
+
+export type Top10Entry = { rank: number; track: Track; plays: number; streams: number; total: number };
+
+// Top 10 otomatik (#4 a #13): total ekout + stream, san Top 3 a
+export async function getTop10(supabase: SupabaseClient, excludeIds: string[]): Promise<Top10Entry[]> {
+  const ranked = await rankedSongs(supabase, excludeIds, 10);
+  return ranked.map((r, i) => ({ rank: i + 4, ...r }));
 }

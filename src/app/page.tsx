@@ -12,7 +12,6 @@ import { Top3Section } from "@/components/Top3Section";
 import { ArtistBubbles, type BubbleArtist } from "@/components/ArtistBubbles";
 import { liveStatusIds } from "@/lib/statuses";
 import { liveNowMap } from "@/lib/liveNow";
-import { Reveal } from "@/components/Reveal";
 import { SONG_SELECT, getSongExtras, toTrack, type SongRow } from "@/lib/songs";
 import { SocialStrip } from "@/components/social/SocialStrip";
 import { withImageUrls, type FeedPost } from "@/lib/posts";
@@ -113,10 +112,10 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
 
   // Atis moun nan koute plis; si li poko gen istwa, atis ki pi popilè yo
   let bubbles = (myArtists.data ?? []) as BubbleArtist[];
-  let bubblesTitle = "🎧 Atis ou koute plis yo";
+  let bubblesTitle = "Atis ou koute plis";
   if (bubbles.length === 0) {
     bubbles = (popularRows ?? []) as BubbleArtist[];
-    bubblesTitle = "🔥 Atis popilè yo";
+    bubblesTitle = "Atis popilè";
   }
   // Atis moun nan swiv yo anvan rès yo
   type FollowRow = { artist_id: string; artist: { display_name: string; avatar_url: string | null; is_verified: boolean } | { display_name: string; avatar_url: string | null; is_verified: boolean }[] | null };
@@ -151,12 +150,11 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
     <>
       {/* ===== HERO: senp, tèks sou fon nwa ===== */}
       <section className="mx-auto max-w-6xl px-4 pb-10 pt-14 md:pb-14 md:pt-20">
-        <p className="text-sm font-medium text-zinc-400">Platfòm mizik 100% ayisyen</p>
-        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl">
+        <h1 className="max-w-3xl text-balance text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl">
           {slogan.text} <span className="text-citron-400">{slogan.hl}</span>
         </h1>
         <p className="mt-5 max-w-xl text-base text-zinc-400 sm:text-lg">
-          Premye platfòm difizyon ayisyen ki konekte atis yo ak fanatik yo dirèkteman. Koute, pataje, epi sipòte atis ou renmen yo.
+          Mizik ayisyen, dirèk soti nan men atis yo. Koute, pataje, epi sipòte atis ou renmen yo.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#nouvo" className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3">
@@ -175,36 +173,36 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
       </section>
 
       {/* ===== SÈK ATIS YO (tankou estati WhatsApp), anba hero a ===== */}
-      <Reveal>
+      <>
         <ArtistBubbles title={bubblesTitle} artists={bubbles} statuses={bubbleStatuses} lives={liveMap} />
         {/* 🎄 Konkou Nwèl: ekip lekòl yo (parèt sèlman lè gen ekip sou sit la) */}
         {contestData?.contest.published && <ContestBubbles teams={contestData.teams} phase={contestData.contest.phase} />}
-      </Reveal>
+      </>
 
       {/* ===== RPA: ATIS POU DEKOUVRI ===== */}
-      <Reveal>
+      <>
         <PromoSection promos={promos} />
-      </Reveal>
+      </>
 
       {/* ===== TOP 3 (admin chwazi) + TOP 10 (otomatik) ===== */}
-      <Reveal>
+      <>
         <Top3Section entries={top3.entries} auto={top3.auto} extras={top3Extras} currentUserId={user?.id ?? null} />
-      </Reveal>
-      <Reveal>
+      </>
+      <>
         <Top10Section entries={top10} />
-      </Reveal>
+      </>
 
       {/* ===== PIBLISITE ===== */}
-      <Reveal>
+      <>
         <AdBanner ads={ads} />
-      </Reveal>
+      </>
 
       {/* ===== DÈNYE CHANTE + FILT JAN MIZIK ===== */}
       <section id="nouvo" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16">
-        <Reveal>
+        <>
           <h2 className="text-2xl font-bold text-white">{genre ?? "Nouvo sou UpMizik"}</h2>
           <p className="mt-1 text-sm text-zinc-400">
-            {genre ? `${songs.length} chante nan jan sa a.` : "Dènye chante atis yo pataje. Chwazi yon jan pou w filtre yo."}
+            {genre ? `${songs.length} chante` : "Dènye chante ki sòti"}
           </p>
 
           {/* Bouton jan mizik yo: yon lyen (?jan=...) pou sèvè a filtre e pou lyen an ka pataje */}
@@ -227,22 +225,19 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
               );
             })}
           </nav>
-        </Reveal>
+        </>
 
         {songs.length > 0 ? (
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {songs.map((song, i) => (
-              <Reveal key={song.id} delay={(i % 4) * 80}>
+            {songs.map((song) => (
+              <div key={song.id}>
                 <SongCard song={song} queue={songs} extras={extras[song.id]} currentUserId={user?.id ?? null} />
-              </Reveal>
+              </div>
             ))}
           </div>
         ) : (
           <div className="mt-8 rounded-2xl border border-dashed border-zinc-800 px-6 py-16 text-center">
             <p className="font-semibold text-white">{genre ? "Poko gen chante nan jan sa a." : "Poko gen chante."}</p>
-            <p className="mt-1 text-sm text-zinc-400">
-              {genre ? "Se ou ki ka premye atis ki pibliye yon chante " + genre + "!" : "Se ou ki ka premye atis ki pataje mizik li sou UpMizik!"}
-            </p>
             {genre && (
               <Link href="/#nouvo" className="mt-6 inline-block rounded-full bg-zinc-800 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-700">
                 Wè tout chante yo
@@ -253,24 +248,22 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
       </section>
 
       {/* ===== POU ATIS YO ===== */}
-      <Reveal as="section" className="mx-auto max-w-6xl px-4 pb-16">
+      <section className="mx-auto max-w-6xl px-4 pb-16">
         <div className="relative overflow-hidden rounded-2xl bg-zinc-900 px-8 py-12 md:px-14">
           <h2 className="relative max-w-xl text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Ou se atis? Fè mond lan tande w.
+            Pibliye mizik ou sou UpMizik
           </h2>
-          <ul className="relative mt-6 space-y-2 text-zinc-300">
-            <li>✓ Upload chante ou yo gratis</li>
-            <li>✓ Pwòp paj atis ou</li>
-            <li>✓ Wè konbyen moun ki koute w</li>
-          </ul>
+          <p className="relative mt-4 max-w-lg text-zinc-400">
+            Mete chante ou yo gratis, jwenn pwòp paj atis ou, epi wè kiyès ki koute w ak konbyen fwa.
+          </p>
           <Link
             href="/enskri?wol=atis"
             className="btn-primary relative mt-8 inline-block rounded-full px-6 py-3"
           >
-            Kreye kont atis ou
+            Kreye kont atis
           </Link>
         </div>
-      </Reveal>
+      </section>
 
       {/* ===== SOSYAL: dènye pòs atis yo ===== */}
       <SocialStrip posts={withImageUrls(supabase, (feedRows ?? []) as FeedPost[])} now={now} />

@@ -88,8 +88,8 @@ function PromoVideo({ id, src, title }: { id: string; src: string; title: string
       <button
         type="button"
         onClick={toggleSound}
-        className={`absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition hover:scale-110 ${
-          muted ? "bg-black/55 text-white ring-1 ring-white/20" : "bg-citron-400 text-zinc-950 shadow-lg shadow-fuchsia-900/50"
+        className={`absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full transition ${
+          muted ? "bg-black/70 text-white" : "bg-citron-400 text-zinc-950"
         }`}
         aria-label={muted ? "Mete son an" : "Koupe son an"}
         aria-pressed={!muted}
@@ -97,12 +97,7 @@ function PromoVideo({ id, src, title }: { id: string; src: string; title: string
       >
         <SpeakerIcon muted={muted} />
       </button>
-      {/* Ti endikasyon "Peze pou tande" anba bouton an, sèlman lè son an koupe */}
-      {muted && (
-        <span className="pointer-events-none absolute right-3 top-14 z-10 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-md">
-          🔇 San son
-        </span>
-      )}
+
     </>
   );
 }
@@ -111,13 +106,13 @@ export function PromoSection({ promos }: { promos: Promo[] }) {
   if (promos.length === 0) return null;
   return (
     <section className="mx-auto max-w-6xl px-4 pt-10">
-      <h2 className="text-2xl font-extrabold tracking-tight text-white">🚀 Atis pou dekouvri</h2>
-      <p className="mt-1 text-sm text-zinc-400">Talan k ap monte ke ekip UpMizik la chwazi pou ou.</p>
+      <h2 className="text-2xl font-bold tracking-tight text-white">Atis pou dekouvri</h2>
+      <p className="mt-1 text-sm text-zinc-400">Chwa ekip UpMizik la</p>
 
       <ul className="-mx-4 mt-6 flex snap-x gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {promos.map((p) => (
           <li key={p.id} className="w-60 shrink-0 snap-start sm:w-64">
-            <div className="group overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/60 transition hover:border-fuchsia-500/50">
+            <div className="group overflow-hidden rounded-lg bg-zinc-900 transition hover:bg-zinc-800">
               <div className="relative aspect-[9/12] bg-zinc-950">
                 {p.videoUrl ? (
                   <PromoVideo id={p.id} src={p.videoUrl} title={p.title} />
@@ -128,9 +123,9 @@ export function PromoSection({ promos }: { promos: Promo[] }) {
                 ) : p.youtubeId && p.youtubeUrl ? (
                   <a href={p.youtubeUrl} target="_blank" rel="noopener noreferrer" className="block h-full" aria-label={`Gade « ${p.title} » sou YouTube`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={youtubeThumbnail(p.youtubeId)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <img src={youtubeThumbnail(p.youtubeId)} alt="" loading="lazy" className="h-full w-full object-cover" />
                     <span className="absolute inset-0 flex items-center justify-center bg-black/25">
-                      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-red-600 text-xl text-white shadow-xl transition group-hover:scale-110">▶</span>
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-white"><svg viewBox="0 0 24 24" className="ml-0.5 h-5 w-5" fill="currentColor" aria-hidden><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" /></svg></span>
                     </span>
                   </a>
                 ) : null}
@@ -142,8 +137,8 @@ export function PromoSection({ promos }: { promos: Promo[] }) {
                   {p.artistName}
                   {p.artistVerified && <VerifiedBadge />}
                 </p>
-                <Link href={`/atis/${p.artistId}`} className="shrink-0 text-xs font-medium text-fuchsia-400 hover:text-fuchsia-300">
-                  Wè paj li →
+                <Link href={`/atis/${p.artistId}`} className="shrink-0 text-xs font-medium text-zinc-400 hover:text-white hover:underline">
+                  Wè paj li
                 </Link>
               </div>
             </div>

@@ -106,7 +106,7 @@ export default async function ReleasePage({ params }: Props) {
             {tracks.length > 0 && <PlayAllButton tracks={tracks} label="Jwe tout" />}
             <ShareLinkButton
               path={`/albom/${release.id}`}
-              label="🔗 Pataje"
+              label="Pataje"
               title={`${release.title} – ${artist?.display_name ?? ""} sou UpMizik`}
               text={releaseShareText(label.label, release.title, artist?.display_name ?? "atis la")}
             />

@@ -148,7 +148,7 @@ export function ArtistProfileHero({
   actions.push({
     key: "share",
     label: copied ? "Lyen kopye ✓" : "Pataje",
-    icon: ICONS.send,
+    icon: <LineIcon name="share" className="h-[18px] w-[18px]" />,
     onClick: async () => {
       if ((await shareLink(share.path, share.title, share.text)) === "copied") {
         setCopied(true);
