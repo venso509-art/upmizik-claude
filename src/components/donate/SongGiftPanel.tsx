@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { GiftType } from "@/lib/live";
 import { FormMessage } from "@/components/auth/ui";
 import { GiftArt, TIER_FRAME, giftPhoto } from "@/components/gifts/GiftArt";
+import type { SentGift } from "@/components/gifts/GiftSentCelebration";
 import { useT } from "@/components/LangProvider";
 import { tk } from "@/lib/i18n/core";
 
@@ -32,7 +33,7 @@ export function SongGiftPanel({
   songId: string | null;
   artistId: string;
   artistName: string;
-  onSent: () => void;
+  onSent: (gift: SentGift) => void;
 }) {
   const { t: tr } = useT();
   const [loading, setLoading] = useState(true);
@@ -78,7 +79,7 @@ export function SongGiftPanel({
     setBusy(false);
     if (err) return setError(err.message.includes("ase kredi") ? "Ou pa gen ase kredi 🪙. Achte kredi sou paj Kredi a." : err.message);
     if (typeof data === "number") setBalance(data);
-    onSent();
+    onSent({ id: pick.id, emoji: pick.emoji, name: pick.name, tier: pick.tier, quantity: qty });
   }
 
   if (loading) return <p className="py-10 text-center text-sm text-zinc-500">{tr("Chajman…")}</p>;
