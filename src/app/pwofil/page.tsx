@@ -6,6 +6,7 @@ import { ProfileForm, type EditableProfile } from "@/components/profile/ProfileF
 import { FeaturedSongPicker } from "@/components/pro/FeaturedSongPicker";
 import { isPro } from "@/lib/pro";
 import { InstallAppButton } from "@/components/InstallAppPrompt";
+import { HandleForm } from "@/components/profile/HandleForm";
 
 export const metadata: Metadata = { title: "Modifye pwofil | UpMizik" };
 
@@ -32,9 +33,9 @@ export default async function ProfilePage() {
   const { data: proRow } = isArtist
     ? await supabase
         .from("profiles")
-        .select("status, pro_until, featured_song_id")
+        .select("status, pro_until, featured_song_id, handle")
         .eq("id", user.id)
-        .maybeSingle<{ status: string; pro_until: string | null; featured_song_id: string | null }>()
+        .maybeSingle<{ status: string; pro_until: string | null; featured_song_id: string | null; handle: string | null }>()
     : { data: null };
   const showPro = !!proRow && proRow.status === "approved";
   const pro = showPro && isPro(proRow.pro_until);
@@ -64,6 +65,7 @@ export default async function ProfilePage() {
             </span>
             <span className="shrink-0 rounded-full bg-citron-400 px-4 py-1.5 text-sm font-semibold text-zinc-950">Plan mwen</span>
           </Link>
+          <HandleForm current={proRow.handle} pro={pro} />
           {pro && <FeaturedSongPicker songs={mySongs ?? []} current={proRow.featured_song_id} />}
         </div>
       )}

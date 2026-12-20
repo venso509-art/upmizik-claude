@@ -45,6 +45,10 @@ const nextConfig = {
     // (sa evite pwoblèm ak modil natif ESLint sou Linux)
     ignoreDuringBuilds: true,
   },
+  // upmizik.com/@non → paj atis la (avantaj Pro: lyen pwofil pa w)
+  async rewrites() {
+    return [{ source: "/@:handle", destination: "/h/:handle" }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },

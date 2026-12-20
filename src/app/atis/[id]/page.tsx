@@ -51,6 +51,7 @@ type Artist = {
   banner_url?: string | null; // foto kouvèti a
   pro_until?: string | null; // Pwofil Pro
   featured_song_id?: string | null;
+  handle?: string | null; // lyen kout upmizik.com/@non (atis Pro)
 };
 
 const BASE_COLUMNS = "id, display_name, bio, avatar_url, created_at, is_verified";
@@ -64,6 +65,7 @@ async function getArtist(id: string): Promise<Artist | null> {
 
   // Si nouvo kolòn yo poko egziste (migration poko kouri), eseye ak mwens kolòn
   for (const columns of [
+    `${BASE_COLUMNS}, ${EXTRA_COLUMNS}, banner_url, tiktok_url, whatsapp_url, pro_until, featured_song_id, handle`,
     `${BASE_COLUMNS}, ${EXTRA_COLUMNS}, banner_url, tiktok_url, whatsapp_url, pro_until, featured_song_id`,
     `${BASE_COLUMNS}, ${EXTRA_COLUMNS}, banner_url, tiktok_url, whatsapp_url`,
     `${BASE_COLUMNS}, ${EXTRA_COLUMNS}, banner_url`,
@@ -305,7 +307,7 @@ export default async function ArtistPage({ params }: Props) {
             initialFollowing={!!myFollow}
             initialCount={Number(followerCount ?? 0)}
             liveId={liveId}
-            share={{ path: `/atis/${artist.id}`, title: `${name} sou UpMizik`, text: artistShareText(name, isOwner) }}
+            share={{ path: artist.handle ? `/@${artist.handle}` : `/atis/${artist.id}`, title: `${name} sou UpMizik`, text: artistShareText(name, isOwner) }}
           />
           <div className="min-w-0 pt-4 sm:pt-0">
             {artist.is_verified && (
