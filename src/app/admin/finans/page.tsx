@@ -5,6 +5,7 @@ import { isAdmin } from "@/lib/admin";
 import { AdminTabs } from "@/components/admin/AdminTabs";
 import { PayoutSettingsForm } from "@/components/admin/PayoutSettingsForm";
 import { WithdrawalQueue, type WithdrawalAdminRow } from "@/components/admin/WithdrawalQueue";
+import { CollaboratorStreamDues, type CollaboratorStreamDue } from "@/components/admin/CollaboratorStreamDues";
 import { formatMicroUSD, microToUsdInput } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Admin: Finans | UpMizik" };
@@ -23,6 +24,7 @@ const ACTION_LABEL: Record<string, string> = {
   "withdrawal.rejected": "Retrè rejte",
   "withdrawal.failed": "Retrè pa pase",
   "withdrawal.paid": "Retrè peye",
+  "withdrawal.collaborator_paid": "Kolaboratè peye",
 };
 
 const SETTING_LABEL: Record<string, string> = {
@@ -55,6 +57,7 @@ function describe(row: AuditRow): string {
   if (row.action.startsWith("streams.")) return `${d.count ?? 0} stream${d.note ? ` · "${d.note}"` : ""}`;
   if (row.action.startsWith("withdrawal."))
     return [
+      d.name ? String(d.name) : "",
       formatMicroUSD(Number(d.amount_micro ?? 0)),
       d.amount_htg ? `${d.amount_htg} HTG a ${d.htg_per_usd}` : "",
       d.reference ? `ref ${d.reference}` : "",
@@ -81,7 +84,11 @@ export default async function AdminFinancePage() {
     supabase.rpc("is_finance_admin"),
     supabase.rpc("admin_finance_audit", { p_limit: 100 }),
   ]);
-  const withdrawalsRes = await supabase.rpc("admin_withdrawals", { p_limit: 100 });
+  const [withdrawalsRes, duesRes] = await Promise.all([
+    supabase.rpc("admin_withdrawals", { p_limit: 100 }),
+    supabase.rpc("admin_collaborator_stream_dues"),
+  ]);
+  const dues = (duesRes.data ?? []) as CollaboratorStreamDue[];
   const withdrawals = (withdrawalsRes.data ?? []) as WithdrawalAdminRow[];
   const openCount = withdrawals.filter((w) => w.status === "pending" || w.status === "approved").length;
 
@@ -108,6 +115,31 @@ export default async function AdminFinancePage() {
           ) : (
             <WithdrawalQueue rows={withdrawals} canAct={canEdit} />
           )}
+        </div>
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+        <h2 className="text-lg font-bold text-white">Kolaboratè pou peye (streams)</h2>
+        <p className="mt-0.5 text-sm text-zinc-500">
+          Pa kolaboratè yo (beatmaker, pwodiktè…) nan lajan streams mwa ki konfime yo. Yon moun parèt yon sèl fwa menm si l nan plizyè chante. Minimòm: menm jan ak atis yo.
+        </p>
+        <div className="mt-5">
+          {duesRes.error ? (
+            <p className="text-sm text-red-300">
+              {duesRes.error.message.includes("admin_collaborator_stream_dues") ? "Fonksyon an poko pare (migration 034)." : duesRes.error.message}
+            </p>
+          ) : (
+            <CollaboratorStreamDues rows={dues} canPay={canEdit} minMicro={Number(s?.min_withdrawal_micro ?? 20000000)} />
+          )}
+        </div>
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+        <h2 className="text-lg font-bold text-white">Ekspòte (CSV)</h2>
+        <div className="mt-4 flex flex-wrap gap-2 text-sm">
+          <a href="/admin/finans/csv?type=withdrawals" className="rounded-lg border border-zinc-700 px-4 py-2 text-zinc-200 transition hover:border-zinc-500">Retrè USD yo</a>
+          <a href="/admin/finans/csv?type=closes" className="rounded-lg border border-zinc-700 px-4 py-2 text-zinc-200 transition hover:border-zinc-500">Fèmen mwa yo</a>
+          <a href="/admin/finans/csv?type=collaborators" className="rounded-lg border border-zinc-700 px-4 py-2 text-zinc-200 transition hover:border-zinc-500">Kolaboratè yo</a>
         </div>
       </section>
 

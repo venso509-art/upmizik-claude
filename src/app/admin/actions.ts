@@ -190,3 +190,36 @@ export async function withdrawalAction(
   revalidatePath("/admin/finans");
   return { ok: true };
 }
+
+// ---------- Payouts phase 5c: pay a collaborator their stream share (finance admin) ----------
+export async function payCollaborator(
+  key: string,
+  htgPerUsd: number,
+  reference: string,
+  expectedMicro: number,
+): Promise<{ error?: string; ok?: boolean }> {
+  if (!/^[0-9a-f]{32}$/.test(key)) return { error: "Kolaboratè a pa bon." };
+  if (!Number.isSafeInteger(expectedMicro) || expectedMicro <= 0) return { error: "Montan an pa bon." };
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
+  const { error } = await supabase.rpc("admin_pay_collaborator", {
+    p_key: key,
+    p_htg_per_usd: htgPerUsd,
+    p_reference: reference,
+    p_expected_micro: expectedMicro,
+  });
+  if (error) {
+    const m = error.message;
+    if (m.includes("paused")) return { error: "Retrè yo sispann (Paramèt). Relanse yo anvan w peye." };
+    if (m.includes("HTG rate")) return { error: "To HTG a pa bon (ant 50 ak 500)." };
+    if (m.includes("reference")) return { error: m.includes("Already") ? "Referans sa a deja itilize pou kolaboratè sa a." : "Mete referans tranzaksyon an." };
+    if (m.includes("minimum")) return { error: "Montan an poko rive minimòm lan." };
+    if (m.includes("amount due changed")) return { error: "Montan an chanje depi w louvri paj la. Rechaje paj la epi verifye anvan w peye." };
+    if (m.includes("Nothing is due")) return { error: "Pa gen anyen pou peye kolaboratè sa a ankò." };
+    if (m.includes("no phone")) return { error: "Kolaboratè sa a pa gen telefòn oswa metòd. Mande atis la ajoute yo nan pataj chante a." };
+    return { error: financeError(error) };
+  }
+  revalidatePath("/admin/finans");
+  return { ok: true };
+}
