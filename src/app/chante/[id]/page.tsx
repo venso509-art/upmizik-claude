@@ -1,4 +1,5 @@
 import { FeaturingLinks } from "@/components/FeaturingLinks";
+import { tk } from "@/lib/i18n/core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,6 +14,7 @@ import { isAdmin } from "@/lib/admin";
 import { LineIcon } from "@/components/LineIcon";
 import { RELEASE_LABELS, type ReleaseKind } from "@/lib/releases";
 import { BuyButton } from "@/components/sales/BuyButton";
+import { getT } from "@/lib/i18n/server";
 
 type Props = { params: { id: string } };
 
@@ -31,12 +33,14 @@ async function getSong(id: string) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const t = getT();
   const song = await getSong(params.id);
-  if (!song) return { title: "Chante pa jwenn | UpMizik" };
+  if (!song) return { title: `${t("Chante pa jwenn")} | UpMizik` };
   return { title: `${song.title} – ${toTrack(createClient(), song).artistName} | UpMizik` };
 }
 
 export default async function SongPage({ params }: Props) {
+  const t = getT();
   const song = await getSong(params.id);
   if (!song) notFound();
 
@@ -77,7 +81,7 @@ export default async function SongPage({ params }: Props) {
           )}
         </div>
         <div className="min-w-0">
-          <p className="text-sm font-medium text-zinc-400">{release ? "Chante" : "Single"}</p>
+          <p className="text-sm font-medium text-zinc-400">{release ? t("Chante") : t("Single")}</p>
           {release && (
             <Link
               href={`/albom/${release.id}`}
@@ -95,11 +99,11 @@ export default async function SongPage({ params }: Props) {
             </Link>
             <FeaturingLinks artists={extras[song.id]?.featuring} className="font-semibold text-white" />
             {track.genre && <> · {track.genre}</>} · {formatDuration(track.durationSeconds)} ·{" "}
-            {song.play_count.toLocaleString("fr-HT")} ekout
-            {typeof relRow?.streams === "number" && relRow.streams > 0 && <> · {relRow.streams.toLocaleString("fr-HT")} streams</>}
+            {t("{n} ekout", { n: song.play_count.toLocaleString("fr-HT") })}
+            {typeof relRow?.streams === "number" && relRow.streams > 0 && <> · {t("{n} stream", { n: relRow.streams.toLocaleString("fr-HT") })}</>}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
-            <PlayAllButton tracks={[track]} label="Jwe" />
+            <PlayAllButton tracks={[track]} label={tk("Jwe")} />
             <SongActions
               songId={song.id}
               title={track.title}
@@ -118,7 +122,7 @@ export default async function SongPage({ params }: Props) {
             ) : null}
           </div>
           {projectOnly && !owned && user?.id !== song.artist_id && (
-            <p className="mt-3 text-xs text-zinc-500">Chante sa a vann sèlman ak tout pwojè « {saleRel?.title} » a.</p>
+            <p className="mt-3 text-xs text-zinc-500">{t("Chante sa a vann sèlman ak tout pwojè « {title} » a.", { title: saleRel?.title ?? "" })}</p>
           )}
         </div>
       </section>
@@ -129,7 +133,7 @@ export default async function SongPage({ params }: Props) {
           comments={comments}
           currentUserId={user?.id ?? null}
           canModerate={user?.id === song.artist_id || admin}
-          placeholder="Kisa w panse de chante sa a?"
+          placeholder={t("Kisa w panse de chante sa a?")}
         />
       </div>
     </div>

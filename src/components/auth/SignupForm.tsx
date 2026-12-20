@@ -1,5 +1,6 @@
 "use client";
 
+import { tk } from "@/lib/i18n/core";
 import Link from "next/link";
 import { useState } from "react";
 import { useFormState } from "react-dom";
@@ -12,15 +13,17 @@ import { formatUSD } from "@/lib/donations";
 import { useSettings } from "@/components/SettingsProvider";
 import { ArtistSignupModal } from "@/components/registration/ArtistSignupModal";
 import { ReferralField } from "./ReferralField";
+import { useT } from "@/components/LangProvider";
 
 const roles = [
-  { value: "listener", icon: "🎧", label: "Koutè", hint: "Mwen vle koute mizik" },
-  { value: "artist", icon: "🎤", label: "Atis", hint: "Mwen vle pataje mizik mwen" },
+  { value: "listener", icon: "🎧", label: tk("Koutè"), hint: tk("Mwen vle koute mizik") },
+  { value: "artist", icon: "🎤", label: tk("Atis"), hint: tk("Mwen vle pataje mizik mwen") },
 ] as const;
 
 const pinClass = `${inputClass} tracking-[0.5em]`;
 
 export function SignupForm({ initialRole = "listener", referral = "" }: { initialRole?: "listener" | "artist"; referral?: string }) {
+  const { t } = useT();
   const [state, formAction] = useFormState(signup, undefined);
   const settings = useSettings();
   const [role, setRole] = useState<"listener" | "artist">(initialRole);
@@ -33,9 +36,9 @@ export function SignupForm({ initialRole = "listener", referral = "" }: { initia
     const pin = String(fd.get("pin") ?? "");
     const pwProblem = passwordProblem(String(fd.get("password") ?? ""));
     if (pwProblem) return setLocalError(pwProblem);
-    if (String(fd.get("phone") ?? "").replace(/\D/g, "").length < 8) return setLocalError("Mete yon nimewo telefòn/WhatsApp valid.");
-    if (!/^\d{4,6}$/.test(pin)) return setLocalError("PIN nan dwe gen 4 a 6 chif.");
-    if (pin !== fd.get("pin_confirm")) return setLocalError("2 PIN yo pa menm.");
+    if (String(fd.get("phone") ?? "").replace(/\D/g, "").length < 8) return setLocalError(tk("Mete yon nimewo telefòn/WhatsApp valid."));
+    if (!/^\d{4,6}$/.test(pin)) return setLocalError(tk("PIN nan dwe gen 4 a 6 chif."));
+    if (pin !== fd.get("pin_confirm")) return setLocalError(tk("2 PIN yo pa menm."));
     setLocalError(undefined);
     setArtistInfo(fd);
   }
@@ -56,7 +59,7 @@ export function SignupForm({ initialRole = "listener", referral = "" }: { initia
         className="space-y-5"
       >
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-zinc-300">Kisa w ye?</legend>
+          <legend className="mb-2 text-sm font-medium text-zinc-300">{t("Kisa w ye?")}</legend>
           <div className="grid grid-cols-2 gap-3">
             {roles.map((r) => (
               <label
@@ -72,8 +75,8 @@ export function SignupForm({ initialRole = "listener", referral = "" }: { initia
                   className="sr-only"
                 />
                 <span className="block text-3xl">{r.icon}</span>
-                <span className="mt-1 block font-semibold text-white">{r.label}</span>
-                <span className="block text-xs text-zinc-400">{r.hint}</span>
+                <span className="mt-1 block font-semibold text-white">{t(r.label)}</span>
+                <span className="block text-xs text-zinc-400">{t(r.hint)}</span>
                 {r.value === "artist" && (
                   <span className="mt-1.5 block text-[11px] font-medium text-fuchsia-300">
                     Frè enskripsyon: {formatUSD(settings.registrationFeeUsd)}
@@ -84,31 +87,31 @@ export function SignupForm({ initialRole = "listener", referral = "" }: { initia
           </div>
         </fieldset>
 
-        <Field label={isArtist ? "Non atis ou" : "Non"}>
-          <input name="display_name" required maxLength={80} placeholder="Egz: Ti Jo" className={inputClass} />
+        <Field label={isArtist ? t("Non atis ou") : t("Non")}>
+          <input name="display_name" required maxLength={80} placeholder={t("Egz: Ti Jo")} className={inputClass} />
         </Field>
         {isArtist && (
-          <Field label="📱 Telefòn / WhatsApp">
-            <input name="phone" type="tel" required autoComplete="tel" placeholder="Egz: +509 3412 3456" className={inputClass} />
+          <Field label={t("Telefòn / WhatsApp")}>
+            <input name="phone" type="tel" required autoComplete="tel" placeholder={t("Egz: +509 3412 3456")} className={inputClass} />
           </Field>
         )}
         {isArtist && (
-          <Field label="📍 Zòn ou (l ap parèt sou paj atis ou)">
+          <Field label={t("Zòn ou (l ap parèt sou paj atis ou)")}>
             <LocationSelect required />
           </Field>
         )}
         {isArtist && <ReferralField initial={referral} />}
-        <Field label="Imèl">
-          <input name="email" type="email" required autoComplete="email" placeholder="ou@egzanp.com" className={inputClass} />
+        <Field label={t("Imèl")}>
+          <input name="email" type="email" required autoComplete="email" placeholder={t("ou@egzanp.com")} className={inputClass} />
         </Field>
-        <Field label="Modpas (pou konekte)">
-          <PasswordField placeholder="Egz: Konpa2026 (lèt ak chif)" showStrength />
+        <Field label={t("Modpas (pou konekte)")}>
+          <PasswordField placeholder={t("Egz: Konpa2026 (lèt ak chif)")} showStrength />
         </Field>
 
         {isArtist && (
           <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-            <p className="text-sm font-semibold text-white">🔐 PIN retrè</p>
-            <p className="mt-0.5 text-xs text-zinc-500">4 a 6 chif. W ap bezwen l pou konfime chak fwa w retire lajan. Pa pataje l ak pèsonn.</p>
+            <p className="text-sm font-semibold text-white">{t("PIN retrè")}</p>
+            <p className="mt-0.5 text-xs text-zinc-500">{t("4 a 6 chif. W ap bezwen l pou konfime chak fwa w retire lajan. Pa pataje l ak pèsonn.")}</p>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <input
                 name="pin"
@@ -118,8 +121,8 @@ export function SignupForm({ initialRole = "listener", referral = "" }: { initia
                 required
                 pattern="\d{4,6}"
                 maxLength={6}
-                placeholder="PIN"
-                aria-label="PIN"
+                placeholder={t("PIN")}
+                aria-label={t("PIN")}
                 className={pinClass}
               />
               <input
@@ -130,8 +133,8 @@ export function SignupForm({ initialRole = "listener", referral = "" }: { initia
                 required
                 pattern="\d{4,6}"
                 maxLength={6}
-                placeholder="Konfime"
-                aria-label="Konfime PIN nan"
+                placeholder={t("Konfime")}
+                aria-label={t("Konfime PIN nan")}
                 className={pinClass}
               />
             </div>
@@ -139,12 +142,12 @@ export function SignupForm({ initialRole = "listener", referral = "" }: { initia
         )}
 
         <FormMessage error={localError ?? state?.error} />
-        <SubmitButton>{isArtist ? "Kontinye →" : "Kreye kont mwen"}</SubmitButton>
+        <SubmitButton>{isArtist ? t("Kontinye →") : t("Kreye kont mwen")}</SubmitButton>
 
         <p className="text-center text-sm text-zinc-400">
           Ou gen yon kont deja?{" "}
           <Link href="/konekte" className="font-medium text-fuchsia-400 hover:text-fuchsia-300">
-            Konekte
+            {t("Konekte")}
           </Link>
         </p>
       </form>

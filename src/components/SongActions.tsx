@@ -11,6 +11,7 @@ import { recordShare, shareLink } from "@/lib/share";
 import { DownloadButton } from "@/components/offline/DownloadButton";
 import type { Track } from "@/components/player/PlayerProvider";
 import { LineIcon } from "@/components/LineIcon";
+import { useT } from "@/components/LangProvider";
 
 function YouTubeIcon() {
   return (
@@ -51,6 +52,7 @@ export function SongActions({
   plays?: number;
   compact?: boolean; // kat Top 3 etwat sou telefòn (#2, #3)
 }) {
+  const { t } = useT();
   const router = useRouter();
   const [liked, setLiked] = useState(extras.liked);
   const [likeCount, setLikeCount] = useState(extras.likeCount);
@@ -106,23 +108,23 @@ export function SongActions({
           onClick={toggleLike}
           className={`${pill} ${liked ? "text-citron-400" : ""}`}
           aria-pressed={liked}
-          aria-label={liked ? "Retire like" : "Like"}
+          aria-label={liked ? t("Retire like") : t("Like")}
         >
           <LineIcon name="heart" className={`h-4 w-4 ${liked ? "fill-current" : ""}`} /> <span className="tabular-nums">{likeCount}</span>
         </button>
-        <Link href={`/chante/${songId}#komante`} className={pill} aria-label="Kòmante">
+        <Link href={`/chante/${songId}#komante`} className={pill} aria-label={t("Kòmante")}>
           <LineIcon name="comment" className="h-4 w-4" /> <span className="tabular-nums">{extras.commentCount}</span>
         </Link>
         <button type="button" onClick={share} className={pill} aria-label={`Pataje (${shareCount} pataj)`}>
           <LineIcon name="share" className="h-4 w-4" />
-          {copied ? <span>Kopye</span> : shareCount > 0 ? <span className="tabular-nums">{shareCount}</span> : null}
+          {copied ? <span>{t("Kopye")}</span> : shareCount > 0 ? <span className="tabular-nums">{shareCount}</span> : null}
         </button>
         <DonateButton
           artistId={artistId}
           artistName={artistName}
           songId={songId}
           songTitle={title}
-          label="Sipòte"
+          label={t("Sipòte")}
           className={`btn-support inline-flex items-center rounded-full ${compact ? "gap-1 px-2.5 py-1 text-xs md:gap-1.5 md:px-3.5 md:py-1.5 md:text-sm" : "gap-1.5 px-3.5 py-1.5 text-sm"}`}
         />
       </div>
@@ -131,14 +133,14 @@ export function SongActions({
 
   return (
     <div className="flex flex-wrap items-center gap-0.5">
-      <button type="button" onClick={toggleLike} className={`${cls} ${liked ? "text-citron-400" : ""}`} aria-pressed={liked} aria-label={liked ? "Retire like" : "Like"}>
+      <button type="button" onClick={toggleLike} className={`${cls} ${liked ? "text-citron-400" : ""}`} aria-pressed={liked} aria-label={liked ? t("Retire like") : t("Like")}>
         <LineIcon name="heart" className={`h-4 w-4 ${liked ? "fill-current" : ""}`} /> <span className="tabular-nums">{likeCount}</span>
       </button>
-      <Link href={`/chante/${songId}#komante`} className={cls} aria-label="Kòmante">
+      <Link href={`/chante/${songId}#komante`} className={cls} aria-label={t("Kòmante")}>
         <LineIcon name="comment" className="h-4 w-4" /> <span className="tabular-nums">{extras.commentCount}</span>
       </Link>
       <button type="button" onClick={share} className={cls} aria-label={`Pataje (${shareCount} pataj)`}>
-        <LineIcon name="share" className="h-4 w-4" /> {copied ? "Kopye" : shareCount > 0 ? <span className="tabular-nums">{shareCount}</span> : size === "lg" ? "Pataje" : ""}
+        <LineIcon name="share" className="h-4 w-4" /> {copied ? t("Kopye") : shareCount > 0 ? <span className="tabular-nums">{shareCount}</span> : size === "lg" ? t("Pataje") : ""}
       </button>
       {track && <DownloadButton track={track} currentUserId={currentUserId} className={cls} showLabel={size === "lg"} />}
       <DonateButton
@@ -147,7 +149,7 @@ export function SongActions({
         songId={songId}
         songTitle={title}
         className={`${cls} hover:text-white`}
-        label={size === "lg" ? "Don" : undefined}
+        label={size === "lg" ? t("Don") : undefined}
       />
       {extras.youtubeUrl && (
         <a
@@ -155,7 +157,7 @@ export function SongActions({
           target="_blank"
           rel="noopener noreferrer"
           className={`${cls} hover:text-red-500`}
-          aria-label="Gade sou YouTube"
+          aria-label={t("Gade sou YouTube")}
         >
           <YouTubeIcon /> {size === "lg" && "YouTube"}
         </a>

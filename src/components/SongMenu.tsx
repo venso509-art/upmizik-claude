@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/LangProvider";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LineIcon, type LineIconName } from "@/components/LineIcon";
@@ -12,6 +13,7 @@ type Song = { id: string; title: string; artistId: string; artistName: string };
 // Bouton ⋯ bò kote yon chante: Pataje, Voye kado, Wè chante a, Wè paj atis la
 export function SongMenu({ song, className = "" }: { song: Song; className?: string }) {
   const [open, setOpen] = useState(false);
+  const { t } = useT();
   const [donate, setDonate] = useState(false);
   const [copied, setCopied] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -56,19 +58,19 @@ export function SongMenu({ song, className = "" }: { song: Song; className?: str
         type="button"
         onClick={() => setOpen((o) => !o)}
         className={`flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-zinc-800 hover:text-white ${open ? "bg-zinc-800 text-white" : "text-zinc-400"}`}
-        aria-label={`Plis opsyon pou ${song.title}`}
+        aria-label={t("Plis opsyon pou {title}", { title: song.title })}
         aria-haspopup="menu"
         aria-expanded={open}
       >
         <LineIcon name="more" className="h-5 w-5" />
       </button>
 
-      {copied && <span className="absolute right-full top-1/2 mr-2 -translate-y-1/2 whitespace-nowrap rounded bg-zinc-800 px-2 py-1 text-xs text-white">Lyen kopye</span>}
+      {copied && <span className="absolute right-full top-1/2 mr-2 -translate-y-1/2 whitespace-nowrap rounded bg-zinc-800 px-2 py-1 text-xs text-white">{t("Lyen kopye")}</span>}
 
       {open && (
         <div role="menu" className="absolute right-0 top-full z-30 mt-1 w-52 rounded-md bg-zinc-800 p-1 shadow-[0_16px_24px_rgba(0,0,0,0.5)]">
           <button type="button" role="menuitem" onClick={share} className={item}>
-            <Row icon="share" label="Pataje" />
+            <Row icon="share" label={t("Pataje")} />
           </button>
           <button
             type="button"
@@ -79,16 +81,16 @@ export function SongMenu({ song, className = "" }: { song: Song; className?: str
             }}
             className={item}
           >
-            <Row icon="gift" label="Voye kado" />
+            <Row icon="gift" label={t("Voye kado")} />
           </button>
           <Link href={`/chante/${song.id}`} role="menuitem" className={item} onClick={() => setOpen(false)}>
-            <Row icon="music" label="Wè chante a" />
+            <Row icon="music" label={t("Wè chante a")} />
           </Link>
           <Link href={`/chante/${song.id}#komante`} role="menuitem" className={item} onClick={() => setOpen(false)}>
-            <Row icon="comment" label="Kòmante" />
+            <Row icon="comment" label={t("Kòmante")} />
           </Link>
           <Link href={`/atis/${song.artistId}`} role="menuitem" className={item} onClick={() => setOpen(false)}>
-            <Row icon="user" label="Wè paj atis la" />
+            <Row icon="user" label={t("Wè paj atis la")} />
           </Link>
         </div>
       )}

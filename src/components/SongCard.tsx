@@ -9,6 +9,7 @@ import { BoostBadge } from "@/components/boost/BoostBadge";
 import type { SongExtras } from "@/lib/songs";
 import { formatPlays } from "@/lib/levels";
 import { LineIcon } from "@/components/LineIcon";
+import { useT } from "@/components/LangProvider";
 
 export function SongCard({
   song,
@@ -21,6 +22,7 @@ export function SongCard({
   extras: SongExtras;
   currentUserId: string | null;
 }) {
+  const { t } = useT();
   const { current, isPlaying, playTrack } = usePlayer();
   const isCurrent = current?.id === song.id;
 
@@ -34,7 +36,7 @@ export function SongCard({
         type="button"
         onClick={() => playTrack(song, queue)}
         className="block w-full text-left"
-        aria-label={`${isCurrent && isPlaying ? "Poz" : "Jwe"} ${song.title}`}
+        aria-label={`${isCurrent && isPlaying ? t("Poz") : t("Jwe")} ${song.title}`}
       >
         <div className="relative aspect-square overflow-hidden rounded-md bg-zinc-800 shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
           {song.coverUrl ? (
@@ -49,7 +51,7 @@ export function SongCard({
           {typeof song.playCount === "number" && (
             <span
               className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-zinc-950/80 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white"
-              title={`${song.playCount.toLocaleString("fr-HT")} ekout`}
+              title={t("{n} ekout", { n: song.playCount.toLocaleString("fr-HT") })}
             >
               <svg viewBox="0 0 24 24" className="h-3 w-3 text-zinc-300" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden>
                 <path d="M3 14v-2a9 9 0 0 1 18 0v2" strokeLinecap="round" />

@@ -1,3 +1,5 @@
+"use client";
+
 import { PostLikeButton } from "@/components/social/PostLikeButton";
 import { ShareCountButton } from "@/components/ShareCountButton";
 import { postShareText } from "@/lib/shareMessages";
@@ -6,6 +8,7 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { VerifiedCorner } from "@/components/VerifiedCorner";
 import { daysLeft, daysLeftLabel, linkInfo, timeAgo, type FeedPost } from "@/lib/posts";
 import { LineIcon } from "@/components/LineIcon";
+import { useT } from "@/components/LangProvider";
 
 // Transfòme lyen yo (https://...) an lyen ki ka klike
 function Linkified({ text }: { text: string }) {
@@ -97,6 +100,7 @@ export function PostCard({
   shareCount?: number;
   currentUserId?: string | null;
 }) {
+  const { t } = useT();
   const left = daysLeft(post.expires_at, now);
   // Kontè a vin jòn lè pòs la prèske disparèt
   const tone = left <= 3 ? "text-amber-300" : "text-zinc-500";
@@ -113,11 +117,11 @@ export function PostCard({
             {post.artist_verified && <VerifiedBadge />}
           </Link>
           <p className="text-xs text-zinc-500">
-            <time dateTime={post.created_at}>{timeAgo(post.created_at, now)}</time>
+            <time dateTime={post.created_at}>{timeAgo(post.created_at, now, t)}</time>
           </p>
         </div>
         <span className={`shrink-0 text-xs tabular-nums ${tone}`} title="Pòs yo disparèt otomatikman lè tan yo fini">
-          {daysLeftLabel(post.expires_at, now)}
+          {daysLeftLabel(post.expires_at, now, t)}
         </span>
       </header>
       <p className="mt-4 whitespace-pre-line break-words text-[15px] leading-relaxed text-zinc-200">

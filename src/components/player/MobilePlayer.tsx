@@ -1,5 +1,6 @@
 "use client";
 
+import { tk } from "@/lib/i18n/core";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Portal } from "@/components/Portal";
@@ -7,8 +8,9 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { usePlayer } from "./PlayerProvider";
 import { VinylDisc } from "./VinylDisc";
 import { ChevronDownIcon, NextIcon, PauseIcon, PlayIcon, PrevIcon, RepeatIcon, ShuffleIcon, Skip10Icon } from "./PlayerIcons";
+import { useT } from "@/components/LangProvider";
 
-const REPEAT_LABEL = { off: "Youn apre lòt", all: "Tout lis la an bouk", one: "Chante sa a an bouk" } as const;
+const REPEAT_LABEL = { off: tk("Youn apre lòt"), all: tk("Tout lis la an bouk"), one: tk("Chante sa a an bouk") } as const;
 
 export function formatTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -19,6 +21,7 @@ export function formatTime(seconds: number) {
 
 // Ba pwogrè ou ka glise ak dwèt ou (pou avanse oswa rekile nan chante a)
 function SeekBar({ big = false }: { big?: boolean }) {
+  const { t } = useT();
   const { currentTime, duration, seek } = usePlayer();
   const [dragValue, setDragValue] = useState<number | null>(null);
   const value = dragValue ?? currentTime;
@@ -52,13 +55,14 @@ function SeekBar({ big = false }: { big?: boolean }) {
           setDragValue(null);
         }}
         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-        aria-label="Avanse oswa rekile nan chante a"
+        aria-label={t("Avanse oswa rekile nan chante a")}
       />
     </div>
   );
 }
 
 function PlayButton({ size }: { size: "md" | "lg" }) {
+  const { t } = useT();
   const { isPlaying, isLoading, toggle } = usePlayer();
   return (
     <button
@@ -67,7 +71,7 @@ function PlayButton({ size }: { size: "md" | "lg" }) {
       className={`relative flex shrink-0 items-center justify-center rounded-full bg-white text-zinc-950 shadow-lg shadow-black/40 transition active:scale-95 ${
         size === "lg" ? "h-[72px] w-[72px]" : "h-11 w-11"
       }`}
-      aria-label={isPlaying ? "Poz" : "Jwe"}
+      aria-label={isPlaying ? t("Poz") : t("Jwe")}
     >
       {/* Ti alo ki respire pandan mizik la ap jwe */}
       {isPlaying && <span className="absolute -inset-1.5 rounded-full ring-2 ring-white/25 motion-safe:animate-pulse" aria-hidden />}
@@ -84,6 +88,7 @@ function PlayButton({ size }: { size: "md" | "lg" }) {
 
 // Ba lektè sou TELEFÒN: CD k ap woule, non chante a, ⏪10 ▶ 10⏩, ak yon ba pou glise. Tape l = gwo ekran.
 export function MobilePlayerBar() {
+  const { t } = useT();
   const { current, isPlaying, isLoading, error, currentTime, duration, seek, close, promoted } = usePlayer();
   const [open, setOpen] = useState(false);
   if (!current) return null;
@@ -94,18 +99,18 @@ export function MobilePlayerBar() {
       <div className="px-3 pb-2 pt-1">
         <SeekBar />
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setOpen(true)} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label="Louvri lektè a">
+          <button type="button" onClick={() => setOpen(true)} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={t("Louvri lektè a")}>
             <VinylDisc coverUrl={current.coverUrl} spinning={isPlaying} className="h-12 w-12" />
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold text-white">{current.title}</span>
-              <span className={`block truncate text-xs ${error ? "text-red-400" : "text-zinc-400"}`}>{error ?? (isLoading ? "Ap chaje…" : `${promoted ? "🔥 Rekòmande · " : ""}${current.artistName}`)}</span>
+              <span className={`block truncate text-xs ${error ? "text-red-400" : "text-zinc-400"}`}>{error ?? (isLoading ? t("Ap chaje…") : `${promoted ? "🔥 Rekòmande · " : ""}${current.artistName}`)}</span>
             </span>
           </button>
-          <button type="button" onClick={() => skip(-10)} className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-200 active:scale-90" aria-label="Rekile 10 segonn">
+          <button type="button" onClick={() => skip(-10)} className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-200 active:scale-90" aria-label={t("Rekile 10 segonn")}>
             <Skip10Icon direction="back" className="h-6 w-6" />
           </button>
           <PlayButton size="md" />
-          <button type="button" onClick={() => skip(10)} className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-200 active:scale-90" aria-label="Avanse 10 segonn">
+          <button type="button" onClick={() => skip(10)} className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-200 active:scale-90" aria-label={t("Avanse 10 segonn")}>
             <Skip10Icon direction="forward" className="h-6 w-6" />
           </button>
           {/* ✕: kanpe mizik la epi kache ba a */}
@@ -113,7 +118,7 @@ export function MobilePlayerBar() {
             type="button"
             onClick={close}
             className="-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-zinc-400 ring-1 ring-white/10 active:scale-90"
-            aria-label="Fèmen lektè a"
+            aria-label={t("Fèmen lektè a")}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" className="h-4 w-4" aria-hidden>
               <path d="M6 6l12 12M18 6 6 18" />
@@ -128,6 +133,7 @@ export function MobilePlayerBar() {
 
 // Gwo ekran "Kounye a ap jwe" (telefòn)
 function NowPlaying({ onClose }: { onClose: () => void }) {
+  const { t } = useT();
   const { current, isPlaying, error, currentTime, duration, hasNext, next, prev, seek, repeatMode, cycleRepeat, shuffle, toggleShuffle } = usePlayer();
 
   useEffect(() => {
@@ -146,7 +152,7 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
 
   return (
     <Portal>
-      <div className="force-dark fixed inset-0 z-[80] flex flex-col overflow-hidden bg-zinc-950 text-white sm:hidden" role="dialog" aria-modal="true" aria-label="Kounye a ap jwe">
+      <div className="force-dark fixed inset-0 z-[80] flex flex-col overflow-hidden bg-zinc-950 text-white sm:hidden" role="dialog" aria-modal="true" aria-label={t("Kounye a ap jwe")}>
         {/* Fon: poster la flou */}
         {current.coverUrl && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -155,10 +161,10 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-zinc-950/70 to-zinc-950" aria-hidden />
 
         <div className="relative flex items-center justify-between px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
-          <button type="button" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/10" aria-label="Fèmen">
+          <button type="button" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/10" aria-label={t("Fèmen")}>
             <ChevronDownIcon />
           </button>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">Kounye a ap jwe</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">{t("Kounye a ap jwe")}</p>
           <span className="h-10 w-10" />
         </div>
 
@@ -183,14 +189,14 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="mt-5 flex items-center justify-between">
-            <button type="button" onClick={prev} className="flex h-12 w-12 items-center justify-center rounded-full text-white/90 active:scale-90" aria-label="Chante anvan">
+            <button type="button" onClick={prev} className="flex h-12 w-12 items-center justify-center rounded-full text-white/90 active:scale-90" aria-label={t("Chante anvan")}>
               <PrevIcon className="h-7 w-7" />
             </button>
-            <button type="button" onClick={() => skip(-10)} className="flex h-12 w-12 items-center justify-center rounded-full text-white/90 active:scale-90" aria-label="Rekile 10 segonn">
+            <button type="button" onClick={() => skip(-10)} className="flex h-12 w-12 items-center justify-center rounded-full text-white/90 active:scale-90" aria-label={t("Rekile 10 segonn")}>
               <Skip10Icon direction="back" className="h-8 w-8" />
             </button>
             <PlayButton size="lg" />
-            <button type="button" onClick={() => skip(10)} className="flex h-12 w-12 items-center justify-center rounded-full text-white/90 active:scale-90" aria-label="Avanse 10 segonn">
+            <button type="button" onClick={() => skip(10)} className="flex h-12 w-12 items-center justify-center rounded-full text-white/90 active:scale-90" aria-label={t("Avanse 10 segonn")}>
               <Skip10Icon direction="forward" className="h-8 w-8" />
             </button>
             <button
@@ -198,7 +204,7 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
               onClick={next}
               disabled={!hasNext}
               className="flex h-12 w-12 items-center justify-center rounded-full text-white/90 active:scale-90 disabled:opacity-30"
-              aria-label="Pwochen chante"
+              aria-label={t("Pwochen chante")}
             >
               <NextIcon className="h-7 w-7" />
             </button>
@@ -212,15 +218,15 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
               className={`flex items-center gap-1.5 rounded-full px-3 py-2 font-semibold transition ${shuffle ? "bg-citron-400/15 text-citron-300" : "text-white/60 hover:text-white"}`}
               aria-pressed={shuffle}
             >
-              <ShuffleIcon className="h-5 w-5" /> {shuffle ? "Melanje: wi" : "Melanje"}
+              <ShuffleIcon className="h-5 w-5" /> {shuffle ? t("Melanje: wi") : t("Melanje")}
             </button>
             <button
               type="button"
               onClick={cycleRepeat}
               className={`flex items-center gap-1.5 rounded-full px-3 py-2 font-semibold transition ${repeatMode !== "off" ? "bg-citron-400/15 text-citron-300" : "text-white/60 hover:text-white"}`}
-              aria-label={`Fason jwe: ${REPEAT_LABEL[repeatMode]}`}
+              aria-label={t("Fason jwe: {mode}", { mode: t(REPEAT_LABEL[repeatMode]) })}
             >
-              <RepeatIcon one={repeatMode === "one"} className="h-5 w-5" /> {REPEAT_LABEL[repeatMode]}
+              <RepeatIcon one={repeatMode === "one"} className="h-5 w-5" /> {t(REPEAT_LABEL[repeatMode])}
             </button>
           </div>
         </div>

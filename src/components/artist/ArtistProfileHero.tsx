@@ -7,6 +7,7 @@ import { compact, useFollow } from "@/components/FollowButton";
 import { DonateModal } from "@/components/donate/DonateModal";
 import { LineIcon } from "@/components/LineIcon";
 import { shareLink } from "@/lib/share";
+import { useT } from "@/components/LangProvider";
 
 // ===== Tèt pwofil atis la: gwo foto wonn + yon liy jòn koube ak ti ikòn wonn sou li =====
 // - Òdinatè: liy lan koube sou bò dwat foto a, ikòn yo youn anba lòt (non an parèt lè w pase sourit la).
@@ -102,14 +103,15 @@ export function ArtistProfileHero({
   photo: React.ReactNode;
   artistId: string;
   artistName: string;
-  tracks: Track[]; // chante yo nan lòd pou "Koute" (popilè yo an premye)
-  pro: boolean; // "Abone" se pou atis Pro sèlman
+  tracks: Track[]; // chante yo nan lòd pou t("Koute") (popilè yo an premye)
+  pro: boolean; // t("Abone") se pou atis Pro sèlman
   userId: string | null;
   initialFollowing: boolean;
   initialCount: number;
   liveId?: string | null;
   share: { path: string; title: string; text: string };
 }) {
+  const { t } = useT();
   const { current, isPlaying, playTrack, toggle } = usePlayer();
   const follow = useFollow(artistId, userId, initialFollowing, initialCount);
   const [donateOpen, setDonateOpen] = useState(false);
@@ -121,7 +123,7 @@ export function ArtistProfileHero({
   if (tracks.length > 0) {
     actions.push({
       key: "play",
-      label: playingThis ? "Poz" : "Koute",
+      label: playingThis ? t("Poz") : t("Koute"),
       icon: playingThis ? ICONS.pause : ICONS.play,
       active: playingThis,
       onClick: () => (playingThis ? toggle() : playTrack(tracks[0], tracks)),
@@ -133,10 +135,10 @@ export function ArtistProfileHero({
       isOwner
         ? { key: "follow", label: `${count} abone`, icon: <LineIcon name="user" />, badge: count, disabled: true }
         : !userId
-          ? { key: "follow", label: "Abone", icon: <LineIcon name="user" />, badge: count, href: "/konekte" }
+          ? { key: "follow", label: t("Abone"), icon: <LineIcon name="user" />, badge: count, href: "/konekte" }
           : {
               key: "follow",
-              label: follow.error ?? (follow.following ? "Abone ✓" : "Abone"),
+              label: follow.error ?? (follow.following ? t("Abone") : t("Abone")),
               icon: follow.following ? ICONS.check : <LineIcon name="user" />,
               active: follow.following,
               badge: count,
@@ -144,10 +146,10 @@ export function ArtistProfileHero({
             },
     );
   }
-  actions.push({ key: "gift", label: "Voye kado", icon: <LineIcon name="gift" />, onClick: () => setDonateOpen(true) });
+  actions.push({ key: "gift", label: t("Voye kado"), icon: <LineIcon name="gift" />, onClick: () => setDonateOpen(true) });
   actions.push({
     key: "share",
-    label: copied ? "Lyen kopye ✓" : "Pataje",
+    label: copied ? t("Lyen kopye") : t("Pataje"),
     icon: <LineIcon name="share" className="h-[18px] w-[18px]" />,
     onClick: async () => {
       if ((await shareLink(share.path, share.title, share.text)) === "copied") {
@@ -156,7 +158,7 @@ export function ArtistProfileHero({
       }
     },
   });
-  if (liveId) actions.push({ key: "live", label: "Gade live la", icon: <LineIcon name="live" />, href: `/live/${liveId}`, active: true });
+  if (liveId) actions.push({ key: "live", label: t("Gade live la"), icon: <LineIcon name="live" />, href: `/live/${liveId}`, active: true });
 
   const n = actions.length;
 

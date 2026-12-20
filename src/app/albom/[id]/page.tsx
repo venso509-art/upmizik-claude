@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { tk } from "@/lib/i18n/core";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +12,7 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { RELEASE_LABELS, type ReleaseKind } from "@/lib/releases";
 import { BuyButton } from "@/components/sales/BuyButton";
 import { loadSaleMap } from "@/lib/sales";
+import { getT } from "@/lib/i18n/server";
 
 type Props = { params: { id: string } };
 
@@ -56,16 +58,18 @@ async function getRelease(id: string) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const t = getT();
   const data = await getRelease(params.id);
-  if (!data) return { title: "Piblikasyon pa jwenn | UpMizik" };
+  if (!data) return { title: `${t("Piblikasyon pa jwenn")} | UpMizik` };
   const label = RELEASE_LABELS[data.release.kind].label;
   const title = `${data.release.title} (${label}) – ${data.artist?.display_name ?? "Atis"} | UpMizik`;
-  const description = `${label} ${data.artist?.display_name ?? ""}: ${data.tracks.length} chante. Koute l gratis sou UpMizik.`;
+  const description = t("{kind} {name}: {n} chante. Koute l gratis sou UpMizik.", { kind: label, name: data.artist?.display_name ?? "", n: data.tracks.length });
   const image = data.tracks.find((t) => t.coverUrl)?.coverUrl;
   return { title, description, openGraph: { title, description, images: [{ url: image ?? "/og.jpg" }] } };
 }
 
 export default async function ReleasePage({ params }: Props) {
+  const t = getT();
   const data = await getRelease(params.id);
   if (!data) notFound();
   const { release, artist, songs, tracks, sale, songSales, userId, owned } = data;
@@ -99,28 +103,28 @@ export default async function ReleasePage({ params }: Props) {
           <h1 className="mt-2 break-words text-4xl font-bold tracking-tight text-white sm:text-6xl">{release.title}</h1>
           <p className="mt-3 text-sm text-zinc-300">
             <Link href={`/atis/${release.artist_id}`} className="font-semibold text-white hover:underline">
-              {artist?.display_name ?? "Atis"}
+              {artist?.display_name ?? t("Atis")}
               {artist?.is_verified && <VerifiedBadge />}
             </Link>
             {" · "}
-            {new Date(release.created_at).getFullYear()} · {tracks.length} chante
-            {totalSeconds > 0 && ` · ${Math.round(totalSeconds / 60)} min`} · {totalPlays.toLocaleString("fr-HT")} ekout
+            {new Date(release.created_at).getFullYear()} · {t("{n} chante", { n: tracks.length })}
+            {totalSeconds > 0 && ` · ${Math.round(totalSeconds / 60)} min`} · {t("{n} ekout", { n: totalPlays.toLocaleString("fr-HT") })}
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
-            {tracks.length > 0 && <PlayAllButton tracks={tracks} label="Jwe tout" />}
+            {tracks.length > 0 && <PlayAllButton tracks={tracks} label={tk("Jwe tout")} />}
             <ShareLinkButton
               path={`/albom/${release.id}`}
-              label="Pataje"
+              label={tk("Pataje")}
               title={`${release.title} – ${artist?.display_name ?? ""} sou UpMizik`}
-              text={releaseShareText(label.label, release.title, artist?.display_name ?? "atis la")}
+              text={releaseShareText(label.label, release.title, artist?.display_name ?? t("atis la"))}
             />
             {sale?.sale_price && userId !== release.artist_id ? (
-              <BuyButton kind="release" id={release.id} price={sale.sale_price} title={release.title} artistName={artist?.display_name ?? "Atis"} owned={owned} loggedIn={!!userId} />
+              <BuyButton kind="release" id={release.id} price={sale.sale_price} title={release.title} artistName={artist?.display_name ?? t("Atis")} owned={owned} loggedIn={!!userId} />
             ) : null}
           </div>
           {sale?.sale_price ? (
             <p className="mt-3 text-xs text-zinc-500">
-              {sale.sell_tracks ? "Ou ka achte tout pwojè a, oswa chak chante apa sou paj chante a." : "Pwojè sa a vann an antye sèlman."}
+              {sale.sell_tracks ? t("Ou ka achte tout pwojè a, oswa chak chante apa sou paj chante a.") : t("Pwojè sa a vann an antye sèlman.")}
             </p>
           ) : null}
         </div>
@@ -131,7 +135,7 @@ export default async function ReleasePage({ params }: Props) {
           <TrackList tracks={tracks} plays={plays} sales={songSales} loggedIn={!!userId} />
         ) : (
           <p className="rounded-xl border border-dashed border-zinc-800 p-10 text-center text-zinc-400">
-            Pa gen chante nan {label.label} sa a pou kounye a.
+            {t("Pa gen chante nan {kind} sa a pou kounye a.", { kind: label.label })}
           </p>
         )}
         {totalSeconds > 0 && <p className="mt-4 text-right text-xs text-zinc-500">Dire total: {formatDuration(totalSeconds)}</p>}

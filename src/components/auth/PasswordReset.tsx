@@ -5,6 +5,8 @@ import { useState, useTransition } from "react";
 import { requestPasswordReset, resetPasswordWithCode, verifyResetCode } from "@/app/auth/actions";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { Field, FormMessage, inputClass } from "./ui";
+import { Rich } from "@/components/Rich";
+import { useT } from "@/components/LangProvider";
 
 export type ResetStep = "request" | "code";
 type Step = ResetStep | "password" | "done";
@@ -17,6 +19,7 @@ const buttonClass =
 // 2. li mete kòd 6 chif ekip UpMizik la voye ba li a
 // 3. li chwazi yon nouvo modpas epi li konekte touswit
 export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEmail: string; initialStep: ResetStep; onBack: () => void }) {
+  const { t } = useT();
   const router = useRouter();
   const [step, setStep] = useState<Step>(initialStep);
   const [email, setEmail] = useState(initialEmail);
@@ -66,14 +69,14 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
         router.refresh();
         return;
       }
-      setMessage(res.message ?? "Modpas ou chanje ✅ Ou ka konekte kounye a.");
+      setMessage(res.message ?? t("Modpas ou chanje. Ou ka konekte kounye a."));
       setStep("done");
     });
   }
 
   const back = (
     <button type="button" onClick={onBack} className="w-full text-center text-sm text-zinc-400 transition hover:text-white">
-      ← Retounen nan Konekte
+      {t("← Retounen nan Konekte")}
     </button>
   );
 
@@ -90,11 +93,10 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
     return (
       <form onSubmit={submitRequest} className="space-y-5">
         <div className="rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/10 p-4 text-sm text-fuchsia-100">
-          🔑 <b>Chanje modpas ou.</b> Ekip UpMizik la ap voye yon <b>kòd 6 chif</b> ba ou sou WhatsApp oswa pa imèl. Ak kòd la, w ap ka
-          chwazi yon nouvo modpas.
+          <Rich text={t("<b>Chanje modpas ou.</b> Ekip UpMizik la ap voye yon <b>kòd 6 chif</b> ba ou sou WhatsApp oswa pa imèl. Ak kòd la, w ap ka chwazi yon nouvo modpas.")} />
         </div>
 
-        <Field label="Imèl kont ou">
+        <Field label={t("Imèl kont ou")}>
           <input
             name="email"
             type="email"
@@ -102,13 +104,13 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="ou@egzanp.com"
+            placeholder={t("ou@egzanp.com")}
             className={inputClass}
           />
         </Field>
 
         <div>
-          <p className="mb-2 text-sm font-medium text-zinc-300">Ki kote pou n voye kòd la?</p>
+          <p className="mb-2 text-sm font-medium text-zinc-300">{t("Ki kote pou n voye kòd la?")}</p>
           <div className="grid grid-cols-2 gap-2">
             {(["whatsapp", "email"] as const).map((k) => (
               <button
@@ -122,7 +124,7 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
                   kind === k ? "border-fuchsia-500 bg-fuchsia-500/15 text-white" : "border-zinc-800 text-zinc-400 hover:border-zinc-600"
                 }`}
               >
-                {k === "whatsapp" ? "📱 WhatsApp" : "✉️ Imèl"}
+                {k === "whatsapp" ? t("WhatsApp") : t("Imèl")}
               </button>
             ))}
           </div>
@@ -140,10 +142,10 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
 
         <FormMessage error={error} />
         <button type="submit" disabled={pending} className={buttonClass}>
-          {pending ? "Ap voye..." : "Voye demann lan"}
+          {pending ? t("Ap voye...") : t("Voye demann lan")}
         </button>
         <button type="button" onClick={() => setStep("code")} className="w-full text-center text-sm font-medium text-fuchsia-400 hover:text-fuchsia-300">
-          Mwen gen yon kòd deja
+          {t("Mwen gen yon kòd deja")}
         </button>
         {back}
       </form>
@@ -155,28 +157,28 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
       <form onSubmit={submitCode} className="space-y-5">
         {sentTo ? (
           <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-100">
-            ✅ <b>Demann ou an rive!</b> Ekip UpMizik la ap voye kòd la ba ou sou {sentTo}. Lè w resevwa l, kopye l epi mete l isit la.
+            <Rich text={t("<b>Demann ou an rive!</b> Ekip UpMizik la ap voye kòd la ba ou sou {to}. Lè w resevwa l, kopye l epi mete l isit la.", { to: sentTo })} />
             <br />
-            <span className="text-emerald-200/80">Ou ka fèmen paj la: lè w tounen pou w konekte ak imèl sa a, espas kòd la ap parèt.</span>
+            <span className="text-emerald-200/80">{t("Ou ka fèmen paj la: lè w tounen pou w konekte ak imèl sa a, espas kòd la ap parèt.")}</span>
           </div>
         ) : (
           <div className="rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/10 p-4 text-sm text-fuchsia-100">
-            🔑 Mete kòd 6 chif ekip UpMizik la voye ba ou a.
+            {t("Mete kòd 6 chif ekip UpMizik la voye ba ou a.")}
           </div>
         )}
 
-        <Field label="Imèl kont ou">
+        <Field label={t("Imèl kont ou")}>
           <input
             type="email"
             required
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="ou@egzanp.com"
+            placeholder={t("ou@egzanp.com")}
             className={inputClass}
           />
         </Field>
-        <Field label="Kòd la (6 chif)">
+        <Field label={t("Kòd la (6 chif)")}>
           <input
             required
             inputMode="numeric"
@@ -191,10 +193,10 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
 
         <FormMessage error={error} />
         <button type="submit" disabled={pending || code.length !== 6} className={buttonClass}>
-          {pending ? "Ap verifye..." : "Verifye kòd la"}
+          {pending ? t("Ap verifye...") : t("Verifye kòd la")}
         </button>
         <button type="button" onClick={() => setStep("request")} className="w-full text-center text-sm font-medium text-fuchsia-400 hover:text-fuchsia-300">
-          Mande yon nouvo kòd
+          {t("Mande yon nouvo kòd")}
         </button>
         {back}
       </form>
@@ -204,17 +206,17 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
   return (
     <form onSubmit={submitPassword} className="space-y-5">
       <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-100">
-        ✅ <b>Kòd la bon!</b> Chwazi yon nouvo modpas pou {email}.
+        <Rich text={t("<b>Kòd la bon!</b> Chwazi yon nouvo modpas pou {email}.", { email })} />
       </div>
-      <Field label="Nouvo modpas">
+      <Field label={t("Nouvo modpas")}>
         <PasswordField name="password" autoComplete="new-password" showStrength />
       </Field>
-      <Field label="Mete l ankò">
+      <Field label={t("Mete l ankò")}>
         <PasswordField name="password_confirm" autoComplete="new-password" />
       </Field>
       <FormMessage error={error} />
       <button type="submit" disabled={pending} className={buttonClass}>
-        {pending ? "Ap chanje..." : "Chanje modpas mwen epi konekte"}
+        {pending ? t("Ap chanje...") : t("Chanje modpas mwen epi konekte")}
       </button>
       {back}
     </form>

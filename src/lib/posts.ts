@@ -1,3 +1,8 @@
+import { makeT, type T } from "@/lib/i18n/core";
+
+// Tradiksyon pa defo (Kreyòl) pou fonksyon tèks yo
+const HT = makeT("ht");
+
 // ===== UpMizik Sosyal: pòs atis yo (migration 20261113000000_social_posts.sql + 20261115000000_post_media.sql) =====
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { youtubeId, youtubeThumbnail } from "@/lib/youtube";
@@ -92,20 +97,20 @@ export function daysLeft(expiresAt: string, now = Date.now()) {
   return ms <= 0 ? 0 : Math.ceil(ms / DAY);
 }
 
-export function daysLeftLabel(expiresAt: string, now = Date.now()) {
+export function daysLeftLabel(expiresAt: string, now = Date.now(), t: T = HT) {
   const d = daysLeft(expiresAt, now);
-  if (d === 0) return "Ekspire";
-  if (d === 1) return "Dènye jou";
-  return `${d} jou rete`;
+  if (d === 0) return t("Ekspire");
+  if (d === 1) return t("Dènye jou");
+  return t("{n} jou rete", { n: d });
 }
 
 // "kounye a", "5 min", "3 è", "2 jou"
-export function timeAgo(date: string, now = Date.now()) {
+export function timeAgo(date: string, now = Date.now(), t: T = HT) {
   const s = Math.max(0, Math.floor((now - new Date(date).getTime()) / 1000));
-  if (s < 60) return "kounye a";
-  if (s < 3600) return `${Math.floor(s / 60)} min`;
-  if (s < 86400) return `${Math.floor(s / 3600)} è`;
-  return `${Math.floor(s / 86400)} jou`;
+  if (s < 60) return t("kounye a");
+  if (s < 3600) return t("{n} min", { n: Math.floor(s / 60) });
+  if (s < 86400) return t("{n} è", { n: Math.floor(s / 3600) });
+  return t("{n} jou", { n: Math.floor(s / 86400) });
 }
 
 // Estati yon pòs jan admin nan oswa atis la wè l

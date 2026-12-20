@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import type { AuthError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { needsMfaCode } from "@/lib/mfa";
+import { tk } from "@/lib/i18n/core";
 
 // badPassword: imèl/modpas pa bon (pou paj la konte echèk yo); resetPending: imèl la gen yon demann kòd aktif
 export type AuthState = { error?: string; message?: string; badPassword?: boolean; resetPending?: boolean } | undefined;
@@ -15,17 +16,17 @@ export type AuthState = { error?: string; message?: string; badPassword?: boolea
 function translateError(error: AuthError): string {
   switch (error.code) {
     case "invalid_credentials":
-      return "Imèl oswa modpas la pa kòrèk.";
+      return tk("Imèl oswa modpas la pa kòrèk.");
     case "email_not_confirmed":
-      return "Ou poko konfime imèl ou. Tcheke bwat imèl ou (ak dosye spam lan).";
+      return tk("Ou poko konfime imèl ou. Tcheke bwat imèl ou (ak dosye spam lan).");
     case "user_already_exists":
-      return "Gen yon kont ki deja egziste ak imèl sa a.";
+      return tk("Gen yon kont ki deja egziste ak imèl sa a.");
     case "weak_password":
-      return "Modpas la twò fèb. Itilize omwen 8 karaktè.";
+      return tk("Modpas la twò fèb. Itilize omwen 8 karaktè.");
     case "over_email_send_rate_limit":
-      return "Nou voye twòp imèl konfimasyon nan dènye èdtan an. Eseye ankò pita.";
+      return tk("Nou voye twòp imèl konfimasyon nan dènye èdtan an. Eseye ankò pita.");
     case "over_request_rate_limit":
-      return "Twòp tantativ soti nan koneksyon ou. Tann kèk minit epi eseye ankò.";
+      return tk("Twòp tantativ soti nan koneksyon ou. Tann kèk minit epi eseye ankò.");
     default:
       return `Gen yon erè ki rive: ${error.message}`;
   }
@@ -37,7 +38,7 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
   const password = String(formData.get("password") ?? "");
   const displayName = String(formData.get("display_name") ?? "").trim();
 
-  if (!email || !displayName) return { error: "Ranpli tout chan yo." };
+  if (!email || !displayName) return { error: tk("Ranpli tout chan yo.") };
   const pwProblem = passwordProblem(password);
   if (pwProblem) return { error: pwProblem };
 
@@ -85,16 +86,16 @@ export async function signupArtist(formData: FormData): Promise<ArtistSignupResu
   const transactionRef = String(formData.get("transaction_ref") ?? "").trim();
   const proof = formData.get("proof");
 
-  if (!email || !displayName) return { error: "Ranpli tout chan yo." };
+  if (!email || !displayName) return { error: tk("Ranpli tout chan yo.") };
   const pwProblem = passwordProblem(password);
   if (pwProblem) return { error: pwProblem };
-  if (phone.replace(/\D/g, "").length < 8) return { error: "Mete yon nimewo telefòn/WhatsApp valid." };
-  if (!/^\d{4,6}$/.test(pin)) return { error: "PIN nan dwe gen 4 a 6 chif." };
-  if (pin !== pinConfirm) return { error: "2 PIN yo pa menm." };
-  if (!(proof instanceof File) || proof.size === 0) return { error: "Ajoute foto prèv peman an." };
+  if (phone.replace(/\D/g, "").length < 8) return { error: tk("Mete yon nimewo telefòn/WhatsApp valid.") };
+  if (!/^\d{4,6}$/.test(pin)) return { error: tk("PIN nan dwe gen 4 a 6 chif.") };
+  if (pin !== pinConfirm) return { error: tk("2 PIN yo pa menm.") };
+  if (!(proof instanceof File) || proof.size === 0) return { error: tk("Ajoute foto prèv peman an.") };
   const ext = proof.name.split(".").pop()?.toLowerCase() ?? "";
-  if (!PROOF_TYPES[ext]) return { error: "Prèv la dwe yon foto JPG, PNG oswa WebP." };
-  if (proof.size > 5 * 1024 * 1024) return { error: "Foto a twò gwo. Maksimòm: 5 MB." };
+  if (!PROOF_TYPES[ext]) return { error: tk("Prèv la dwe yon foto JPG, PNG oswa WebP.") };
+  if (proof.size > 5 * 1024 * 1024) return { error: tk("Foto a twò gwo. Maksimòm: 5 MB.") };
 
   // 1. Kreye kont lan
   const origin = headers().get("origin") ?? "";
@@ -111,7 +112,7 @@ export async function signupArtist(formData: FormData): Promise<ArtistSignupResu
   });
   if (error) return { error: translateError(error) };
   // Lè "Confirm email" aktive, Supabase pa di si imèl la deja itilize: li retounen yon kont san "identities"
-  if (!data.user || data.user.identities?.length === 0) return { error: "Gen yon kont ki deja egziste ak imèl sa a." };
+  if (!data.user || data.user.identities?.length === 0) return { error: tk("Gen yon kont ki deja egziste ak imèl sa a.") };
 
   // 2. Voye foto prèv la nan folder kont lan
   const proofPath = `registration/${data.user.id}/${crypto.randomUUID()}.${ext}`;
@@ -150,7 +151,7 @@ async function artistLoginBlock(
   profile: { role: string; status: string } | null,
 ): Promise<string | null> {
   if (profile?.role !== "artist" || profile.status === "approved") return null;
-  if (profile.status === "blocked") return "Kont atis ou bloke. Kontakte ekip UpMizik la: upmizikcontact@gmail.com.";
+  if (profile.status === "blocked") return tk("Kont atis ou bloke. Kontakte ekip UpMizik la: upmizikcontact@gmail.com.");
 
   const { data: last } = await supabase
     .from("artist_registrations")
@@ -161,14 +162,14 @@ async function artistLoginBlock(
     .maybeSingle();
 
   if (last?.status === "pending") {
-    return "⏳ Kont atis ou ap tann validasyon admin. W ap ka konekte depi ekip UpMizik la apwouve l.";
+    return tk("Kont atis ou ap tann validasyon admin. W ap ka konekte depi ekip UpMizik la apwouve l.");
   }
   return null; // prèv rejte oswa pa janm voye: li ka konekte pou l voye yon nouvo prèv
 }
 
 // Koneksyon ak imèl + modpas, san redireksyon (paj login nan ak pop-up koutè a itilize l)
 async function passwordLogin(email: string, password: string): Promise<{ error?: string; role?: string; badPassword?: boolean }> {
-  if (!email || !password) return { error: "Ranpli imèl ak modpas ou." };
+  if (!email || !password) return { error: tk("Ranpli imèl ak modpas ou.") };
 
   const supabase = createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -192,7 +193,7 @@ async function passwordLogin(email: string, password: string): Promise<{ error?:
   // Nenpòt kont bloke (atis OSWA koutè) pa ka konekte ditou
   if (profile?.status === "blocked") {
     await supabase.auth.signOut();
-    return { error: "Kont ou bloke. Kontakte ekip UpMizik la: upmizikcontact@gmail.com." };
+    return { error: tk("Kont ou bloke. Kontakte ekip UpMizik la: upmizikcontact@gmail.com.") };
   }
   const blocked = await artistLoginBlock(supabase, data.user.id, profile);
   if (blocked) {
@@ -231,8 +232,8 @@ export async function quickSignup(formData: FormData): Promise<QuickAuthResult> 
   const password = String(formData.get("password") ?? "");
   const displayName = String(formData.get("display_name") ?? "").trim().replace(/\s+/g, " ");
 
-  if (displayName.length < 2 || displayName.length > 60) return { error: "Mete non ou (2 a 60 karaktè)." };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Mete yon imèl valid." };
+  if (displayName.length < 2 || displayName.length > 60) return { error: tk("Mete non ou (2 a 60 karaktè).") };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: tk("Mete yon imèl valid.") };
   const pwProblem = passwordProblem(password);
   if (pwProblem) return { error: pwProblem };
 
@@ -244,7 +245,7 @@ export async function quickSignup(formData: FormData): Promise<QuickAuthResult> 
     options: { data: { display_name: displayName, role: "listener" }, emailRedirectTo: `${origin}/auth/callback` },
   });
   if (error) return { error: translateError(error) };
-  if (data.user && data.user.identities?.length === 0) return { error: "Gen yon kont ki deja egziste ak imèl sa a. Klike « Mwen gen kont deja »." };
+  if (data.user && data.user.identities?.length === 0) return { error: tk("Gen yon kont ki deja egziste ak imèl sa a. Klike « Mwen gen kont deja ».") };
 
   // "Confirm email" dezaktive: moun nan konekte touswit
   if (data.session) {
@@ -270,9 +271,9 @@ export async function requestPasswordReset(formData: FormData): Promise<QuickAut
   const kind = formData.get("contact_kind") === "email" ? "email" : "whatsapp";
   const contact = String(formData.get("contact") ?? "").trim();
 
-  if (!EMAIL_RE.test(email)) return { error: "Mete imèl kont ou an." };
-  if (kind === "whatsapp" && contact.replace(/\D/g, "").length < 8) return { error: "Mete yon nimewo WhatsApp valid (egz: +509 3412 3456)." };
-  if (kind === "email" && !EMAIL_RE.test(contact)) return { error: "Mete yon imèl valid kote pou n voye kòd la." };
+  if (!EMAIL_RE.test(email)) return { error: tk("Mete imèl kont ou an.") };
+  if (kind === "whatsapp" && contact.replace(/\D/g, "").length < 8) return { error: tk("Mete yon nimewo WhatsApp valid (egz: +509 3412 3456).") };
+  if (kind === "email" && !EMAIL_RE.test(contact)) return { error: tk("Mete yon imèl valid kote pou n voye kòd la.") };
 
   const { error } = await createClient().rpc("request_password_reset", { p_email: email, p_contact_kind: kind, p_contact: contact });
   if (error) return { error: error.message };
@@ -280,7 +281,7 @@ export async function requestPasswordReset(formData: FormData): Promise<QuickAut
 }
 
 export async function verifyResetCode(email: string, code: string): Promise<QuickAuthResult> {
-  if (!/^\d{6}$/.test(code.trim())) return { error: "Kòd la gen 6 chif." };
+  if (!/^\d{6}$/.test(code.trim())) return { error: tk("Kòd la gen 6 chif.") };
   const { data, error } = await createClient().rpc("verify_reset_code", { p_email: email.trim(), p_code: code.trim() });
   if (error) return { error: `Gen yon erè ki rive: ${error.message}` };
   if (data) return { error: String(data) };
@@ -296,7 +297,7 @@ export async function resetPasswordWithCode(formData: FormData): Promise<QuickAu
 
   const pwProblem = passwordProblem(password);
   if (pwProblem) return { error: pwProblem };
-  if (password !== confirm) return { error: "2 modpas yo pa menm." };
+  if (password !== confirm) return { error: tk("2 modpas yo pa menm.") };
 
   const { data, error } = await createClient().rpc("reset_password_with_code", { p_email: email, p_code: code, p_new_password: password });
   if (error) return { error: `Gen yon erè ki rive: ${error.message}` };

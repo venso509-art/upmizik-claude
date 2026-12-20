@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { NETWORK_ERROR_EVENT, isNetworkError, pingServer } from "@/lib/network";
+import { useT } from "@/components/LangProvider";
 
 type Status = "ok" | "offline" | "back";
 
 const POLL_MS = 4000; // pandan entènèt la koupe: tcheke chak 4 segonn si l tounen
-const BACK_MS = 3000; // mesaj vèt "Ou rekonekte!" la rete 3 segonn
+const BACK_MS = 3000; // mesaj vèt t("Ou rekonekte!") la rete 3 segonn
 
 // Bouton ki pa bezwen entènèt: fèmen yon fenèt, louvri yon meni...
 function worksOffline(el: Element) {
@@ -27,6 +28,7 @@ function worksOffline(el: Element) {
 // Ti bwat anlè ekran an lè entènèt la koupe oswa fèb (olye gwo paj erè teknik la).
 // Paj la rete jan l te ye a, men klik ki bezwen entènèt yo bloke jiskaske koneksyon an tounen.
 export function OfflineNotification() {
+  const { t } = useT();
   const [status, setStatus] = useState<Status>("ok");
   const [nudge, setNudge] = useState(0); // fè bwat la souke lè moun nan klike sou yon bagay ki bloke
   const statusRef = useRef<Status>("ok");
@@ -133,11 +135,11 @@ export function OfflineNotification() {
         <div className="min-w-0 flex-1 text-sm">
           {offline ? (
             <>
-              <p className="font-semibold">Entènèt ou a fèb oswa li koupe.</p>
-              <p className="text-zinc-400">{nudge > 0 ? "Aksyon sa a bezwen entènèt. Tanpri tann yon ti moman." : "Tanpri tann yon ti moman."}</p>
+              <p className="font-semibold">{t("Entènèt ou a fèb oswa li koupe.")}</p>
+              <p className="text-zinc-400">{nudge > 0 ? t("Aksyon sa a bezwen entènèt. Tanpri tann yon ti moman.") : t("Tanpri tann yon ti moman.")}</p>
             </>
           ) : (
-            <p className="font-semibold">Ou rekonekte!</p>
+            <p className="font-semibold">{t("Ou rekonekte!")}</p>
           )}
         </div>
         {offline && <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-amber-400" aria-hidden />}

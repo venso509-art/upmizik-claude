@@ -3,16 +3,18 @@
 import { useEffect, useRef } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { subscribeNewsletter } from "@/app/newsletter/actions";
+import { useT } from "@/components/LangProvider";
 
 function SubscribeButton() {
   const { pending } = useFormStatus();
+  const { t } = useT();
   return (
     <button
       type="submit"
       disabled={pending}
-      className="shrink-0 rounded-xl btn-primary px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60"
+      className="btn-primary shrink-0 rounded-full px-4 py-2.5 text-sm transition disabled:opacity-60"
     >
-      {pending ? "..." : "Enskri"}
+      {pending ? "..." : t("Enskri")}
     </button>
   );
 }
@@ -20,6 +22,7 @@ function SubscribeButton() {
 export function NewsletterForm() {
   const [state, formAction] = useFormState(subscribeNewsletter, undefined);
   const formRef = useRef<HTMLFormElement>(null);
+  const { t } = useT();
 
   // Vide bwat la apre yon enskripsyon reyisi
   useEffect(() => {
@@ -29,7 +32,7 @@ export function NewsletterForm() {
   return (
     <form ref={formRef} action={formAction}>
       <label htmlFor="newsletter-email" className="sr-only">
-        Imèl ou
+        {t("Imèl ou")}
       </label>
       <div className="flex gap-2">
         <input
@@ -39,13 +42,13 @@ export function NewsletterForm() {
           required
           maxLength={200}
           autoComplete="email"
-          placeholder="ou@egzanp.com"
-          className="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none transition focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/30"
+          placeholder={t("ou@egzanp.com")}
+          className="min-w-0 flex-1 rounded-full border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none transition focus:border-zinc-500"
         />
         <SubscribeButton />
       </div>
-      {state?.error && <p className="mt-2 text-xs text-red-300">{state.error}</p>}
-      {state?.ok && <p className="mt-2 text-xs text-emerald-300">Mèsi! W ap resevwa nouvèl UpMizik yo. 🎶</p>}
+      {state?.error && <p className="mt-2 text-xs text-red-300">{t(state.error)}</p>}
+      {state?.ok && <p className="mt-2 text-xs text-emerald-300">{t("Mèsi. W ap resevwa nouvèl UpMizik yo.")}</p>}
     </form>
   );
 }

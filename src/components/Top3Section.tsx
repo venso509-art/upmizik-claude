@@ -7,6 +7,7 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { SongActions } from "@/components/SongActions";
 import type { SongExtras } from "@/lib/songs";
 import { LineIcon } from "@/components/LineIcon";
+import { useT } from "@/components/LangProvider";
 
 // Koulè nimewo plas la: lò, ajan, bwonz (plen, san degrade)
 const MEDALS: Record<number, { label: string; badge: string }> = {
@@ -26,6 +27,7 @@ function PodiumCard({
   extras?: SongExtras;
   currentUserId: string | null;
 }) {
+  const { t } = useT();
   const { current, isPlaying, playTrack } = usePlayer();
   const { track, position, plays } = entry;
   const m = MEDALS[position];
@@ -48,7 +50,7 @@ function PodiumCard({
         type="button"
         onClick={() => playTrack(track, queue.map((e) => e.track))}
         className="relative block aspect-square w-full overflow-hidden rounded-md bg-zinc-800 shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
-        aria-label={`${isCurrent && isPlaying ? "Poz" : "Jwe"} ${track.title}`}
+        aria-label={`${isCurrent && isPlaying ? t("Poz") : t("Jwe")} ${track.title}`}
       >
         {track.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -93,7 +95,7 @@ function PodiumCard({
             />
           </div>
         ) : (
-          <p className={`font-medium text-zinc-500 md:mt-2 md:text-xs ${first ? "mt-2 text-sm" : "mt-1 text-[11px]"}`}>{plays.toLocaleString("fr-HT")} ekout</p>
+          <p className={`font-medium text-zinc-500 md:mt-2 md:text-xs ${first ? "mt-2 text-sm" : "mt-1 text-[11px]"}`}>{t("{n} ekout", { n: plays.toLocaleString("fr-HT") })}</p>
         )}
       </div>
     </article>
@@ -111,6 +113,7 @@ export function Top3Section({
   extras?: Record<string, SongExtras>;
   currentUserId?: string | null;
 }) {
+  const { t } = useT();
   const { current, isPlaying, playTrack, toggle } = usePlayer();
   if (entries.length === 0) return null;
 
@@ -124,8 +127,8 @@ export function Top3Section({
 
       <div className="relative flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Top 3</h2>
-          <p className="mt-1 text-sm text-zinc-400">{auto ? "Plis ekout sou UpMizik" : "Chwa ekip UpMizik la"}</p>
+          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">{t("Top 3")}</h2>
+          <p className="mt-1 text-sm text-zinc-400">{auto ? t("Plis ekout sou UpMizik") : t("Chwa ekip UpMizik la")}</p>
         </div>
         <button
           type="button"
@@ -133,7 +136,7 @@ export function Top3Section({
           className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3"
         >
           <LineIcon name={playingTop ? "pause" : "play"} className="h-4 w-4 fill-current" />
-          {playingTop ? "Poz" : "Jwe"}
+          {playingTop ? t("Poz") : t("Jwe")}
         </button>
       </div>
 

@@ -21,6 +21,7 @@ import { SongGiftPanel } from "./SongGiftPanel";
 import { Portal } from "@/components/Portal";
 import { useSettings } from "@/components/SettingsProvider";
 import { methodNumber, usdToHtg } from "@/lib/settings";
+import { useT } from "@/components/LangProvider";
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -41,6 +42,7 @@ export function DonateModal({
   songTitle: string | null;
   onClose: () => void;
 }) {
+  const { t } = useT();
   const settings = useSettings();
   const [step, setStep] = useState<Step>(1);
   // Sou yon chante: lajan (MonCash/NatCash) oswa kado ak kredi (koutè ki konekte sèlman)
@@ -111,7 +113,7 @@ export function DonateModal({
       const { error: uploadError } = await supabase.storage
         .from("donation-proofs")
         .upload(proofPath, proof, { contentType: IMAGE_TYPES[ext], upsert: false });
-      if (uploadError) throw new Error(`Foto prèv la pa monte: ${uploadError.message}`);
+      if (uploadError) throw new Error(t("Foto prèv la pa monte: {err}", { err: uploadError.message }));
 
       const { data: { user } } = await supabase.auth.getUser();
       const { error: insertError } = await supabase.from("donations").insert({
@@ -140,7 +142,7 @@ export function DonateModal({
 
   const forWhat = songTitle ? (
     <>
-      pou chante <span className="font-semibold text-white">« {songTitle} »</span>
+      {t("pou chante")} <span className="font-semibold text-white">« {songTitle} »</span>
     </>
   ) : null;
 
@@ -160,7 +162,7 @@ export function DonateModal({
             onClick={onClose}
             disabled={busy}
             className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-black/20 text-white transition hover:bg-black/40"
-            aria-label="Fèmen"
+            aria-label={t("Fèmen")}
           >
             ✕
           </button>
@@ -170,7 +172,7 @@ export function DonateModal({
             </span>
             <div className="min-w-0">
               <h2 id="donate-title" className="text-lg font-bold text-white">
-                Sipòte {artistName}
+                {t("Sipòte {name}", { name: artistName })}
               </h2>
               {songTitle && <p className="truncate text-sm text-fuchsia-100">pou « {songTitle} »</p>}
             </div>
@@ -188,8 +190,8 @@ export function DonateModal({
           {step === 1 && !giftSent && (
             <div className="mb-5 grid grid-cols-2 gap-1 rounded-2xl bg-zinc-950 p-1" role="tablist">
               {([
-                ["cash", "💵 Lajan", "MonCash · NatCash"],
-                ["gift", "🎁 Kado", "Ak kredi ou yo"],
+                ["cash", t("Lajan"), "MonCash · NatCash"],
+                ["gift", t("Kado"), t("Ak kredi ou yo")],
               ] as const).map(([k, title, hint]) => (
                 <button
                   key={k}
@@ -211,16 +213,16 @@ export function DonateModal({
           {giftSent && (
             <div className="space-y-5 py-2 text-center">
               <p className="text-6xl">🎁</p>
-              <h3 className="text-2xl font-extrabold text-white">Kado a rive!</h3>
+              <h3 className="text-2xl font-extrabold text-white">{t("Kado a rive!")}</h3>
               <p className="text-zinc-300">
-                <span className="font-semibold text-white">{artistName}</span> resevwa kado w la {forWhat}. Mèsi paske w sipòte mizik li!
+                <span className="font-semibold text-white">{artistName}</span> {t("resevwa kado w la")} {forWhat}. {t("Mèsi paske w sipòte mizik li.")}
               </p>
               <div className="flex gap-3">
                 <button type="button" onClick={() => setGiftSent(false)} className="flex-1 rounded-xl border border-zinc-700 px-4 py-3 font-medium text-zinc-200 hover:border-zinc-500">
-                  Voye yon lòt
+                  {t("Voye yon lòt")}
                 </button>
                 <button type="button" onClick={onClose} className="flex-1 rounded-xl btn-primary px-4 py-3 font-semibold">
-                  Fèmen
+                  {t("Fèmen")}
                 </button>
               </div>
             </div>
@@ -229,7 +231,7 @@ export function DonateModal({
           {/* ===== ETAP 1: MONTAN ===== */}
           {mode === "cash" && step === 1 && (
             <div className="space-y-5">
-              <p className="font-semibold text-white">Konbyen ou vle bay?</p>
+              <p className="font-semibold text-white">{t("Konbyen ou vle bay?")}</p>
               <div className="grid grid-cols-3 gap-2">
                 {DONATION_PRESETS_USD.map((v) => (
                   <button
@@ -261,9 +263,9 @@ export function DonateModal({
                       setPreset(null);
                       setCustom(e.target.value.replace(/[^\d.,]/g, ""));
                     }}
-                    placeholder="Lòt"
+                    placeholder={t("Lòt")}
                     className="w-full bg-transparent py-3 pl-1 text-lg font-bold text-white placeholder:text-sm placeholder:font-normal placeholder:text-zinc-500 focus:outline-none"
-                    aria-label="Lòt montan an dola"
+                    aria-label={t("Lòt montan an dola")}
                   />
                 </label>
               </div>
@@ -275,13 +277,13 @@ export function DonateModal({
                     <p className="mt-1 text-fuchsia-300">= {formatHTG(amountHtg)}</p>
                   </>
                 ) : (
-                  <p className="text-sm text-zinc-400">Montan minimòm lan se {formatUSD(settings.minDonationUsd)}.</p>
+                  <p className="text-sm text-zinc-400">{t("Montan minimòm lan se {amount}.", { amount: formatUSD(settings.minDonationUsd) })}</p>
                 )}
-                <p className="mt-2 text-xs text-zinc-500">To: 1 $ = {settings.htgPerUsd} goud</p>
+                <p className="mt-2 text-xs text-zinc-500">{t("To: 1 $ = {n} goud", { n: settings.htgPerUsd })}</p>
               </div>
 
               <button type="button" disabled={!amountValid} onClick={() => setStep(2)} className={primary}>
-                Kontinye
+                {t("Kontinye")}
               </button>
             </div>
           )}
@@ -289,7 +291,7 @@ export function DonateModal({
           {/* ===== ETAP 2: METÒD AK ENSTRIKSYON ===== */}
           {step === 2 && (
             <div className="space-y-5">
-              <p className="font-semibold text-white">Ki jan w ap voye l?</p>
+              <p className="font-semibold text-white">{t("Ki jan w ap voye l?")}</p>
               <div className="grid grid-cols-2 gap-3">
                 {(Object.keys(DONATION_METHODS) as DonationMethod[]).map((key) => (
                   <button
@@ -310,7 +312,7 @@ export function DonateModal({
               </div>
 
               <div className="space-y-3 rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
-                <p className="text-sm text-zinc-400">Voye egzakteman:</p>
+                <p className="text-sm text-zinc-400">{t("Voye egzakteman:")}</p>
                 <p className="text-3xl font-extrabold text-white">{formatHTG(amountHtg)}</p>
                 <p className="text-sm text-zinc-400">
                   sou <span className="font-semibold text-white">{m.label}</span> nan nimewo sa a:
@@ -318,22 +320,22 @@ export function DonateModal({
                 <div className="flex items-center justify-between gap-3 rounded-xl bg-zinc-900 px-4 py-3">
                   <span className="text-2xl font-bold tracking-wider text-white tabular-nums">{m.number}</span>
                   <button type="button" onClick={copyNumber} className="rounded-lg bg-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:bg-zinc-700">
-                    {copied ? "✓ Kopye" : "Kopye"}
+                    {copied ? t("Kopye") : t("Kopye")}
                   </button>
                 </div>
                 <div className="mt-2 space-y-2">
                   <AccountName />
                   <AccountNameHint />
                 </div>
-                <p className="text-xs text-zinc-500">Apre w fin voye l, pran yon foto ekran (screenshot) mesaj konfimasyon an.</p>
+                <p className="text-xs text-zinc-500">{t("Apre w fin voye l, pran yon foto ekran (screenshot) mesaj konfimasyon an.")}</p>
               </div>
 
               <div className="flex gap-2">
                 <button type="button" onClick={() => setStep(1)} className={secondary}>
-                  ← Retounen
+                  {t("← Retounen")}
                 </button>
                 <button type="button" onClick={() => setStep(3)} className={primary}>
-                  Mwen voye l, kontinye
+                  {t("Mwen voye l, kontinye")}
                 </button>
               </div>
             </div>
@@ -343,7 +345,7 @@ export function DonateModal({
           {step === 3 && (
             <div className="space-y-5">
               <div>
-                <p className="mb-2 font-semibold text-white">Foto prèv tranzaksyon an</p>
+                <p className="mb-2 font-semibold text-white">{t("Foto prèv tranzaksyon an")}</p>
                 <label
                   className={`relative flex min-h-[9rem] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-zinc-700 bg-zinc-950 text-center transition hover:border-fuchsia-500 ${
                     busy ? "pointer-events-none opacity-60" : ""
@@ -351,12 +353,12 @@ export function DonateModal({
                 >
                   {proofPreview ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={proofPreview} alt="Prèv tranzaksyon" className="max-h-56 w-full object-contain" />
+                    <img src={proofPreview} alt={t("Prèv tranzaksyon")} className="max-h-56 w-full object-contain" />
                   ) : (
                     <>
                       <span className="text-3xl">📸</span>
-                      <span className="mt-1 text-sm text-zinc-300">Klike pou chwazi foto a</span>
-                      <span className="text-xs text-zinc-500">JPG, PNG, WebP · Maks 5 MB</span>
+                      <span className="mt-1 text-sm text-zinc-300">{t("Klike pou chwazi foto a")}</span>
+                      <span className="text-xs text-zinc-500">{t("JPG, PNG, WebP · Maks 5 MB")}</span>
                     </>
                   )}
                   <input type="file" accept=".jpg,.jpeg,.png,.webp" className="sr-only" onChange={(e) => { pickProof(e.target.files?.[0]); e.target.value = ""; }} />
@@ -365,12 +367,12 @@ export function DonateModal({
               </div>
 
               <div>
-                <p className="mb-2 font-semibold text-white">Kote pou n voye w mesaj mèsi a?</p>
+                <p className="mb-2 font-semibold text-white">{t("Kote pou n voye w mesaj mèsi a?")}</p>
                 <div className="mb-2 grid grid-cols-2 gap-2">
                   {(
                     [
                       ["whatsapp", "💬 WhatsApp"],
-                      ["email", "✉️ Imèl"],
+                      ["email", t("Imèl")],
                     ] as const
                   ).map(([key, label]) => (
                     <button
@@ -395,7 +397,7 @@ export function DonateModal({
                   placeholder={contactType === "email" ? "ou@egzanp.com" : "+509 3412 3456"}
                   disabled={busy}
                   className={inputClass}
-                  aria-label={contactType === "email" ? "Imèl" : "Nimewo WhatsApp"}
+                  aria-label={contactType === "email" ? t("Imèl") : "Nimewo WhatsApp"}
                 />
               </div>
 
@@ -403,7 +405,7 @@ export function DonateModal({
                 value={donorName}
                 onChange={(e) => setDonorName(e.target.value)}
                 maxLength={80}
-                placeholder="Non ou (opsyonèl)"
+                placeholder={t("Non ou (opsyonèl)")}
                 disabled={busy}
                 className={inputClass}
               />
@@ -412,7 +414,7 @@ export function DonateModal({
                 onChange={(e) => setMessage(e.target.value)}
                 maxLength={500}
                 rows={2}
-                placeholder={`Yon ti mesaj pou ${artistName} (opsyonèl)`}
+                placeholder={t("Yon ti mesaj pou {name} (opsyonèl)", { name: artistName })}
                 disabled={busy}
                 className={`${inputClass} resize-none`}
               />
@@ -421,10 +423,10 @@ export function DonateModal({
 
               <div className="flex gap-2">
                 <button type="button" onClick={() => setStep(2)} disabled={busy} className={secondary}>
-                  ← Retounen
+                  {t("← Retounen")}
                 </button>
                 <button type="button" onClick={submit} disabled={busy} className={primary}>
-                  {busy ? "Ap voye..." : `Voye don ${formatUSD(amountUsd)}`}
+                  {busy ? t("Ap voye...") : t("Voye don {amount}", { amount: formatUSD(amountUsd) })}
                 </button>
               </div>
             </div>
@@ -434,17 +436,19 @@ export function DonateModal({
           {step === 4 && (
             <div className="space-y-5 py-2 text-center">
               <p className="text-6xl">🙏</p>
-              <h3 className="text-2xl font-extrabold text-white">Mèsi anpil!</h3>
+              <h3 className="text-2xl font-extrabold text-white">{t("Mèsi anpil!")}</h3>
               <p className="text-zinc-300">
                 Don ou an <span className="font-semibold text-white">{formatUSD(amountUsd)}</span> ({formatHTG(amountHtg)}) ap ale jwenn{" "}
                 <span className="font-semibold text-white">{artistName}</span> {forWhat}.
               </p>
               <div className="rounded-2xl border border-amber-900/60 bg-amber-950/40 p-4 text-left text-sm text-amber-200">
-                ⏳ Yon admin ap verifye prèv la anvan li valide don an. W ap resevwa yon mesaj mèsi sou{" "}
-                <span className="font-semibold">{contactType === "email" ? "imèl" : "WhatsApp"}</span> ou ({contact.trim()}) lè l fini.
+                {t("Yon admin ap verifye prèv la anvan li valide don an. W ap resevwa yon mesaj mèsi sou {channel} ou ({contact}) lè l fini.", {
+                  channel: contactType === "email" ? t("imèl") : "WhatsApp",
+                  contact: contact.trim(),
+                })}
               </div>
               <button type="button" onClick={onClose} className={primary}>
-                Fèmen
+                {t("Fèmen")}
               </button>
             </div>
           )}

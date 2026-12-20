@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { youtubeThumbnail } from "@/lib/youtube";
+import { useT } from "@/components/LangProvider";
 
 export type Promo = {
   id: string;
@@ -39,6 +40,7 @@ function SpeakerIcon({ muted }: { muted: boolean }) {
 // Videyo ki kòmanse SAN SON, epi ki jwe sèlman lè l vizib sou ekran an (pou ekonomize done mobil).
 // Bouton 🔇/🔊 la pèmèt moun nan tande son an si l vle.
 function PromoVideo({ id, src, title }: { id: string; src: string; title: string }) {
+  const { t } = useT();
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
 
@@ -91,9 +93,9 @@ function PromoVideo({ id, src, title }: { id: string; src: string; title: string
         className={`absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full transition ${
           muted ? "bg-black/70 text-white" : "bg-citron-400 text-zinc-950"
         }`}
-        aria-label={muted ? "Mete son an" : "Koupe son an"}
+        aria-label={muted ? t("Mete son an") : t("Koupe son an")}
         aria-pressed={!muted}
-        title={muted ? "Peze pou tande son an" : "Koupe son an"}
+        title={muted ? t("Peze pou tande son an") : t("Koupe son an")}
       >
         <SpeakerIcon muted={muted} />
       </button>
@@ -103,11 +105,12 @@ function PromoVideo({ id, src, title }: { id: string; src: string; title: string
 }
 
 export function PromoSection({ promos }: { promos: Promo[] }) {
+  const { t } = useT();
   if (promos.length === 0) return null;
   return (
     <section className="mx-auto max-w-6xl px-4 pt-10">
-      <h2 className="text-2xl font-bold tracking-tight text-white">Atis pou dekouvri</h2>
-      <p className="mt-1 text-sm text-zinc-400">Chwa ekip UpMizik la</p>
+      <h2 className="text-2xl font-bold tracking-tight text-white">{t("Atis pou dekouvri")}</h2>
+      <p className="mt-1 text-sm text-zinc-400">{t("Chwa ekip UpMizik la")}</p>
 
       <ul className="-mx-4 mt-6 flex snap-x gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {promos.map((p) => (
@@ -138,7 +141,7 @@ export function PromoSection({ promos }: { promos: Promo[] }) {
                   {p.artistVerified && <VerifiedBadge />}
                 </p>
                 <Link href={`/atis/${p.artistId}`} className="shrink-0 text-xs font-medium text-zinc-400 hover:text-white hover:underline">
-                  Wè paj li
+                  {t("Wè paj li")}
                 </Link>
               </div>
             </div>

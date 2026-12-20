@@ -8,6 +8,7 @@ import { Portal } from "@/components/Portal";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { VerifiedCorner } from "@/components/VerifiedCorner";
 import { GENRES } from "@/lib/genres";
+import { useT } from "@/components/LangProvider";
 
 const EMPTY: Suggestions = { artists: [], songs: [] };
 
@@ -85,6 +86,7 @@ function Results({
   onPick: () => void;
   onHover: (i: number) => void;
 }) {
+  const { t } = useT();
   const nothing = !loading && data.artists.length === 0 && data.songs.length === 0;
   const row = (i: number) =>
     `flex items-center gap-3 rounded-xl px-3 py-2 transition ${active === i ? "bg-white/10" : "hover:bg-white/5"}`;
@@ -108,14 +110,13 @@ function Results({
 
       {nothing && (
         <div className="px-3 py-8 text-center">
-          <p className="text-3xl">🤷🏾</p>
-          <p className="mt-2 text-sm text-zinc-300">Nou pa jwenn anyen pou « {query.trim()} »</p>
+          <p className="text-sm text-zinc-300">{t("Nou pa jwenn anyen pou « {q} »", { q: query.trim() })}</p>
         </div>
       )}
 
       {data.artists.length > 0 && (
         <>
-          <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Atis</p>
+          <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-500">{t("Atis")}</p>
           {data.artists.map((a, i) => (
             <Link key={a.id} href={`/atis/${a.id}`} onClick={onPick} onMouseEnter={() => onHover(i)} className={row(i)}>
               <span className="relative shrink-0">
@@ -134,7 +135,7 @@ function Results({
                   <Highlight text={a.name} query={query} />
                   {a.verified && <VerifiedBadge />}
                 </span>
-                <span className="text-xs text-zinc-500">🎤 Atis</span>
+                <span className="text-xs text-zinc-500">{t("Atis")}</span>
               </span>
             </Link>
           ))}
@@ -143,7 +144,7 @@ function Results({
 
       {data.songs.length > 0 && (
         <>
-          <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Chante</p>
+          <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-500">{t("Chante")}</p>
           {data.songs.map((s, j) => {
             const i = data.artists.length + j;
             return (
@@ -178,8 +179,7 @@ function Results({
           onMouseEnter={() => onHover(allIndex)}
           className={`mt-1 flex items-center justify-between border-t border-zinc-800 px-3 pb-1 pt-3 text-sm font-medium text-fuchsia-300 transition ${active === allIndex ? "text-fuchsia-200" : ""}`}
         >
-          <span>🔍 Wè tout rezilta pou « {query.trim()} »</span>
-          <span aria-hidden>→</span>
+          <span>{t("Wè tout rezilta pou « {q} »", { q: query.trim() })}</span>
         </Link>
       )}
     </div>
@@ -188,9 +188,10 @@ function Results({
 
 // Jan mizik yo kòm sijesyon lè bwat la vid
 function GenreChips({ onPick }: { onPick: () => void }) {
+  const { t } = useT();
   return (
     <div className="px-3 py-2">
-      <p className="pb-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-500">🎶 Eksplore pa jan</p>
+      <p className="pb-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-500">{t("Eksplore pa jan")}</p>
       <div className="flex flex-wrap gap-2">
         {GENRES.map((g) => (
           <Link
@@ -230,6 +231,7 @@ const inputBase =
   "w-full bg-transparent text-[15px] text-white placeholder:text-zinc-500 focus:outline-none [&::-webkit-search-cancel-button]:hidden";
 
 export function HeaderSearch() {
+  const { t } = useT();
   const router = useRouter();
   const pathname = usePathname();
   const [query, setQuery] = useState("");
@@ -344,8 +346,8 @@ export function HeaderSearch() {
               }}
               onFocus={() => setOpen(true)}
               onKeyDown={onKeyDown}
-              placeholder="Chache atis, chante, jan…"
-              aria-label="Chache"
+              placeholder={t("Chache atis, chante, jan…")}
+              aria-label={t("Chache")}
               autoComplete="off"
               className={inputBase}
             />
@@ -357,7 +359,7 @@ export function HeaderSearch() {
                   inputRef.current?.focus();
                 }}
                 className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs text-zinc-400 transition hover:bg-zinc-700 hover:text-white"
-                aria-label="Efase"
+                aria-label={t("Efase")}
               >
                 ✕
               </button>
@@ -383,7 +385,7 @@ export function HeaderSearch() {
         type="button"
         onClick={() => setMobileOpen(true)}
         className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-200 transition hover:bg-zinc-800 md:hidden"
-        aria-label="Chache"
+        aria-label={t("Chache")}
       >
         <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
           <circle cx="11" cy="11" r="7" />
@@ -398,7 +400,7 @@ export function HeaderSearch() {
             style={vvBox ? { top: vvBox.top, height: vvBox.height } : undefined}
             role="dialog"
             aria-modal
-            aria-label="Chache"
+            aria-label={t("Chache")}
           >
             <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[500px] -translate-x-1/2 rounded-full bg-fuchsia-600/20 blur-3xl" />
             <form onSubmit={submit} role="search" className="relative flex shrink-0 items-center gap-2 border-b border-zinc-800/80 px-3 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
@@ -406,7 +408,7 @@ export function HeaderSearch() {
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl text-zinc-300 transition hover:bg-zinc-800"
-                aria-label="Fèmen"
+                aria-label={t("Fèmen")}
               >
                 ←
               </button>
@@ -416,14 +418,14 @@ export function HeaderSearch() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   autoFocus
-                  placeholder="Chache atis, chante, jan…"
-                  aria-label="Chache"
+                  placeholder={t("Chache atis, chante, jan…")}
+                  aria-label={t("Chache")}
                   autoComplete="off"
                   enterKeyHint="search"
                   className={`${inputBase} !text-base`}
                 />
                 {query && (
-                  <button type="button" onClick={() => setQuery("")} className="text-sm text-zinc-400" aria-label="Efase">
+                  <button type="button" onClick={() => setQuery("")} className="text-sm text-zinc-400" aria-label={t("Efase")}>
                     ✕
                   </button>
                 )}

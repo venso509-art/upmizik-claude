@@ -6,12 +6,17 @@ import { VerifiedCorner } from "@/components/VerifiedCorner";
 import { ProBadge } from "@/components/pro/ProBadge";
 import { SearchInput } from "@/components/search/SearchInput";
 import { ZigZagGrid } from "@/components/ZigZagGrid";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Atis | UpMizik", description: "Tout atis UpMizik yo." };
+export function generateMetadata(): Metadata {
+  const t = getT();
+  return { title: `${t("Atis")} | UpMizik`, description: t("Tout atis UpMizik yo.") };
+}
 
 type ArtistRow = { id: string; display_name: string; avatar_url: string | null; is_verified: boolean; location: string | null; pro?: boolean };
 
 export default async function ArtistsPage({ searchParams }: { searchParams: { q?: string } }) {
+  const t = getT();
   const q = (searchParams.q ?? "").trim().slice(0, 100);
   const supabase = createClient();
 
@@ -55,22 +60,22 @@ export default async function ArtistsPage({ searchParams }: { searchParams: { q?
     <div className="relative">
       <div className="pointer-events-none absolute inset-x-0 -top-10 mx-auto h-72 max-w-3xl rounded-full bg-violet-600/15 blur-3xl" />
       <div className="relative mx-auto max-w-6xl px-4 py-10">
-        <p className="text-sm font-medium uppercase tracking-widest text-fuchsia-300">Dekouvri</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">🎤 Atis yo</h1>
-        <p className="mt-2 text-zinc-400">Tout atis ki sou UpMizik. Klike sou youn pou w koute mizik li.</p>
+        <p className="text-sm font-medium uppercase tracking-widest text-fuchsia-300">{t("Dekouvri")}</p>
+        <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{t("Atis yo")}</h1>
+        <p className="mt-2 text-zinc-400">{t("Tout atis ki sou UpMizik. Klike sou youn pou w koute mizik li.")}</p>
 
         <div className="mt-6 max-w-xl">
-          <SearchInput initial={q} placeholder="Chache yon atis…" />
+          <SearchInput initial={q} placeholder={t("Chache yon atis…")} />
         </div>
 
         {artists.length === 0 ? (
           <div className="mt-16 text-center">
             <p className="text-5xl">{q ? "🤷🏾" : "🎤"}</p>
-            <p className="mt-4 text-lg font-semibold text-white">{q ? `Pa gen atis pou « ${q} »` : "Poko gen atis"}</p>
+            <p className="mt-4 text-lg font-semibold text-white">{q ? t("Pa gen atis pou « {q} »", { q }) : t("Poko gen atis")}</p>
           </div>
         ) : (
           <div className="mt-8">
-          <p className="mb-4 text-sm text-zinc-400">{artists.length} atis</p>
+          <p className="mb-4 text-sm text-zinc-400">{t("{n} atis", { n: artists.length })}</p>
           {/* Zig-zag: kat yo fè yon vag, epi yo parèt youn apre lòt lè w ap desann paj la */}
           <ZigZagGrid label="Atis UpMizik yo">
             {artists.map((a) => (
@@ -99,7 +104,7 @@ export default async function ArtistsPage({ searchParams }: { searchParams: { q?
                     {a.is_verified && <VerifiedBadge />}
                   </span>
                   {a.pro && <ProBadge className="mt-1" />}
-                  <span className="mt-0.5 w-full truncate text-xs text-zinc-500">{a.location ? `📍 ${a.location}` : "🎤 Atis"}</span>
+                  <span className="mt-0.5 w-full truncate text-xs text-zinc-500">{a.location ? `📍 ${a.location}` : t("Atis")}</span>
                 </Link>
               </li>
             ))}

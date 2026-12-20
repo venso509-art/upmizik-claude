@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/footer/Footer";
+import { LangProvider } from "@/components/LangProvider";
+import { getLang } from "@/lib/i18n/server";
 import { SettingsProvider } from "@/components/SettingsProvider";
 import { BottomNav } from "@/components/BottomNav";
 import { contestPublished } from "@/lib/contestServer";
@@ -67,10 +69,12 @@ export default async function RootLayout({
   const settings = await getSettings();
   // 🎄 Konkou Nwèl limen? (bouton Nwèl nan ba anba a)
   const contestOn = await contestPublished().catch(() => false);
+  // Lang moun nan (Kreyòl / Français): chwa footer a, sinon lang navigatè a
+  const lang = getLang();
 
   return (
     // suppressHydrationWarning: script splash la ka ajoute yon klas sou <html> anvan React chaje
-    <html lang="ht" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SPLASH_HEAD_SCRIPT }} />
         {/* Mòd light: aplike anvan paj la parèt (pa gen flash) */}
@@ -81,6 +85,7 @@ export default async function RootLayout({
       >
         <SplashScreen />
         <NoZoom />
+        <LangProvider lang={lang}>
         <SettingsProvider settings={settings}>
           <PlayerProvider>
             {/* Anvlòp kontni an: anpeche paj la glise sou kote, SAN touche ba fixed yo anba a */}
@@ -106,6 +111,7 @@ export default async function RootLayout({
             <ServiceWorkerRegister />
           </PlayerProvider>
         </SettingsProvider>
+        </LangProvider>
       </body>
     </html>
   );

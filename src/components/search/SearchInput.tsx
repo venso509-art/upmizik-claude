@@ -1,18 +1,21 @@
 "use client";
 
+import { tk } from "@/lib/i18n/core";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/LangProvider";
 
 // Bwat rechèch la: rezilta yo chanje pandan w ap tape (apre yon ti poz)
 export function SearchInput({
   initial,
   autoFocus = false,
-  placeholder = "Chache yon chante, yon atis, yon jan…",
+  placeholder = tk("Chache yon chante, yon atis, yon jan…"),
 }: {
   initial: string;
   autoFocus?: boolean;
   placeholder?: string;
 }) {
+  const { t } = useT();
   const router = useRouter();
   const pathname = usePathname();
   const [value, setValue] = useState(initial);
@@ -47,8 +50,8 @@ export function SearchInput({
         value={value}
         onChange={(e) => setValue(e.target.value)}
         autoFocus={autoFocus}
-        placeholder={placeholder}
-        aria-label="Chache"
+        placeholder={t(placeholder)}
+        aria-label={t("Chache")}
         className="w-full rounded-full border border-zinc-700 bg-zinc-900/80 py-4 pl-12 pr-5 text-base shadow-lg shadow-black/30 text-white placeholder:text-zinc-500 focus:border-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30"
       />
     </form>

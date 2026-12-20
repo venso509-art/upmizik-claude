@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logout } from "@/app/auth/actions";
 import { LineIcon, type LineIconName } from "@/components/LineIcon";
+import { useT } from "@/components/LangProvider";
 
 // ===== Ba navigasyon sou bò gòch (òdinatè sèlman, 1024px+) =====
 // Fèmen: yon kolòn ikòn (76px). Lè w pase sourit la sou li: li louvri (248px) sou paj la, non chak bouton parèt.
@@ -25,17 +26,18 @@ export function SideRail({
   groups: { title: string; items: RailItem[] }[];
   user: { name: string; avatarUrl: string | null; href: string } | null;
 }) {
+  const { t } = useT();
   const pathname = usePathname();
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
   return (
     <aside
-      aria-label="Navigasyon prensipal"
+      aria-label={t("Navigasyon prensipal")}
       className="group/rail fixed inset-y-0 left-0 z-[45] hidden w-[76px] flex-col overflow-hidden border-r border-zinc-800/80 bg-zinc-950 pt-[env(safe-area-inset-top)] transition-[width] duration-200 ease-out hover:w-[248px] focus-within:w-[248px] lg:flex"
     >
 
       {/* Logo + non sit la */}
-      <Link href="/" className="relative flex h-16 shrink-0 items-center gap-3 px-[18px]" aria-label="UpMizik: paj akèy">
+      <Link href="/" className="relative flex h-16 shrink-0 items-center gap-3 px-[18px]" aria-label={t("UpMizik: paj akèy")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.jpg" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full bg-white object-cover" />
         <span className="whitespace-nowrap text-lg font-bold tracking-tight opacity-0 transition duration-300 group-hover/rail:opacity-100 group-focus-within/rail:opacity-100">
@@ -122,13 +124,13 @@ export function SideRail({
             </Link>
             <Link href={user.href} className="min-w-0 flex-1 whitespace-nowrap opacity-0 transition duration-300 group-hover/rail:opacity-100 group-focus-within/rail:opacity-100">
               <span className="block truncate text-sm font-semibold text-white">{user.name}</span>
-              <span className="block text-[11px] text-zinc-500">Wè pwofil mwen</span>
+              <span className="block text-[11px] text-zinc-500">{t("Wè pwofil mwen")}</span>
             </Link>
             <form action={logout} className="opacity-0 transition duration-300 group-hover/rail:opacity-100 group-focus-within/rail:opacity-100">
               <button
                 type="submit"
-                title="Dekonekte"
-                aria-label="Dekonekte"
+                title={t("Dekonekte")}
+                aria-label={t("Dekonekte")}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
               >
                 <LineIcon name="logout" className="h-[18px] w-[18px]" />
@@ -137,13 +139,13 @@ export function SideRail({
           </div>
         ) : (
           <div className="space-y-2">
-            <Link href="/enskri" title="Enskri" className="flex h-11 items-center gap-3 rounded-lg bg-citron-400 px-[11px] font-semibold text-zinc-950 hover:bg-citron-300">
+            <Link href="/enskri" title={t("Enskri")} className="flex h-11 items-center gap-3 rounded-lg bg-citron-400 px-[11px] font-semibold text-zinc-950 hover:bg-citron-300">
               <LineIcon name="star" className="h-[19px] w-[19px] shrink-0" />
-              <span className="whitespace-nowrap text-sm opacity-0 transition duration-300 group-hover/rail:opacity-100 group-focus-within/rail:opacity-100">Enskri gratis</span>
+              <span className="whitespace-nowrap text-sm opacity-0 transition duration-300 group-hover/rail:opacity-100 group-focus-within/rail:opacity-100">{t("Enskri gratis")}</span>
             </Link>
-            <Link href="/konekte" title="Konekte" className="flex h-11 items-center gap-3 rounded-lg px-[11px] font-semibold text-zinc-300 hover:bg-zinc-900 hover:text-white">
+            <Link href="/konekte" title={t("Konekte")} className="flex h-11 items-center gap-3 rounded-lg px-[11px] font-semibold text-zinc-300 hover:bg-zinc-900 hover:text-white">
               <LineIcon name="user" className="h-[19px] w-[19px] shrink-0" />
-              <span className="whitespace-nowrap text-sm opacity-0 transition duration-300 group-hover/rail:opacity-100 group-focus-within/rail:opacity-100">Konekte</span>
+              <span className="whitespace-nowrap text-sm opacity-0 transition duration-300 group-hover/rail:opacity-100 group-focus-within/rail:opacity-100">{t("Konekte")}</span>
             </Link>
           </div>
         )}

@@ -7,6 +7,7 @@ import { logout } from "@/app/auth/actions";
 import { InstallAppButton } from "@/components/InstallAppPrompt";
 import { Portal } from "@/components/Portal";
 import { LineIcon, type LineIconName } from "@/components/LineIcon";
+import { useT } from "@/components/LangProvider";
 
 export type MenuItem = {
   href: string;
@@ -31,6 +32,7 @@ export function MobileMenu({
   role?: "artist" | "listener";
   avatarUrl?: string | null;
 }) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
@@ -85,7 +87,7 @@ export function MobileMenu({
         type="button"
         onClick={() => setOpen((o) => !o)}
         className={`relative flex h-10 w-10 items-center justify-center rounded-xl transition ${open ? "bg-citron-400 text-zinc-950" : "text-zinc-200 hover:bg-white/10"}`}
-        aria-label={open ? "Fèmen meni an" : "Louvri meni an"}
+        aria-label={open ? t("Fèmen meni an") : t("Louvri meni an")}
         aria-expanded={open}
       >
         {/* 3 ba ki tounen yon X */}
@@ -143,7 +145,7 @@ export function MobileMenu({
                         name={role === "artist" ? "mic" : "user"}
                         className="h-3 w-3"
                       />
-                      {role === "artist" ? "Atis" : "Fanatik"} · Anliy
+                      {role === "artist" ? t("Atis") : t("Fanatik")} · {t("Anliy")}
                     </span>
                   </span>
                 </div>
@@ -172,7 +174,7 @@ export function MobileMenu({
 
               {/* ===== Griy bouton yo ===== */}
               <p style={step(firstGrid - 1)} className={`${ITEM} mb-2.5 mt-5 flex items-center gap-2 px-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500`}>
-                Meni
+                {t("Meni")}
               </p>
               <ul className="grid grid-cols-2 gap-2">
                 {grid.map((item, gi) => {
@@ -235,7 +237,7 @@ export function MobileMenu({
                       <span className="flex h-9 w-9 items-center justify-center">
                         <LineIcon name="logout" />
                       </span>
-                      Dekonekte
+                      {t("Dekonekte")}
                     </button>
                   </form>
                 )}

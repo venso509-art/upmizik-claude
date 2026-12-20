@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/components/LangProvider";
 
 // Splash la rete vizib ant 1.5 s ak 2 s depi li parèt sou ekran an (demann Venso)
 const MIN_MS = 1500;
@@ -11,6 +12,7 @@ const FADE_MS = 300;
 // e CSS la fè l disparèt poukont li apre 2 s si JavaScript pa ta janm chaje.
 // Konpozan sa a kenbe l vizib 1.5–2 s, fè l disparèt dousman, epi li retire l nèt nan DOM an.
 export function SplashScreen() {
+  const { t } = useT();
   const [phase, setPhase] = useState<"visible" | "leaving" | "gone">("visible");
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export function SplashScreen() {
   if (phase === "gone") return null;
 
   return (
-    <div className={`up-splash${phase === "leaving" ? " is-leaving" : ""}`} role="status" aria-label="UpMizik ap chaje">
+    <div className={`up-splash${phase === "leaving" ? " is-leaving" : ""}`} role="status" aria-label={t("UpMizik ap chaje")}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo.jpg" alt="" width={108} height={108} className="up-splash__logo" />
       <p className="up-splash__name">
@@ -60,7 +62,7 @@ export function SplashScreen() {
         <i />
         <i />
       </div>
-      <p className="up-splash__tagline">Platfòm mizik 100% ayisyen</p>
+      <p className="up-splash__tagline">{t("Platfòm mizik 100% ayisyen")}</p>
     </div>
   );
 }

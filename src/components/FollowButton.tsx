@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { LineIcon } from "@/components/LineIcon";
+import { useT } from "@/components/LangProvider";
 
 export const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(".0", "")}k` : String(n));
 
@@ -14,6 +15,7 @@ export function useFollow(artistId: string, userId: string | null, initialFollow
   const [pop, setPop] = useState(false);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
+  const { t } = useT();
 
   function toggle() {
     if (!userId) return;
@@ -33,7 +35,7 @@ export function useFollow(artistId: string, userId: string | null, initialFollow
       if (err && !err.message.includes("duplicate")) {
         setFollowing(!next);
         setCount((c) => c + (next ? -1 : 1));
-        setError(next ? "Abònman an pa pase. Eseye ankò." : "Pa ka dezabone kounye a.");
+        setError(next ? t("Abònman an pa pase. Eseye ankò.") : t("Pa ka dezabone kounye a."));
       }
     });
   }
@@ -55,13 +57,14 @@ export function FollowButton({
   initialFollowing: boolean;
   initialCount: number;
 }) {
+  const { t } = useT();
   const { following, count, pop, error, pending, toggle } = useFollow(artistId, userId, initialFollowing, initialCount);
 
   if (userId === artistId) {
     // Atis la li menm: sèlman kantite abone li yo
     return (
       <span className="inline-flex h-11 items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900/70 px-4 text-sm font-semibold text-zinc-200">
-        <LineIcon name="user" /> {compact(count)} abone
+        <LineIcon name="user" /> {t("{n} abone", { n: compact(count) })}
       </span>
     );
   }
@@ -72,7 +75,7 @@ export function FollowButton({
         href="/konekte"
         className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FFD700] px-5 text-sm font-black text-[#0E0E0E] shadow-lg shadow-[#FFD700]/20 transition hover:brightness-105"
       >
-        <LineIcon name="user" /> Abone · {compact(count)}
+        <LineIcon name="user" /> {t("Abone")} · {compact(count)}
       </Link>
     );
   }
@@ -84,14 +87,14 @@ export function FollowButton({
         onClick={toggle}
         disabled={pending}
         aria-pressed={following}
-        title={following ? `Dezabone nan ${artistName}` : `Abone nan ${artistName} pou w pa rate anyen`}
+        title={following ? t("Dezabone nan {name}", { name: artistName }) : t("Abone nan {name} pou w pa rate anyen", { name: artistName })}
         className={`relative inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-black transition active:scale-95 ${
           following
             ? "border border-zinc-600 bg-zinc-900/70 text-zinc-100 hover:border-red-400/60 hover:text-red-300"
             : "bg-[#FFD700] text-[#0E0E0E] shadow-lg shadow-[#FFD700]/25 hover:brightness-105"
         }`}
       >
-        {following ? "✓ Abone" : "＋ Abone"}
+        {following ? t("Abone") : t("＋ Abone")}
         <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${following ? "bg-white/10" : "bg-[#0E0E0E]/10"}`}>{compact(count)}</span>
         {/* Ti eklat lè moun nan abone */}
         {pop && (

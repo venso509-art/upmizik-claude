@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { SEEN_EVENT, readSeen } from "@/lib/statuses";
 import { StatusViewer, type StatusArtist } from "@/components/status/StatusViewer";
+import { useT } from "@/components/LangProvider";
 
 // Ki stati moun nan deja wè (navigatè a), pou koulè chak moso wonn nan
 export function useSeenFlags(statusIds: string[]) {
@@ -69,6 +70,7 @@ export function StatusRing({
   className?: string;
   pad?: string;
 }) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const seen = useSeenFlags(statusIds);
   if (statusIds.length === 0) return <>{children}</>;
@@ -78,8 +80,8 @@ export function StatusRing({
         type="button"
         onClick={() => setOpen(true)}
         className={`relative block rounded-full transition hover:scale-[1.02] ${pad} ${className}`}
-        aria-label={`Wè stati ${artist.name}`}
-        title="Wè stati yo"
+        aria-label={t("Wè stati {name}", { name: artist.name })}
+        title={t("Wè stati yo")}
       >
         <SegmentedRing seen={seen} width={2.5} />
         <span className="relative block rounded-full">{children}</span>

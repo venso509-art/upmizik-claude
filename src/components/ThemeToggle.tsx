@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/components/LangProvider";
 
 // Mòd light / dark. Chwa a sere sou aparèy la; script tèt paj la (THEME_HEAD_SCRIPT) aplike l
 // ANVAN paj la parèt, konsa pa gen flash koulè.
@@ -12,6 +13,7 @@ function setThemeColor(light: boolean) {
 }
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
+  const { t } = useT();
   const [light, setLight] = useState(false);
   useEffect(() => {
     const on = document.documentElement.classList.contains("light");
@@ -37,9 +39,9 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={toggle}
       // Telefòn: ti bouton won (pa gen plas); òdinatè: switch ki glise
       className={`relative flex h-9 w-9 shrink-0 items-center rounded-full border border-white/15 bg-white/5 p-[3px] transition hover:border-white/30 sm:w-16 sm:p-1 ${className}`}
-      aria-label={light ? "Aktive mòd sonb (dark)" : "Aktive mòd klè (light)"}
+      aria-label={light ? t("Aktive mòd sonb (dark)") : t("Aktive mòd klè (light)")}
       aria-pressed={light}
-      title={light ? "Mòd sonb" : "Mòd klè"}
+      title={light ? t("Mòd sonb") : t("Mòd klè")}
     >
       <span
         className={`flex h-7 w-7 items-center justify-center rounded-full text-sm shadow-md transition-transform duration-300 ${

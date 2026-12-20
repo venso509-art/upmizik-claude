@@ -7,17 +7,19 @@ import { formatPlays } from "@/lib/levels";
 import type { Top10Entry } from "@/lib/top";
 import { LineIcon } from "@/components/LineIcon";
 import { SongMenu } from "@/components/SongMenu";
+import { useT } from "@/components/LangProvider";
 
 // Top 10 otomatik (#4 a #13), anba Top 3 admin nan
 export function Top10Section({ entries }: { entries: Top10Entry[] }) {
+  const { t } = useT();
   const { current, isPlaying, playTrack } = usePlayer();
   if (entries.length === 0) return null;
   const tracks = entries.map((e) => e.track);
 
   return (
     <section className="mx-auto max-w-6xl px-4 pb-6 pt-10">
-      <h2 className="text-2xl font-bold tracking-tight text-white">Top 10</h2>
-      <p className="mt-1 text-sm text-zinc-400">Plis ekout + stream</p>
+      <h2 className="text-2xl font-bold tracking-tight text-white">{t("Top 10")}</h2>
+      <p className="mt-1 text-sm text-zinc-400">{t("Plis ekout + stream")}</p>
 
       <ol className="mt-6 grid gap-x-6 sm:grid-cols-2">
         {entries.map((e) => {
@@ -29,7 +31,7 @@ export function Top10Section({ entries }: { entries: Top10Entry[] }) {
                 type="button"
                 onClick={() => playTrack(e.track, tracks)}
                 className="group relative h-12 w-12 shrink-0 overflow-hidden rounded bg-zinc-800"
-                aria-label={`${isCurrent && isPlaying ? "Poz" : "Jwe"} ${e.track.title}`}
+                aria-label={`${isCurrent && isPlaying ? t("Poz") : t("Jwe")} ${e.track.title}`}
               >
                 {e.track.coverUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element

@@ -10,6 +10,7 @@ import { IMAGE_TYPES, fileExtension } from "@/lib/upload";
 import { POST_IMAGE_MAX_INPUT_BYTES, POST_MAX_LENGTH, POST_IMAGE_SIZE, postState, type PostStatus } from "@/lib/posts";
 import { ImageCropper } from "@/components/media/ImageCropper";
 import { LineIcon } from "@/components/LineIcon";
+import { useT } from "@/components/LangProvider";
 
 export type MyPost = {
   id: string;
@@ -30,6 +31,7 @@ const TONES = {
 };
 
 function MyPostRow({ post, now }: { post: MyPost; now: number }) {
+  const { t } = useT();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string>();
   const state = postState(post.status, post.expires_at, now);
@@ -66,11 +68,11 @@ function MyPostRow({ post, now }: { post: MyPost; now: number }) {
               }}
               className="rounded-lg px-2 py-1 text-zinc-400 transition hover:bg-zinc-800 hover:text-red-400 disabled:opacity-50"
             >
-              {pending ? "Ap retire…" : "Retire"}
+              {pending ? t("Ap retire…") : t("Retire")}
             </button>
           )}
         </div>
-        {post.status === "blocked" && <p className="mt-2 text-xs text-red-300">Ekip UpMizik la kache pòs sa a. Kontakte nou si w panse se yon erè.</p>}
+        {post.status === "blocked" && <p className="mt-2 text-xs text-red-300">{t("Ekip UpMizik la kache pòs sa a. Kontakte nou si w panse se yon erè.")}</p>}
         {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
       </div>
     </li>
@@ -78,6 +80,7 @@ function MyPostRow({ post, now }: { post: MyPost; now: number }) {
 }
 
 export function PostComposer({ posts, artistId, artistName }: { posts: MyPost[]; artistId: string; artistName: string }) {
+  const { t } = useT();
   const [mode, setMode] = useState<"image" | "link">("image");
   const [content, setContent] = useState("");
   const [image, setImage] = useState<Blob | null>(null);
@@ -123,7 +126,7 @@ export function PostComposer({ posts, artistId, artistName }: { posts: MyPost[];
       if (mode === "image" && image) {
         imagePath = `${artistId}/${Date.now()}.jpg`;
         const { error: upErr } = await supabase.storage.from("post-images").upload(imagePath, image, { contentType: "image/jpeg", upsert: false });
-        if (upErr) return setError(`Imaj la pa monte: ${upErr.message}`);
+        if (upErr) return setError(t("Imaj la pa monte: {err}", { err: upErr.message }));
       }
 
       const res = await createPost({ content, imagePath, linkUrl: mode === "link" ? link : null });
@@ -145,7 +148,7 @@ export function PostComposer({ posts, artistId, artistName }: { posts: MyPost[];
       {cropFile && (
         <ImageCropper
           file={cropFile}
-          options={{ aspect: 1, outputWidth: POST_IMAGE_SIZE, title: "Santre foto pòs la" }}
+          options={{ aspect: 1, outputWidth: POST_IMAGE_SIZE, title: t("Santre foto pòs la") }}
           onCancel={() => setCropFile(null)}
           onDone={(f) => {
             setImage(f);
@@ -154,20 +157,20 @@ export function PostComposer({ posts, artistId, artistName }: { posts: MyPost[];
         />
       )}
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold text-white">Nouvo pòs</h2>
+        <h2 className="text-lg font-bold text-white">{t("Nouvo pòs")}</h2>
         <a href="/sosyal" className="text-sm font-medium text-zinc-400 hover:text-white hover:underline">
-          Wè Sosyal
+          {t("Wè Sosyal")}
         </a>
       </div>
-      <p className="mt-0.5 text-sm text-zinc-500">Yon imaj oswa yon lyen, ak tèks. Li rete 30 jou (60 jou pou atis Pro).</p>
+      <p className="mt-0.5 text-sm text-zinc-500">{t("Yon imaj oswa yon lyen, ak tèks. Li rete 30 jou (60 jou pou atis Pro).")}</p>
 
       <form onSubmit={submit} className="mt-4 space-y-4">
         {/* Chwa: imaj oswa lyen */}
         <div className="grid grid-cols-2 gap-1 rounded-full bg-zinc-950 p-1">
           {(
             [
-              ["image", "Imaj"],
-              ["link", "Lyen"],
+              ["image", t("Imaj")],
+              ["link", t("Lyen")],
             ] as const
           ).map(([m, label]) => (
             <button
@@ -193,14 +196,14 @@ export function PostComposer({ posts, artistId, artistName }: { posts: MyPost[];
               {preview ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={preview} alt="Apèsi" className="h-full w-full object-cover" />
-                  <span className="absolute inset-x-0 bottom-0 bg-black/70 py-1.5 text-xs font-medium text-white">Chanje imaj la</span>
+                  <img src={preview} alt={t("Apèsi")} className="h-full w-full object-cover" />
+                  <span className="absolute inset-x-0 bottom-0 bg-black/70 py-1.5 text-xs font-medium text-white">{t("Chanje imaj la")}</span>
                 </>
               ) : (
                 <>
                   <LineIcon name={preparing ? "clock" : "upload"} className="h-7 w-7 text-zinc-500" />
-                  <span className="mt-2 px-2 text-sm text-zinc-300">{preparing ? "Yon moman…" : "Chwazi yon imaj"}</span>
-                  <span className="px-2 text-[11px] text-zinc-500">Kare, JPG, PNG oswa WebP</span>
+                  <span className="mt-2 px-2 text-sm text-zinc-300">{preparing ? t("Yon moman…") : t("Chwazi yon imaj")}</span>
+                  <span className="px-2 text-[11px] text-zinc-500">{t("Kare, JPG, PNG oswa WebP")}</span>
                 </>
               )}
               <input
@@ -223,7 +226,7 @@ export function PostComposer({ posts, artistId, artistName }: { posts: MyPost[];
                 className="w-full rounded-xl border border-zinc-700 bg-zinc-950/60 px-4 py-3 text-[15px] text-white placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none"
               />
               {normalizedLink && <LinkCard url={normalizedLink} compact />}
-              {link.trim() && normalizedLink === undefined && <p className="text-xs text-amber-300">Lyen sa a pa sanble valid.</p>}
+              {link.trim() && normalizedLink === undefined && <p className="text-xs text-amber-300">{t("Lyen sa a pa sanble valid.")}</p>}
             </div>
           )}
 
@@ -249,13 +252,13 @@ export function PostComposer({ posts, artistId, artistName }: { posts: MyPost[];
           disabled={busy}
           className="btn-primary w-full rounded-full px-6 py-3 transition disabled:cursor-wait disabled:opacity-60 sm:w-auto"
         >
-          {pending ? "Ap pibliye…" : "Pibliye"}
+          {pending ? t("Ap pibliye…") : t("Pibliye")}
         </button>
       </form>
 
       {posts.length > 0 && (
         <div className="mt-6">
-          <h3 className="text-sm font-semibold text-zinc-300">Pòs ou yo</h3>
+          <h3 className="text-sm font-semibold text-zinc-300">{t("Pòs ou yo")}</h3>
           <ul className="mt-3 space-y-2">
             {posts.map((p) => (
               <MyPostRow key={p.id} post={p} now={now} />

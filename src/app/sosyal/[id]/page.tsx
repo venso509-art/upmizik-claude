@@ -7,6 +7,7 @@ import { PostCard } from "@/components/social/PostCard";
 import { Comments } from "@/components/Comments";
 import { countComments, loadComments } from "@/lib/comments";
 import { loadPostLikes, loadPostShares, postImageUrl, type FeedPost } from "@/lib/posts";
+import { getT } from "@/lib/i18n/server";
 
 type Props = { params: { id: string } };
 
@@ -44,7 +45,7 @@ async function getPost(id: string): Promise<FeedPost | null> {
     created_at: data.created_at,
     expires_at: data.expires_at,
     artist_id: data.artist_id,
-    artist_name: p?.display_name ?? "Atis",
+    artist_name: p?.display_name ?? getT()("Atis"),
     artist_avatar: p?.avatar_url ?? null,
     artist_verified: p?.is_verified ?? false,
   };
@@ -52,9 +53,10 @@ async function getPost(id: string): Promise<FeedPost | null> {
 
 // Aperçu WhatsApp/Facebook lè yon moun pataje pòs la
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const t = getT();
   const post = await getPost(params.id);
-  if (!post) return { title: "Pòs pa jwenn | UpMizik" };
-  const title = `${post.artist_name} sou UpMizik Sosyal`;
+  if (!post) return { title: `${t("Pòs pa jwenn")} | UpMizik` };
+  const title = t("{name} sou UpMizik Sosyal", { name: post.artist_name });
   const text = post.content.replace(/\s+/g, " ").trim();
   const description = text.length > 150 ? `${text.slice(0, 147)}…` : text;
   const image = post.image_url || post.artist_avatar;
@@ -66,6 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PostPage({ params }: Props) {
+  const t = getT();
   const post = await getPost(params.id);
   if (!post) notFound();
 
@@ -81,7 +84,7 @@ export default async function PostPage({ params }: Props) {
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
       <Link href="/sosyal" className="text-sm text-zinc-400 hover:text-white">
-        ← Tout pòs yo
+        {t("← Tout pòs yo")}
       </Link>
       <div className="mt-4">
         {/* Ranje aksyon an: ❤️ like, 💬 kòmante, 🔗 pataje */}

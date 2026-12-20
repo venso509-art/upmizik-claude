@@ -6,17 +6,19 @@ import { createClient } from "@/lib/supabase/client";
 import type { GiftType } from "@/lib/live";
 import { FormMessage } from "@/components/auth/ui";
 import { GiftArt, TIER_FRAME, giftPhoto } from "@/components/gifts/GiftArt";
+import { useT } from "@/components/LangProvider";
+import { tk } from "@/lib/i18n/core";
 
 type SongGift = GiftType & { tier: number };
 
 // Nivo kado yo (migration 20270101000013_song_gift_catalog.sql)
 const TIERS: { tier: number; name: string; icon: string }[] = [
-  { tier: 0, name: "Ti kado", icon: "🌹" },
-  { tier: 1, name: "Ti Bourad", icon: "🎤" },
-  { tier: 2, name: "Bèl Jès", icon: "🎸" },
-  { tier: 3, name: "Gwo Lanmou", icon: "🪘" },
-  { tier: 4, name: "Prestij", icon: "🎙️" },
-  { tier: 5, name: "Lejann", icon: "🏆" },
+  { tier: 0, name: tk("Ti kado"), icon: "🌹" },
+  { tier: 1, name: tk("Ti Bourad"), icon: "🎤" },
+  { tier: 2, name: tk("Bèl Jès"), icon: "🎸" },
+  { tier: 3, name: tk("Gwo Lanmou"), icon: "🪘" },
+  { tier: 4, name: tk("Prestij"), icon: "🎙️" },
+  { tier: 5, name: tk("Lejann"), icon: "🏆" },
 ];
 
 // 🎁 Voye yon kado ak kredi, sou yon chante (songId) oswa sou pwofil atis la. Sèlman pou moun ki konekte.
@@ -32,6 +34,7 @@ export function SongGiftPanel({
   artistName: string;
   onSent: () => void;
 }) {
+  const { t: tr } = useT();
   const [loading, setLoading] = useState(true);
   const [loggedIn, setLoggedIn] = useState(false);
   const [gifts, setGifts] = useState<SongGift[]>([]);
@@ -78,23 +81,23 @@ export function SongGiftPanel({
     onSent();
   }
 
-  if (loading) return <p className="py-10 text-center text-sm text-zinc-500">Chajman…</p>;
+  if (loading) return <p className="py-10 text-center text-sm text-zinc-500">{tr("Chajman…")}</p>;
 
   // Pa konekte: opsyon kado a pa disponib (don MonCash / NatCash la toujou la)
   if (!loggedIn) {
     return (
       <div className="space-y-4 py-4 text-center">
         <p className="text-5xl">🎁</p>
-        <p className="font-semibold text-white">Kado yo se pou koutè ki enskri</p>
+        <p className="font-semibold text-white">{tr("Kado yo se pou koutè ki enskri")}</p>
         <p className="text-sm text-zinc-400">
-          Kreye yon kont koutè gratis, achte kredi, epi voye 🌹 🦁 👑 💎 bay {artistName} pandan w ap koute mizik li.
+          {tr("Kreye yon kont koutè gratis, achte kredi, epi voye kado bay {name} pandan w ap koute mizik li.", { name: artistName })}
         </p>
         <div className="flex justify-center gap-3">
           <Link href="/konekte" className="rounded-xl btn-primary px-5 py-2.5 font-semibold">
-            Konekte
+            {tr("Konekte")}
           </Link>
           <Link href="/enskri" className="rounded-xl border border-zinc-700 px-5 py-2.5 font-semibold text-zinc-200 hover:border-zinc-500">
-            Kreye yon kont
+            {tr("Kreye yon kont")}
           </Link>
         </div>
       </div>
@@ -104,11 +107,11 @@ export function SongGiftPanel({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between rounded-2xl bg-zinc-950 px-4 py-3">
-        <span className="text-sm text-zinc-400">Kredi ou</span>
+        <span className="text-sm text-zinc-400">{tr("Kredi ou")}</span>
         <span className="flex items-center gap-3">
           <span className="text-lg font-extrabold tabular-nums text-white">🪙 {balance.toLocaleString("fr-HT")}</span>
           <Link href="/kredi" className="rounded-full bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-300 hover:bg-sky-500/25">
-            + Achte
+            {tr("+ Achte")}
           </Link>
         </span>
       </div>
@@ -124,8 +127,8 @@ export function SongGiftPanel({
               tier === t.tier ? "bg-fuchsia-500 text-white" : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
             }`}
           >
-            {t.icon} {t.tier > 0 ? `Nivo ${t.tier} · ` : ""}
-            {t.name}
+            {t.tier > 0 ? tr("Nivo {n} · ", { n: t.tier }) : ""}
+            {tr(t.name)}
           </button>
         ))}
       </div>
@@ -182,7 +185,7 @@ export function SongGiftPanel({
         <p className="text-center text-[10px] text-zinc-600">
           Foto: Wikimedia Commons ·{" "}
           <Link href="/kredi-imaj" className="underline hover:text-zinc-400">
-            kredi
+            {tr("kredi")}
           </Link>
         </p>
       )}
@@ -190,13 +193,13 @@ export function SongGiftPanel({
       {pick && (
         <>
           <div className="flex items-center justify-between gap-3">
-            <span className="text-sm text-zinc-400">Kantite</span>
+            <span className="text-sm text-zinc-400">{tr("Kantite")}</span>
             <span className="flex items-center gap-2">
-              <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} className="h-8 w-8 rounded-full bg-zinc-800 text-white hover:bg-zinc-700" aria-label="Mwens">
+              <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} className="h-8 w-8 rounded-full bg-zinc-800 text-white hover:bg-zinc-700" aria-label={tr("Mwens")}>
                 −
               </button>
               <span className="w-8 text-center font-bold tabular-nums text-white">{qty}</span>
-              <button type="button" onClick={() => setQty((q) => Math.min(99, q + 1))} className="h-8 w-8 rounded-full bg-zinc-800 text-white hover:bg-zinc-700" aria-label="Plis">
+              <button type="button" onClick={() => setQty((q) => Math.min(99, q + 1))} className="h-8 w-8 rounded-full bg-zinc-800 text-white hover:bg-zinc-700" aria-label={tr("Plis")}>
                 +
               </button>
             </span>
@@ -215,7 +218,7 @@ export function SongGiftPanel({
 
       {pick && !enough ? (
         <Link href="/kredi" className="block w-full rounded-xl btn-primary px-4 py-3 text-center font-semibold">
-          🪙 Ou bezwen {(cost - balance).toLocaleString("fr-HT")} kredi anplis: achte kredi
+          {tr("Ou bezwen {n} kredi anplis: achte kredi", { n: (cost - balance).toLocaleString("fr-HT") })}
         </Link>
       ) : (
         <button
@@ -224,7 +227,7 @@ export function SongGiftPanel({
           onClick={send}
           className="w-full rounded-xl btn-primary px-4 py-3 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {busy ? "Ap voye…" : pick ? `Voye ${pick.name} x${qty} · 🪙 ${cost.toLocaleString("fr-HT")}` : "Chwazi yon kado"}
+          {busy ? tr("Ap voye…") : pick ? tr("Voye {name} x{qty} · {cost} kredi", { name: pick.name, qty, cost: cost.toLocaleString("fr-HT") }) : tr("Chwazi yon kado")}
         </button>
       )}
     </div>

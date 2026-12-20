@@ -8,6 +8,7 @@ import { usePlayer } from "@/components/player/PlayerProvider";
 import { Portal } from "@/components/Portal";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { inputClass } from "@/components/auth/ui";
+import { useT } from "@/components/LangProvider";
 
 const LISTEN_SECONDS = 15; // pop-up la parèt apre 15 segonn koute
 const SHOWN_KEY = "upmizik-auth-prompt"; // yon sèl fwa pa sesyon
@@ -18,6 +19,7 @@ type Mode = "signup" | "login";
 // (non, imèl, modpas) oswa li konekte, san li pa kite paj la (mizik la kontinye jwe).
 // Pa gen imèl pou tann: kont lan aktive touswit.
 export function ListenerAuthPrompt() {
+  const { t } = useT();
   const router = useRouter();
   const { isPlaying, current } = usePlayer();
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
@@ -102,7 +104,7 @@ export function ListenerAuthPrompt() {
               onClick={() => setOpen(false)}
               disabled={pending}
               className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-black/30 text-white/80 transition hover:bg-black/50 hover:text-white"
-              aria-label="Fèmen"
+              aria-label={t("Fèmen")}
             >
               ✕
             </button>
@@ -110,12 +112,12 @@ export function ListenerAuthPrompt() {
               🎧
             </p>
             <h2 id="auth-prompt-title" className="mt-2 text-2xl font-extrabold text-white">
-              {signup ? "Ou renmen sa w ap tande a?" : "Byenvini ankò!"}
+              {signup ? t("Ou renmen sa w ap tande a?") : t("Byenvini ankò!")}
             </h2>
             <p className="mt-1 text-sm text-white/85">
               {signup
-                ? "Enskri kòm Koutè gratis pou w ka like, pataje epi kòmante. Sa pran 30 segonn."
-                : "Konekte pou w ka like, pataje epi kòmante."}
+                ? t("Enskri kòm Koutè gratis pou w ka like, pataje epi kòmante. Sa pran 30 segonn.")
+                : t("Konekte pou w ka like, pataje epi kòmante.")}
             </p>
           </div>
 
@@ -123,8 +125,8 @@ export function ListenerAuthPrompt() {
           <div className="grid grid-cols-2 gap-1 border-b border-zinc-800 p-1.5">
             {(
               [
-                ["signup", "✨ Kreye kont"],
-                ["login", "🔑 Mwen gen kont deja"],
+                ["signup", t("Kreye kont")],
+                ["login", t("Mwen gen kont deja")],
               ] as const
             ).map(([key, label]) => (
               <button
@@ -149,21 +151,21 @@ export function ListenerAuthPrompt() {
                 minLength={2}
                 maxLength={60}
                 autoComplete="name"
-                placeholder="Non ou"
-                aria-label="Non ou"
+                placeholder={t("Non ou")}
+                aria-label={t("Non ou")}
                 className={inputClass}
               />
             )}
-            <input name="email" type="email" required autoComplete="email" placeholder="imel@egzanp.com" aria-label="Imèl ou" className={inputClass} />
+            <input name="email" type="email" required autoComplete="email" placeholder={t("imel@egzanp.com")} aria-label={t("Imèl ou")} className={inputClass} />
             <PasswordField
               autoComplete={signup ? "new-password" : "current-password"}
-              placeholder={signup ? "Modpas (8 karaktè, lèt + chif)" : "Modpas ou"}
+              placeholder={signup ? t("Modpas (8 karaktè, lèt + chif)") : t("Modpas ou")}
               showStrength={signup}
             />
 
             {!signup && (
               <a href="/konekte?modpas=1" className="block text-right text-sm text-zinc-400 hover:text-white">
-                Mwen bliye modpas mwen
+                {t("Mwen bliye modpas mwen")}
               </a>
             )}
 
@@ -171,7 +173,7 @@ export function ListenerAuthPrompt() {
             {message && <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">{message}</p>}
 
             <button type="submit" disabled={pending} className="btn-primary w-full rounded-xl px-4 py-3 disabled:opacity-60">
-              {pending ? (signup ? "Ap kreye kont ou…" : "Ap konekte…") : signup ? "🎧 Enskri kòm Koutè" : "🔑 Konekte"}
+              {pending ? (signup ? t("Ap kreye kont ou…") : t("Ap konekte…")) : signup ? t("Enskri kòm Koutè") : t("Konekte")}
             </button>
 
             <button
@@ -180,7 +182,7 @@ export function ListenerAuthPrompt() {
               disabled={pending}
               className="w-full pt-1 text-center text-sm text-zinc-500 hover:text-zinc-300"
             >
-              Pita, kontinye koute
+              {t("Pita, kontinye koute")}
             </button>
           </form>
         </div>

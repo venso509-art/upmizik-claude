@@ -7,10 +7,12 @@ import { useFormState } from "react-dom";
 import { checkPasswordReset, login } from "@/app/auth/actions";
 import { PasswordReset, type ResetStep } from "./PasswordReset";
 import { Field, FormMessage, SubmitButton, inputClass } from "./ui";
+import { useT } from "@/components/LangProvider";
 
 const FAILS_BEFORE_RESET = 2; // apre 2 move modpas, nou pwopoze moun nan chanje l
 
 export function LoginForm({ notice, startReset = false }: { notice?: string; startReset?: boolean }) {
+  const { t } = useT();
   const [state, formAction] = useFormState(login, undefined);
   const [email, setEmail] = useState("");
   const [fails, setFails] = useState(0);
@@ -43,25 +45,25 @@ export function LoginForm({ notice, startReset = false }: { notice?: string; sta
             onClick={() => setReset("code")}
             className="mt-3 block w-full rounded-lg bg-emerald-500 px-4 py-2.5 font-semibold text-zinc-950 transition hover:bg-emerald-400"
           >
-            Mete kòd la
+            {t("Mete kòd la")}
           </button>
         </div>
       )}
 
-      <Field label="Imèl">
+      <Field label={t("Imèl")}>
         <input
           name="email"
           type="email"
           required
           autoComplete="email"
-          placeholder="ou@egzanp.com"
+          placeholder={t("ou@egzanp.com")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           onBlur={onEmailBlur}
           className={inputClass}
         />
       </Field>
-      <Field label="Modpas">
+      <Field label={t("Modpas")}>
         <PasswordField autoComplete="current-password" />
       </Field>
 
@@ -75,21 +77,21 @@ export function LoginForm({ notice, startReset = false }: { notice?: string; sta
             onClick={() => setReset("request")}
             className="mt-3 block w-full rounded-lg bg-amber-400 px-4 py-2.5 font-semibold text-zinc-950 transition hover:bg-amber-300"
           >
-            🔑 Chanje modpas mwen
+            {t("Chanje modpas mwen")}
           </button>
         </div>
       )}
 
-      <SubmitButton>Konekte</SubmitButton>
+      <SubmitButton>{t("Konekte")}</SubmitButton>
 
       <button type="button" onClick={() => setReset("request")} className="w-full text-center text-sm text-zinc-400 transition hover:text-white">
-        Mwen bliye modpas mwen
+        {t("Mwen bliye modpas mwen")}
       </button>
 
       <p className="text-center text-sm text-zinc-400">
         Ou poko gen kont?{" "}
         <Link href="/enskri" className="font-medium text-fuchsia-400 hover:text-fuchsia-300">
-          Enskri
+          {t("Enskri")}
         </Link>
       </p>
     </form>

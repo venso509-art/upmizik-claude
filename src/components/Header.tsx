@@ -9,13 +9,15 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { contestPublished } from "@/lib/contestServer";
 import { SideRail, type RailItem } from "@/components/SideRail";
 import { LineIcon } from "@/components/LineIcon";
+import { getT } from "@/lib/i18n/server";
 
 function Bell({ unread }: { unread: number }) {
+  const t = getT();
   return (
     <Link
       href="/mesaj"
       className="relative flex h-9 w-9 items-center justify-center rounded-full text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
-      aria-label={unread ? `Mesaj (${unread} nouvo)` : "Mesaj"}
+      aria-label={unread ? t("Mesaj ({n} nouvo)", { n: unread }) : t("Mesaj")}
     >
       <LineIcon name="bell" className="h-5 w-5" />
       {unread ? (
@@ -30,6 +32,7 @@ function Bell({ unread }: { unread: number }) {
 
 export async function Header() {
   const supabase = createClient();
+  const t = getT();
   const { data: { user } } = await supabase.auth.getUser();
 
   const { data: profile } = user
@@ -51,52 +54,52 @@ export async function Header() {
 
   // Lyen yo pou meni ☰ telefòn nan (menm lyen ak header òdinatè a)
   const menuItems: MenuItem[] = [
-    ...(canUpload ? [{ href: "/upload", label: "Pibliye yon chante", icon: "upload" as const, tone: "primary" as const }] : []),
-    ...(user && !isArtist ? [{ href: "/vin-atis", label: "Vin atis: pibliye mizik ou", icon: "mic" as const, tone: "primary" as const }] : []),
-    ...(isArtist ? [{ href: "/dashboard", label: "Dashboard", icon: "grid" as const, hint: "Statistik, revni" }] : []),
-    ...(contestOn ? [{ href: "/konkou", label: "Konkou Nwèl", icon: "gift" as const, hint: "Vote pou lekòl ou" }] : []),
-    { href: "/live", label: "Live yo", icon: "live" as const, hint: "An dirèk kounye a", tone: "live" as const },
-    ...(isArtist ? [{ href: "/live/nouvo", label: "Fè yon live", icon: "mic" as const, hint: "Atis Pro" }] : []),
-    { href: "/mesaj", label: "Mesaj", icon: "bell" as const, hint: "Notifikasyon", badge: unread ? String(unread > 99 ? "99+" : unread) : undefined },
+    ...(canUpload ? [{ href: "/upload", label: t("Pibliye yon chante"), icon: "upload" as const, tone: "primary" as const }] : []),
+    ...(user && !isArtist ? [{ href: "/vin-atis", label: t("Vin atis: pibliye mizik ou"), icon: "mic" as const, tone: "primary" as const }] : []),
+    ...(isArtist ? [{ href: "/dashboard", label: t("Dashboard"), icon: "grid" as const, hint: t("Statistik, revni") }] : []),
+    ...(contestOn ? [{ href: "/konkou", label: t("Konkou Nwèl"), icon: "gift" as const, hint: t("Vote pou lekòl ou") }] : []),
+    { href: "/live", label: t("Live yo"), icon: "live" as const, hint: t("An dirèk kounye a"), tone: "live" as const },
+    ...(isArtist ? [{ href: "/live/nouvo", label: t("Fè yon live"), icon: "mic" as const, hint: t("Atis Pro") }] : []),
+    { href: "/mesaj", label: t("Mesaj"), icon: "bell" as const, hint: t("Notifikasyon"), badge: unread ? String(unread > 99 ? "99+" : unread) : undefined },
     isArtist && user
-      ? { href: `/atis/${user.id}`, label: "Paj atis mwen", icon: "user" as const, hint: "Pwofil piblik" }
-      : { href: "/pwofil", label: "Pwofil mwen", icon: "user" as const, hint: "Foto, non" },
-    { href: "/kredi", label: "Kredi mwen", icon: "coin" as const, hint: "Pou voye kado" },
-    { href: "/telechaje", label: "Mizik offline", icon: "download" as const, hint: "San entènèt" },
-    { href: "/sosyal", label: "Sosyal", icon: "chat" as const, hint: "Nouvèl atis yo" },
+      ? { href: `/atis/${user.id}`, label: t("Paj atis mwen"), icon: "user" as const, hint: t("Pwofil piblik") }
+      : { href: "/pwofil", label: t("Pwofil mwen"), icon: "user" as const, hint: t("Foto, non") },
+    { href: "/kredi", label: t("Kredi mwen"), icon: "coin" as const, hint: t("Pou voye kado") },
+    { href: "/telechaje", label: t("Mizik offline"), icon: "download" as const, hint: t("San entènèt") },
+    { href: "/sosyal", label: t("Sosyal"), icon: "chat" as const, hint: t("Nouvèl atis yo") },
     member?.status === "approved"
-      ? { href: "/manm/dashboard", label: "Espas manm", icon: "star" as const, hint: "Pseudo, kòb" }
-      : { href: "/manm", label: "Vin manm afilye", icon: "star" as const, hint: "Touche chak mwa" },
-    ...(admin ? [{ href: "/admin", label: "Admin", icon: "shield" as const, hint: "Jesyon sit la", tone: "admin" as const }] : []),
+      ? { href: "/manm/dashboard", label: t("Espas manm"), icon: "star" as const, hint: t("Pseudo, kòb") }
+      : { href: "/manm", label: t("Vin manm afilye"), icon: "star" as const, hint: t("Touche chak mwa") },
+    ...(admin ? [{ href: "/admin", label: t("Admin"), icon: "shield" as const, hint: t("Jesyon sit la"), tone: "admin" as const }] : []),
   ];
 
   // Ba gòch la sou òdinatè: menm lyen yo, an 2 gwoup
   const railGroups: { title: string; items: RailItem[] }[] = [
     {
-      title: "Dekouvri",
+      title: t("Dekouvri"),
       items: [
-        { href: "/", label: "Akèy", icon: "home", hint: "Nouvo mizik" },
-        { href: "/atis", label: "Atis", icon: "mic", hint: "Tout atis yo" },
-        { href: "/sosyal", label: "Sosyal", icon: "chat", hint: "Nouvèl atis yo" },
-        ...(contestOn ? [{ href: "/konkou", label: "Konkou Nwèl", icon: "gift" as const, hint: "Vote pou lekòl ou" }] : []),
-        { href: "/live", label: "Live", icon: "live", hint: "An dirèk kounye a", tone: "live" },
-        { href: "/telechaje", label: "Mizik offline", icon: "download", hint: "San entènèt" },
+        { href: "/", label: t("Akèy"), icon: "home", hint: t("Nouvo mizik") },
+        { href: "/atis", label: t("Atis"), icon: "mic", hint: t("Tout atis yo") },
+        { href: "/sosyal", label: t("Sosyal"), icon: "chat", hint: t("Nouvèl atis yo") },
+        ...(contestOn ? [{ href: "/konkou", label: t("Konkou Nwèl"), icon: "gift" as const, hint: t("Vote pou lekòl ou") }] : []),
+        { href: "/live", label: t("Live"), icon: "live", hint: t("An dirèk kounye a"), tone: "live" },
+        { href: "/telechaje", label: t("Mizik offline"), icon: "download", hint: t("San entènèt") },
       ],
     },
     ...(user
       ? [
           {
-            title: "Espas mwen",
+            title: t("Espas mwen"),
             items: [
-              ...(canUpload ? [{ href: "/upload", label: "Pibliye yon chante", icon: "upload" as const, hint: "Nouvo mizik", tone: "primary" as const }] : []),
-              ...(!isArtist ? [{ href: "/vin-atis", label: "Vin atis", icon: "sparkle" as const, hint: "Pibliye mizik ou", tone: "primary" as const }] : []),
-              ...(isArtist ? [{ href: "/dashboard", label: "Espas atis", icon: "grid" as const, hint: "Statistik, revni" }] : []),
-              { href: "/mesaj", label: "Mesaj", icon: "bell" as const, hint: "Notifikasyon", badge: unread ? String(unread > 99 ? "99+" : unread) : undefined },
+              ...(canUpload ? [{ href: "/upload", label: t("Pibliye yon chante"), icon: "upload" as const, hint: t("Nouvo mizik"), tone: "primary" as const }] : []),
+              ...(!isArtist ? [{ href: "/vin-atis", label: t("Vin atis"), icon: "sparkle" as const, hint: t("Pibliye mizik ou"), tone: "primary" as const }] : []),
+              ...(isArtist ? [{ href: "/dashboard", label: t("Espas atis"), icon: "grid" as const, hint: t("Statistik, revni") }] : []),
+              { href: "/mesaj", label: t("Mesaj"), icon: "bell" as const, hint: t("Notifikasyon"), badge: unread ? String(unread > 99 ? "99+" : unread) : undefined },
               member?.status === "approved"
-                ? { href: "/manm/dashboard", label: "Espas manm", icon: "star" as const, hint: "Pseudo, kòb" }
-                : { href: "/manm", label: "Vin manm afilye", icon: "star" as const, hint: "Touche chak mwa" },
-              { href: "/kredi", label: "Kredi mwen", icon: "coin" as const, hint: "Pou voye kado" },
-              ...(admin ? [{ href: "/admin", label: "Admin", icon: "shield" as const, hint: "Jesyon sit la", tone: "admin" as const }] : []),
+                ? { href: "/manm/dashboard", label: t("Espas manm"), icon: "star" as const, hint: t("Pseudo, kòb") }
+                : { href: "/manm", label: t("Vin manm afilye"), icon: "star" as const, hint: t("Touche chak mwa") },
+              { href: "/kredi", label: t("Kredi mwen"), icon: "coin" as const, hint: t("Pou voye kado") },
+              ...(admin ? [{ href: "/admin", label: t("Admin"), icon: "shield" as const, hint: t("Jesyon sit la"), tone: "admin" as const }] : []),
             ] as RailItem[],
           },
         ]
@@ -120,7 +123,7 @@ export async function Header() {
       {/* Koutè yo: ti kat "Ou se atis? Vin atis" */}
       {user && !isArtist && <BecomeArtistPrompt />}
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
-        <Link href="/" className="flex shrink-0 items-center gap-2 text-lg font-bold tracking-tight lg:hidden" aria-label="UpMizik: paj akèy">
+        <Link href="/" className="flex shrink-0 items-center gap-2 text-lg font-bold tracking-tight lg:hidden" aria-label={t("UpMizik: paj akèy")}>
           {/* Logo won UpMizik la */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.jpg" alt="" width={36} height={36} className="h-8 w-8 rounded-full bg-white object-cover" />
@@ -153,13 +156,13 @@ export async function Header() {
         ) : (
           <nav className="flex shrink-0 items-center gap-1 sm:gap-2 lg:hidden">
             <Link href="/konekte" className="rounded-full px-3 py-1.5 text-sm font-semibold text-zinc-300 transition hover:text-white">
-              Konekte
+              {t("Konekte")}
             </Link>
             <Link
               href="/enskri"
               className="btn-primary rounded-full px-4 py-1.5 text-sm"
             >
-              Enskri
+              {t("Enskri")}
             </Link>
           </nav>
         )}

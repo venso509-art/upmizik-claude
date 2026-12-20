@@ -1,5 +1,6 @@
 "use client";
 
+import { tk } from "@/lib/i18n/core";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -7,6 +8,7 @@ import { usePlayer } from "@/components/player/PlayerProvider";
 import { LineIcon } from "@/components/LineIcon";
 import { SONG_SELECT, toTrack, type SongRow } from "@/lib/songs";
 import type { Track } from "@/components/player/PlayerProvider";
+import { useT } from "@/components/LangProvider";
 
 // Notifikasyon boost pou VIZITÈ (pa konekte): anlè sit la, menm stil ak notifikasyon like/kòmantè yo.
 // Plizyè boost an menm tan: chak boost gen pwòp notifikasyon li, youn apre lòt, a 1, 4, 7, 10, 15 minit
@@ -26,13 +28,13 @@ const keyOf = (p: Pick) => (p.kind === "song" ? `s:${p.track.id}` : `a:${p.id}`)
 
 // Ti tèks kout (chak notifikasyon gen youn diferan)
 const SONG_LINES = [
-  "Yon mizik espesyal pou ou. Peze pou koute! 🎧",
-  "Tout moun ap koute l kounye a 🔥",
-  "3 minit bon vibrasyon. Peze ▶ ✨",
-  "Bay li yon chans, w ap renmen l 💛",
-  "Bon mizik pou jounen an 🎶",
+  tk("Yon mizik espesyal pou ou. Peze pou koute!"),
+  tk("Tout moun ap koute l kounye a"),
+  tk("3 minit bon vibrasyon. Peze pou koute."),
+  tk("Bay li yon chans, w ap renmen l"),
+  tk("Bon mizik pou jounen an"),
 ];
-const ARTIST_LINES = ["Yon talan k ap monte. Dekouvri l! 🎤", "Pwochen gwo atis ayisyen an 🔥", "Sipòte talan lakay 🇭🇹", "Mizik li ap fè w vibre ✨"];
+const ARTIST_LINES = [tk("Yon talan k ap monte. Dekouvri l!"), tk("Pwochen gwo atis ayisyen an"), tk("Sipòte talan lakay"), tk("Mizik li ap fè w vibre")];
 
 // Melanj ki chanje chak èdtan (menm lòd pou tout moun pandan èdtan an, yon lòt lòd èdtan apre a)
 function hourShuffle(items: Pick[]) {
@@ -223,10 +225,11 @@ export function BoostNotice({
   onGo: () => void;
   onClose: () => void;
 }) {
+  const { t } = useT();
   const isGift = pick.kind === "song" && pick.gift;
   const title =
-    pick.kind === "song" ? (pick.gift ? "Ou gen yon kado mizik! 🎁" : `« ${pick.track.title} » · ${pick.track.artistName}`) : `Dekouvri ${pick.name}`;
-  const text = pick.kind === "song" && pick.gift ? "Peze anvlòp la pou w louvri l ✨" : line;
+    pick.kind === "song" ? (pick.gift ? t("Ou gen yon kado mizik!") : `« ${pick.track.title} » · ${pick.track.artistName}`) : `Dekouvri ${pick.name}`;
+  const text = pick.kind === "song" && pick.gift ? t("Peze anvlòp la pou w louvri l") : t(line);
 
   return (
     <>
@@ -235,7 +238,7 @@ export function BoostNotice({
         <div
           className="fixed inset-x-3 top-[calc(4.75rem+env(safe-area-inset-top))] z-[85] flex justify-center sm:inset-x-auto sm:right-4 sm:w-[24rem]"
           role="dialog"
-          aria-label="Rekòmandasyon UpMizik"
+          aria-label={t("Rekòmandasyon UpMizik")}
         >
           <div className="relative w-full rounded-[1.25rem] bg-[#FFFFFF] shadow-[0_18px_45px_-12px_rgba(14, 14, 14,0.55),0_4px_14px_rgba(14, 14, 14,0.18)] ring-1 ring-[#0E0E0E]/5 motion-safe:animate-toast-drop">
             <button type="button" onClick={isGift ? onOpenGift : onGo} className="flex w-full items-center gap-3.5 py-3.5 pl-3.5 pr-10 text-left">
@@ -269,7 +272,7 @@ export function BoostNotice({
               type="button"
               onClick={onClose}
               className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-sm text-[#94A0B8] transition hover:bg-[#F1F3F8] hover:text-[#0E0E0E]"
-              aria-label="Fèmen"
+              aria-label={t("Fèmen")}
             >
               ✕
             </button>
@@ -327,10 +330,10 @@ export function BoostNotice({
               </span>
             ))}
           </div>
-          <p className="mt-16 text-center text-lg font-black text-white">Yon kado mizik pou ou! 🎧</p>
-          <p className="mt-1 text-center text-sm text-white/70">N ap mennen w sou « {pick.track.title} »…</p>
+          <p className="mt-16 text-center text-lg font-black text-white">{t("Yon kado mizik pou ou!")}</p>
+          <p className="mt-1 text-center text-sm text-white/70">{t("N ap mennen w sou « {title} »…", { title: pick.track.title })}</p>
           <button type="button" onClick={onGo} className="mt-5 rounded-full bg-[#FFD700] px-6 py-3 font-black text-[#0E0E0E] shadow-lg">
-            ▶ Koute l kounye a
+            {t("Koute l kounye a")}
           </button>
         </div>
       )}

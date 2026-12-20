@@ -1,7 +1,9 @@
 "use client";
+import { tk } from "@/lib/i18n/core";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useT } from "@/components/LangProvider";
 
 // Ikòn yo: liy (pa aktif) oswa ranpli (aktif), tankou yon app mobil
 function HomeIcon({ active }: { active: boolean }) {
@@ -43,23 +45,24 @@ function ChatIcon({ active }: { active: boolean }) {
   );
 }
 
-const SOSYAL = { href: "/sosyal", label: "Sosyal", Icon: ChatIcon, match: (p: string) => p.startsWith("/sosyal") };
-const NWEL = { href: "/konkou", label: "Nwèl", Icon: TreeIcon, match: (p: string) => p.startsWith("/konkou") };
+const SOSYAL = { href: "/sosyal", label: tk("Sosyal"), Icon: ChatIcon, match: (p: string) => p.startsWith("/sosyal") };
+const NWEL = { href: "/konkou", label: tk("Nwèl"), Icon: TreeIcon, match: (p: string) => p.startsWith("/konkou") };
 
 const ITEMS = [
-  { href: "/", label: "Akèy", Icon: HomeIcon, match: (p: string) => p === "/" },
-  { href: "/atis", label: "Atis", Icon: MicIcon, match: (p: string) => p === "/atis" || p.startsWith("/atis/") },
+  { href: "/", label: tk("Akèy"), Icon: HomeIcon, match: (p: string) => p === "/" },
+  { href: "/atis", label: tk("Atis"), Icon: MicIcon, match: (p: string) => p === "/atis" || p.startsWith("/atis/") },
 ];
 
 // Ba navigasyon anba ekran an (telefòn sèlman)
 // contest = konkou Nwèl la limen: bouton 🎄 Nwèl la pran plas Sosyal (Sosyal toujou nan meni ☰ a)
 export function BottomNav({ contest = false }: { contest?: boolean }) {
+  const { t } = useT();
   const pathname = usePathname();
   const items = [...ITEMS, contest ? NWEL : SOSYAL];
 
   return (
     <nav
-      aria-label="Navigasyon prensipal"
+      aria-label={t("Navigasyon prensipal")}
       className="fixed inset-x-0 bottom-0 z-50 transform-gpu border-t border-zinc-800/80 bg-zinc-950 pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="mx-auto grid h-16 max-w-md grid-cols-3">
@@ -77,7 +80,7 @@ export function BottomNav({ contest = false }: { contest?: boolean }) {
                 <span className={`flex h-8 w-14 items-center justify-center transition ${active ? "text-citron-400" : ""}`}>
                   <Icon active={active} />
                 </span>
-                {label}
+                {t(label)}
               </Link>
             </li>
           );

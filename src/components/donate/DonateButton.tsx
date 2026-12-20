@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { DonateModal } from "./DonateModal";
+import { useT } from "@/components/LangProvider";
 
 // Ikòn "men k ap bay yon kè" (Lucide hand-heart, lisans ISC)
 export function DonateIcon({ className = "h-4 w-4" }: { className?: string }) {
@@ -32,10 +33,11 @@ export function DonateButton({
   label?: string;
   defaultOpen?: boolean; // louvri fenèt don an touswit (paj /don/...)
 }) {
+  const { t } = useT();
   const [open, setOpen] = useState(defaultOpen);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={className} aria-label={`Fè yon don bay ${artistName}`}>
+      <button type="button" onClick={() => setOpen(true)} className={className} aria-label={t("Fè yon don bay {name}", { name: artistName })}>
         <DonateIcon /> {label}
       </button>
       {open && (

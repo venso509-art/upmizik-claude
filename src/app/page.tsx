@@ -18,24 +18,27 @@ import { withImageUrls, type FeedPost } from "@/lib/posts";
 import { sloganForNow } from "@/lib/heroSlogans";
 import { loadContest } from "@/lib/contestServer";
 import { ContestBubbles } from "@/components/contest/ContestBubbles";
+import { getT } from "@/lib/i18n/server";
 
-// SEO paj akèy la (ak aperçu lè yon moun pataje lyen an)
-const HOME_DESCRIPTION =
-  "Mizik nou. Atis nou. Platfòm nou. Premye platfòm mizik 100% ayisyen: koute ak sipòte atis ayisyen yo gratis.";
-
-export const metadata: Metadata = {
-  description: HOME_DESCRIPTION,
-  openGraph: {
-    title: "UpMizik — Mizik nou. Atis nou. Platfòm nou.",
-    description: HOME_DESCRIPTION,
-    siteName: "UpMizik",
-    type: "website",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "UpMizik: Platfòm mizik 100% ayisyen" }],
-  },
-};
+// SEO paj akèy la (ak aperçu lè yon moun pataje lyen an), nan lang moun nan
+export function generateMetadata(): Metadata {
+  const t = getT();
+  const description = t("Mizik nou. Atis nou. Platfòm nou. Premye platfòm mizik 100% ayisyen: koute ak sipòte atis ayisyen yo gratis.");
+  return {
+    description,
+    openGraph: {
+      title: t("UpMizik — Mizik nou. Atis nou. Platfòm nou."),
+      description,
+      siteName: "UpMizik",
+      type: "website",
+      images: [{ url: "/og.jpg", width: 1200, height: 630, alt: t("UpMizik: Platfòm mizik 100% ayisyen") }],
+    },
+  };
+}
 
 // Wotè ak reta chak ba nan egalizè a (pou yo pa danse ansanm)
 export default async function Home({ searchParams }: { searchParams: { jan?: string } }) {
+  const t = getT();
   // Gwo fraz anlè a: yon lòt chak 6 èdtan
   const slogan = sloganForNow();
   // 🎄 Konkou Nwèl (null si migration an poko kouri)
@@ -112,10 +115,10 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
 
   // Atis moun nan koute plis; si li poko gen istwa, atis ki pi popilè yo
   let bubbles = (myArtists.data ?? []) as BubbleArtist[];
-  let bubblesTitle = "Atis ou koute plis";
+  let bubblesTitle = t("Atis ou koute plis");
   if (bubbles.length === 0) {
     bubbles = (popularRows ?? []) as BubbleArtist[];
-    bubblesTitle = "Atis popilè";
+    bubblesTitle = t("Atis popilè");
   }
   // Atis moun nan swiv yo anvan rès yo
   type FollowRow = { artist_id: string; artist: { display_name: string; avatar_url: string | null; is_verified: boolean } | { display_name: string; avatar_url: string | null; is_verified: boolean }[] | null };
@@ -151,23 +154,23 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
       {/* ===== HERO: senp, tèks sou fon nwa ===== */}
       <section className="mx-auto max-w-6xl px-4 pb-10 pt-14 md:pb-14 md:pt-20">
         <h1 className="max-w-3xl text-balance text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl">
-          {slogan.text} <span className="text-citron-400">{slogan.hl}</span>
+          {t(slogan.text)} <span className="text-citron-400">{t(slogan.hl)}</span>
         </h1>
         <p className="mt-5 max-w-xl text-base text-zinc-400 sm:text-lg">
-          Mizik ayisyen, dirèk soti nan men atis yo. Koute, pataje, epi sipòte atis ou renmen yo.
+          {t("Mizik ayisyen, dirèk soti nan men atis yo. Koute, pataje, epi sipòte atis ou renmen yo.")}
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#nouvo" className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3">
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
               <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.8-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z" />
             </svg>
-            Koute kounye a
+            {t("Koute kounye a")}
           </a>
           <Link
             href="/enskri?wol=atis"
             className="inline-flex items-center rounded-full border border-zinc-700 px-6 py-3 font-semibold text-white transition hover:border-white"
           >
-            Mwen se atis
+            {t("Mwen se atis")}
           </Link>
         </div>
       </section>
@@ -200,13 +203,13 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
       {/* ===== DÈNYE CHANTE + FILT JAN MIZIK ===== */}
       <section id="nouvo" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16">
         <>
-          <h2 className="text-2xl font-bold text-white">{genre ?? "Nouvo sou UpMizik"}</h2>
+          <h2 className="text-2xl font-bold text-white">{genre ?? t("Nouvo sou UpMizik")}</h2>
           <p className="mt-1 text-sm text-zinc-400">
-            {genre ? `${songs.length} chante` : "Dènye chante ki sòti"}
+            {genre ? t("{n} chante", { n: songs.length }) : t("Dènye chante ki sòti")}
           </p>
 
           {/* Bouton jan mizik yo: yon lyen (?jan=...) pou sèvè a filtre e pou lyen an ka pataje */}
-          <nav className="mt-6 flex flex-wrap gap-2" aria-label="Filtre pa jan mizik">
+          <nav className="mt-6 flex flex-wrap gap-2" aria-label={t("Filtre pa jan mizik")}>
             {[null, ...GENRES].map((g) => {
               const active = g === genre;
               return (
@@ -220,7 +223,7 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
                       : "border-transparent bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-white"
                   }`}
                 >
-                  {g ?? "Tout"}
+                  {g ?? t("Tout")}
                 </Link>
               );
             })}
@@ -237,10 +240,10 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
           </div>
         ) : (
           <div className="mt-8 rounded-2xl border border-dashed border-zinc-800 px-6 py-16 text-center">
-            <p className="font-semibold text-white">{genre ? "Poko gen chante nan jan sa a." : "Poko gen chante."}</p>
+            <p className="font-semibold text-white">{genre ? t("Poko gen chante nan jan sa a.") : t("Poko gen chante.")}</p>
             {genre && (
               <Link href="/#nouvo" className="mt-6 inline-block rounded-full bg-zinc-800 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-700">
-                Wè tout chante yo
+                {t("Wè tout chante yo")}
               </Link>
             )}
           </div>
@@ -251,16 +254,16 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
       <section className="mx-auto max-w-6xl px-4 pb-16">
         <div className="relative overflow-hidden rounded-2xl bg-zinc-900 px-8 py-12 md:px-14">
           <h2 className="relative max-w-xl text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Pibliye mizik ou sou UpMizik
+            {t("Pibliye mizik ou sou UpMizik")}
           </h2>
           <p className="relative mt-4 max-w-lg text-zinc-400">
-            Mete chante ou yo gratis, jwenn pwòp paj atis ou, epi wè kiyès ki koute w ak konbyen fwa.
+            {t("Mete chante ou yo gratis, jwenn pwòp paj atis ou, epi wè kiyès ki koute w ak konbyen fwa.")}
           </p>
           <Link
             href="/enskri?wol=atis"
             className="btn-primary relative mt-8 inline-block rounded-full px-6 py-3"
           >
-            Kreye kont atis
+            {t("Kreye kont atis")}
           </Link>
         </div>
       </section>

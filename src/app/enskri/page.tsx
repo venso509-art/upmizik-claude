@@ -3,10 +3,14 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AuthCard } from "@/components/auth/ui";
 import { SignupForm } from "@/components/auth/SignupForm";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Enskri | UpMizik" };
+export function generateMetadata(): Metadata {
+  return { title: `${getT()("Enskri")} | UpMizik` };
+}
 
 export default async function SignupPage({ searchParams }: { searchParams: { wol?: string; ref?: string } }) {
+  const t = getT();
   const wantsArtist = searchParams.wol === "atis";
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -18,7 +22,7 @@ export default async function SignupPage({ searchParams }: { searchParams: { wol
   }
 
   return (
-    <AuthCard title={wantsArtist ? "🎤 Kreye kont atis ou" : "Kreye kont ou"} subtitle="Rantre nan kominote UpMizik la." closable>
+    <AuthCard title={wantsArtist ? t("Kreye kont atis ou") : t("Kreye kont ou")} subtitle={t("Rantre nan kominote UpMizik la.")} closable>
       <SignupForm initialRole={wantsArtist || searchParams.ref ? "artist" : "listener"} referral={searchParams.ref ?? ""} />
     </AuthCard>
   );

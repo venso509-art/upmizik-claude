@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { tk } from "@/lib/i18n/core";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -25,6 +26,9 @@ import { computeTrophies, type TrophyStats } from "@/lib/trophies";
 import { formatPlays } from "@/lib/levels";
 import { RELEASE_LABELS, type ReleaseKind } from "@/lib/releases";
 import { LineIcon } from "@/components/LineIcon";
+import { getT } from "@/lib/i18n/server";
+import { getLang } from "@/lib/i18n/server";
+import { locale } from "@/lib/i18n/core";
 
 type Props = { params: { id: string } };
 
@@ -82,15 +86,16 @@ function initialsOf(name: string) {
 
 // SEO + aperçu WhatsApp/Facebook: foto kouvèti a (oswa avatar la) parèt lè moun pataje lyen an
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const t = getT();
   const artist = await getArtist(params.id);
-  if (!artist) return { title: "Atis pa jwenn | UpMizik" };
+  if (!artist) return { title: `${t("Atis pa jwenn")} | UpMizik` };
   const title = `${artist.display_name} | UpMizik`;
   const bio = artist.bio?.replace(/\s+/g, " ").trim();
   const description = bio
     ? bio.length > 150
       ? `${bio.slice(0, 147)}…`
       : bio
-    : `Koute mizik ${artist.display_name} sou UpMizik, platfòm mizik 100% ayisyen. Sipòte atis la dirèkteman.`;
+    : t("Koute mizik {name} sou UpMizik, platfòm mizik 100% ayisyen. Sipòte atis la dirèkteman.", { name: artist.display_name });
   const image = artist.banner_url || artist.avatar_url;
   return {
     title,
@@ -131,6 +136,7 @@ function Empty({ isOwner, text, cta, href }: { isOwner: boolean; text: string; c
 }
 
 export default async function ArtistPage({ params }: Props) {
+  const t = getT();
   const artist = await getArtist(params.id);
   if (!artist) notFound();
 
@@ -215,14 +221,14 @@ export default async function ArtistPage({ params }: Props) {
 
   // Pwogresyon pwofil la (atis la sèlman)
   const checklist = [
-    { done: !!artist.avatar_url, label: "Foto pwofil", href: "/pwofil#foto" },
-    { done: !!artist.banner_url, label: "Foto kouvèti", href: "/pwofil#kouveti" },
-    { done: !!artist.bio, label: "Biyografi", href: "/pwofil#bio" },
-    { done: !!artist.location, label: "Vil ou", href: "/pwofil#bio" },
-    { done: !!artist.influences, label: "Enspirasyon", href: "/pwofil#mizik" },
-    { done: !!artist.vision, label: "Vizyon", href: "/pwofil#mizik" },
-    { done: songs.length > 0, label: "Premye chante", href: "/upload" },
-    { done: hasSocial, label: "Rezo sosyal", href: "/pwofil#lyen" },
+    { done: !!artist.avatar_url, label: t("Foto pwofil"), href: "/pwofil#foto" },
+    { done: !!artist.banner_url, label: t("Foto kouvèti"), href: "/pwofil#kouveti" },
+    { done: !!artist.bio, label: t("Biyografi"), href: "/pwofil#bio" },
+    { done: !!artist.location, label: t("Vil ou"), href: "/pwofil#bio" },
+    { done: !!artist.influences, label: t("Enspirasyon"), href: "/pwofil#mizik" },
+    { done: !!artist.vision, label: t("Vizyon"), href: "/pwofil#mizik" },
+    { done: songs.length > 0, label: t("Premye chante"), href: "/upload" },
+    { done: hasSocial, label: t("Rezo sosyal"), href: "/pwofil#lyen" },
   ];
   const percent = Math.round((checklist.filter((c) => c.done).length / checklist.length) * 100);
   const missing = checklist.filter((c) => !c.done);
@@ -240,13 +246,13 @@ export default async function ArtistPage({ params }: Props) {
         <div className="border-b border-zinc-800 bg-zinc-900/70">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
             <p className="text-sm font-semibold text-white">
-              Pwofil ou ranpli <span className="text-citron-300">{percent}%</span>
+              {t("Pwofil ou ranpli")} <span className="text-citron-300">{percent}%</span>
             </p>
             <div className="h-2 min-w-[8rem] flex-1 overflow-hidden rounded-full bg-zinc-800" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
               <div className="h-full rounded-full bg-citron-400" style={{ width: `${percent}%` }} />
             </div>
             <Link href={missing[0].href} className="text-sm font-medium text-citron-300 hover:text-citron-200">
-              Pwochen: {missing[0].label}
+              {t("Pwochen: {item}", { item: missing[0].label })}
             </Link>
           </div>
         </div>
@@ -285,7 +291,7 @@ export default async function ArtistPage({ params }: Props) {
                 <VerifiedCorner show={artist.is_verified} size="xl" position="bottom-2.5 right-2.5 sm:bottom-4 sm:right-4" />
                 {/* An live kounye a: wonn wouj k ap bat + badj LIVE */}
                 {liveId && (
-                  <Link href={`/live/${liveId}`} className="absolute inset-0 rounded-full ring-4 ring-red-600" aria-label="Gade live la">
+                  <Link href={`/live/${liveId}`} className="absolute inset-0 rounded-full ring-4 ring-red-600" aria-label={t("Gade live la")}>
                     <LiveBadge size="md" className="absolute -bottom-2 left-1/2 -translate-x-1/2" />
                   </Link>
                 )}
@@ -304,7 +310,7 @@ export default async function ArtistPage({ params }: Props) {
           <div className="min-w-0 pt-4 sm:pt-0">
             {artist.is_verified && (
               <p className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-200">
-                <VerifiedBadge className="!ml-0" /> Kont verifye
+                <VerifiedBadge className="!ml-0" /> {t("Kont verifye")}
               </p>
             )}
             <h1 className="mt-2 break-words text-4xl font-bold tracking-tight text-white sm:text-6xl lg:text-7xl">
@@ -315,16 +321,16 @@ export default async function ArtistPage({ params }: Props) {
               {boosted && <BoostBadge size="md" className="ml-2 align-middle" />}
             </h1>
             <p className="mt-3 text-sm text-zinc-300 sm:text-base">
-              <span className="font-semibold text-white">{totalPlays.toLocaleString("fr-HT")}</span> ekout total
+              <span className="font-semibold text-white">{totalPlays.toLocaleString("fr-HT")}</span> {t("ekout total")}
               {artist.location && <> · {artist.location}</>}
             </p>
             {nextLiveAt && (
               <p className="mt-3 inline-flex items-center gap-2 text-sm text-zinc-300">
                 <span className="h-2 w-2 rounded-full bg-red-500" />
                 <span>
-                  Pwochen live:{" "}
+                  {t("Pwochen live:")}{" "}
                   <span className="font-semibold text-white">
-                    {new Date(nextLiveAt).toLocaleString("fr-HT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "America/Port-au-Prince" })}
+                    {new Date(nextLiveAt).toLocaleString(locale(getLang()), { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "America/Port-au-Prince" })}
                   </span>
                   {nextLive?.next_live_title && <> · {nextLive.next_live_title}</>}
                 </span>
@@ -332,7 +338,7 @@ export default async function ArtistPage({ params }: Props) {
             )}
             {isOwner && !artist.banner_url && (
               <Link href="/pwofil#kouveti" className="mt-3 inline-block text-sm font-medium text-citron-300 hover:text-citron-200">
-                Ajoute yon foto kouvèti
+                {t("Ajoute yon foto kouvèti")}
               </Link>
             )}
           </div>
@@ -347,12 +353,12 @@ export default async function ArtistPage({ params }: Props) {
           />
           {isOwner && !hasSocial && (
             <Link href="/pwofil#lyen" className="rounded-full border border-dashed border-zinc-600 px-4 py-2 text-sm text-zinc-400 hover:text-white">
-              Ajoute rezo sosyal ou
+              {t("Ajoute rezo sosyal ou")}
             </Link>
           )}
           {isOwner && (
             <Link href="/pwofil" className="ml-auto hidden rounded-full border border-zinc-700 px-4 py-2 text-sm text-zinc-300 transition hover:text-white sm:inline-block">
-              Modifye pwofil
+              {t("Modifye pwofil")}
             </Link>
           )}
         </div>
@@ -373,18 +379,18 @@ export default async function ArtistPage({ params }: Props) {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">An vedèt</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">{t("An vedèt")}</p>
                     <h2 className="mt-1 break-words text-2xl font-bold text-white sm:text-3xl">{featured.title}</h2>
                     <p className="mt-1 text-sm text-zinc-400">
-                      {formatPlays(plays[featured.id] ?? 0)} ekout{featured.genre ? ` · ${featured.genre}` : ""}
+                      {t("{n} ekout", { n: formatPlays(plays[featured.id] ?? 0) })}{featured.genre ? ` · ${featured.genre}` : ""}
                     </p>
                     <div className="mt-4 flex flex-wrap justify-center gap-3 sm:justify-start">
-                      <PlayAllButton tracks={[featured, ...tracks.filter((t) => t.id !== featured.id)]} label="Jwe l" />
+                      <PlayAllButton tracks={[featured, ...tracks.filter((t) => t.id !== featured.id)]} label={tk("Jwe l")} />
                       <Link
                         href={`/chante/${featured.id}`}
                         className="inline-flex items-center rounded-full border border-zinc-700 px-4 py-2.5 text-sm font-medium text-zinc-200 hover:border-white hover:text-white"
                       >
-                        Wè chante a
+                        {t("Wè chante a")}
                       </Link>
                     </div>
                   </div>
@@ -394,7 +400,7 @@ export default async function ArtistPage({ params }: Props) {
 
             {/* 3. POPILÈ */}
             <section>
-              <h2 className="text-2xl font-bold tracking-tight text-white">Popilè</h2>
+              <h2 className="text-2xl font-bold tracking-tight text-white">{t("Popilè")}</h2>
               <div className="mt-4">
                 {popular.length > 0 ? (
                   <TrackList tracks={popular} plays={plays} sales={sales} loggedIn={!!user} />
@@ -402,10 +408,10 @@ export default async function ArtistPage({ params }: Props) {
                   <div className="rounded-xl border border-dashed border-zinc-800 px-6 py-10 text-center">
                     {isOwner ? (
                       <Link href="/upload" className="btn-primary inline-block rounded-full px-6 py-3">
-                        Pibliye premye chante w
+                        {t("Pibliye premye chante w")}
                       </Link>
                     ) : (
-                      <p className="text-zinc-300">Premye chante {name} an ap rive byento. Rete branche!</p>
+                      <p className="text-zinc-300">{t("Premye chante {name} ap rive byento.", { name })}</p>
                     )}
                   </div>
                 )}
@@ -413,8 +419,8 @@ export default async function ArtistPage({ params }: Props) {
               {tracks.length > 5 && (
                 <details className="group mt-4">
                   <summary className="cursor-pointer list-none text-sm font-semibold text-zinc-300 hover:text-white">
-                    <span className="group-open:hidden">Wè tout {tracks.length} chante yo</span>
-                    <span className="hidden group-open:inline">Kache</span>
+                    <span className="group-open:hidden">{t("Wè tout {n} chante yo", { n: tracks.length })}</span>
+                    <span className="hidden group-open:inline">{t("Kache")}</span>
                   </summary>
                   <div className="mt-3">
                     <TrackList tracks={tracks} plays={plays} sales={sales} loggedIn={!!user} />
@@ -426,7 +432,7 @@ export default async function ArtistPage({ params }: Props) {
             {/* DISKOGRAFI: EP, Mixtape, Album */}
             {discography.length > 0 && (
               <section>
-                <h2 className="text-2xl font-bold tracking-tight text-white">Diskografi</h2>
+                <h2 className="text-2xl font-bold tracking-tight text-white">{t("Diskografi")}</h2>
                 <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {discography.map((r) => (
                     <li key={r.id}>
@@ -445,7 +451,7 @@ export default async function ArtistPage({ params }: Props) {
                         </span>
                         <span className="mt-2 block truncate font-semibold text-white">{r.title}</span>
                         <span className="block text-xs text-zinc-500">
-                          {RELEASE_LABELS[r.kind].label} · {r.year} · {r.count} chante
+                          {RELEASE_LABELS[r.kind].label} · {r.year} · {t("{n} chante", { n: r.count })}
                         </span>
                       </Link>
                     </li>
@@ -456,7 +462,7 @@ export default async function ArtistPage({ params }: Props) {
 
             {/* 4. BIYOGRAFI: tèks la sou foto atis la, ak yon fon fonse */}
             <section>
-              <h2 className="text-2xl font-bold tracking-tight text-white">Biyografi</h2>
+              <h2 className="text-2xl font-bold tracking-tight text-white">{t("Biyografi")}</h2>
               <div className="relative isolate mt-4 overflow-hidden rounded-xl">
                 <div className="absolute inset-0 -z-10">
                   <SafeImage
@@ -471,9 +477,9 @@ export default async function ArtistPage({ params }: Props) {
                   {artist.bio ? (
                     <p className="max-w-2xl whitespace-pre-line break-words text-[15px] leading-relaxed text-zinc-200">{artist.bio}</p>
                   ) : (
-                    <Empty isOwner={isOwner} text={`${name} poko rakonte istwa l. Sa pral vini.`} cta="Ekri bio w" href="/pwofil#bio" />
+                    <Empty isOwner={isOwner} text={t("{name} poko rakonte istwa l.", { name })} cta={t("Ekri bio w")} href="/pwofil#bio" />
                   )}
-                  <p className="mt-6 text-xs text-zinc-500">Sou UpMizik depi {new Date(artist.created_at).getFullYear()}</p>
+                  <p className="mt-6 text-xs text-zinc-500">{t("Sou UpMizik depi {year}", { year: new Date(artist.created_at).getFullYear() })}</p>
                 </div>
               </div>
             </section>
@@ -481,21 +487,21 @@ export default async function ArtistPage({ params }: Props) {
 
           {/* ===== 5. KOLÒN BÒ KOTE ===== */}
           <aside className="space-y-4">
-            <SideCard title="Atis ki enspire m">
+            <SideCard title={t("Atis ki enspire m")}>
               {artist.influences ? (
                 <p className="whitespace-pre-line break-words text-sm text-zinc-300">{artist.influences}</p>
               ) : (
-                <Empty isOwner={isOwner} text="Toujou ap chèche enspirasyon." cta="Di ki atis ki enspire w" href="/pwofil#mizik" />
+                <Empty isOwner={isOwner} text={t("Toujou ap chèche enspirasyon.")} cta={t("Di ki atis ki enspire w")} href="/pwofil#mizik" />
               )}
             </SideCard>
-            <SideCard title="Vizyon mwen">
+            <SideCard title={t("Vizyon mwen")}>
               {artist.vision ? (
                 <p className="whitespace-pre-line break-words text-sm text-zinc-300">{artist.vision}</p>
               ) : (
-                <Empty isOwner={isOwner} text="Vizyon an ap prepare nan estidyo a." cta="Pataje vizyon w" href="/pwofil#mizik" />
+                <Empty isOwner={isOwner} text="Vizyon an ap prepare nan estidyo a." cta={t("Pataje vizyon w")} href="/pwofil#mizik" />
               )}
             </SideCard>
-            <SideCard title={earned.length ? `Trofe (${earned.length})` : "Trofe"}>
+            <SideCard title={earned.length ? `Trofe (${earned.length})` : t("Trofe")}>
               {earned.length > 0 || (isOwner && allTrophies.length > 0) ? (
                 <>
                   <ul className="grid grid-cols-3 gap-x-2 gap-y-4">
@@ -510,8 +516,8 @@ export default async function ArtistPage({ params }: Props) {
                   {isOwner && earned.length < allTrophies.length && (
                     <details className="group mt-4">
                       <summary className="cursor-pointer list-none text-xs font-semibold text-zinc-400 hover:text-white">
-                        <span className="group-open:hidden">Wè {allTrophies.length - earned.length} trofe pou debloke</span>
-                        <span className="hidden group-open:inline">Kache</span>
+                        <span className="group-open:hidden">{t("Wè {n} trofe pou debloke", { n: allTrophies.length - earned.length })}</span>
+                        <span className="hidden group-open:inline">{t("Kache")}</span>
                       </summary>
                       <ul className="mt-3 space-y-3">
                         {allTrophies
@@ -536,17 +542,17 @@ export default async function ArtistPage({ params }: Props) {
                   )}
                 </>
               ) : isOwner ? (
-                <Empty isOwner text="" cta="Pibliye yon chante pou premye trofe w" href="/upload" />
+                <Empty isOwner text="" cta={t("Pibliye yon chante pou premye trofe w")} href="/upload" />
               ) : (
                 <div className="space-y-3">
-                  <p className="text-sm italic text-zinc-400">Premye trofe a tou pre. Sipòte l pou l ka rive!</p>
+                  <p className="text-sm italic text-zinc-400">{t("Premye trofe a tou pre. Sipòte l pou l ka rive!")}</p>
                   <DonateButton artistId={artist.id} artistName={name} label={`Sipòte ${name}`} className="btn-support inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm" />
                 </div>
               )}
             </SideCard>
             {totalPlays > 0 && (
               <p className="text-center text-xs text-zinc-500">
-                {formatPlays(totalPlays)} ekout sou {songs.length} chante
+                {t("{plays} ekout sou {n} chante", { plays: formatPlays(totalPlays), n: songs.length })}
               </p>
             )}
           </aside>

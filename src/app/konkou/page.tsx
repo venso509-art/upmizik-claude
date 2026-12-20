@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { tk } from "@/lib/i18n/core";
 import Link from "next/link";
 import { loadContest, type TeamView } from "@/lib/contestServer";
 import { MEDALS, PHASES } from "@/lib/contest";
@@ -107,7 +108,7 @@ export default async function ContestPage() {
             </a>
             <ShareLinkButton
               path="/konkou"
-              label="Pataje konkou a"
+              label={tk("Pataje konkou a")}
               title={contest.title}
               text={`🎄 ${contest.title}: vote pou lekòl ou sou UpMizik!`}
               className="inline-flex items-center gap-2 rounded-full bg-white/10 px-6 py-3.5 font-bold text-white ring-1 ring-white/25 transition hover:bg-white/20"

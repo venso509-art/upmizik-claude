@@ -4,13 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Portal } from "@/components/Portal";
+import { useT } from "@/components/LangProvider";
 
 const DISMISS_KEY = "upmizik-become-artist-dismissed";
 const DISMISS_DAYS = 7;
-const SHOW_AFTER_MS = 45000; // apre kat "Enstale app la" (12 s), pou yo pa parèt ansanm
+const SHOW_AFTER_MS = 45000; // apre kat t("Enstale app la") (12 s), pou yo pa parèt ansanm
 
 // Ti kat pou koutè ki konekte yo: "Ou se atis? Pibliye mizik ou" → /vin-atis (menm stil ak kat enstalasyon an)
 export function BecomeArtistPrompt() {
+  const { t } = useT();
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
 
@@ -40,13 +42,13 @@ export function BecomeArtistPrompt() {
             🎤
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-white">Ou se atis?</p>
-            <p className="text-xs text-zinc-400">Pibliye mizik ou sou UpMizik epi resevwa don fanatik yo.</p>
+            <p className="text-sm font-bold text-white">{t("Ou se atis?")}</p>
+            <p className="text-xs text-zinc-400">{t("Pibliye mizik ou sou UpMizik epi resevwa don fanatik yo.")}</p>
           </div>
           <Link href="/vin-atis" onClick={dismiss} className="btn-primary shrink-0 rounded-full px-4 py-2 text-sm">
-            Vin atis
+            {t("Vin atis")}
           </Link>
-          <button type="button" onClick={dismiss} className="shrink-0 rounded-full p-1.5 text-zinc-500 hover:text-white" aria-label="Pita">
+          <button type="button" onClick={dismiss} className="shrink-0 rounded-full p-1.5 text-zinc-500 hover:text-white" aria-label={t("Pita")}>
             ✕
           </button>
         </div>

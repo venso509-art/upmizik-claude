@@ -3,6 +3,7 @@
 import { usePlayer } from "./PlayerProvider";
 import { MobilePlayerBar } from "./MobilePlayer";
 import { NextIcon, PauseIcon, PlayIcon, PrevIcon, RepeatIcon, ShuffleIcon } from "./PlayerIcons";
+import { useT } from "@/components/LangProvider";
 
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -15,6 +16,7 @@ const iconButton =
   "flex h-10 w-10 items-center justify-center rounded-full text-zinc-300 transition hover:text-white disabled:opacity-30 disabled:hover:text-zinc-300";
 
 export function PlayerBar() {
+  const { t } = useT();
   const { current, isPlaying, isLoading, error, currentTime, duration, volume, hasNext, toggle, next, prev, seek, setVolume, repeatMode, cycleRepeat, shuffle, toggleShuffle, close, promoted } =
     usePlayer();
 
@@ -43,7 +45,7 @@ export function PlayerBar() {
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-white">{current.title}</p>
             <p className={`truncate text-xs ${error ? "text-red-400" : "text-zinc-400"}`}>
-              {error ?? (isLoading ? "Ap chaje..." : `${promoted ? "🔥 Rekòmande · " : ""}${current.artistName}`)}
+              {error ?? (isLoading ? t("Ap chaje...") : `${promoted ? "🔥 Rekòmande · " : ""}${current.artistName}`)}
             </p>
           </div>
         </div>
@@ -55,29 +57,29 @@ export function PlayerBar() {
               onClick={toggleShuffle}
               className={`${iconButton} ${shuffle ? "!text-citron-300" : ""}`}
               aria-pressed={shuffle}
-              aria-label="Melanje"
-              title={shuffle ? "Melanje: wi" : "Melanje"}
+              aria-label={t("Melanje")}
+              title={shuffle ? t("Melanje: wi") : t("Melanje")}
             >
               <ShuffleIcon className="h-4 w-4" />
             </button>
-            <button onClick={prev} className={iconButton} aria-label="Chante anvan">
+            <button onClick={prev} className={iconButton} aria-label={t("Chante anvan")}>
               <PrevIcon className="h-4 w-4" />
             </button>
             <button
               onClick={toggle}
               className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-zinc-950 shadow-lg shadow-black/30 transition duration-300 hover:scale-105 active:scale-95"
-              aria-label={isPlaying ? "Poz" : "Jwe"}
+              aria-label={isPlaying ? t("Poz") : t("Jwe")}
             >
               {isPlaying ? <PauseIcon className="h-5 w-5" /> : <PlayIcon className="ml-0.5 h-5 w-5" />}
             </button>
-            <button onClick={next} disabled={!hasNext} className={iconButton} aria-label="Pwochen chante">
+            <button onClick={next} disabled={!hasNext} className={iconButton} aria-label={t("Pwochen chante")}>
               <NextIcon className="h-4 w-4" />
             </button>
             <button
               onClick={cycleRepeat}
               className={`${iconButton} ${repeatMode !== "off" ? "!text-citron-300" : ""}`}
-              aria-label="Fason jwe"
-              title={repeatMode === "off" ? "Youn apre lòt" : repeatMode === "all" ? "Tout lis la an bouk" : "Chante sa a an bouk"}
+              aria-label={t("Fason jwe")}
+              title={repeatMode === "off" ? t("Youn apre lòt") : repeatMode === "all" ? t("Tout lis la an bouk") : t("Chante sa a an bouk")}
             >
               <RepeatIcon one={repeatMode === "one"} className="h-4 w-4" />
             </button>
@@ -93,7 +95,7 @@ export function PlayerBar() {
               value={currentTime}
               onChange={(e) => seek(Number(e.target.value))}
               className="h-1 flex-1 cursor-pointer accent-fuchsia-500"
-              aria-label="Pozisyon nan chante a"
+              aria-label={t("Pozisyon nan chante a")}
             />
             <span className="w-10 tabular-nums">{formatTime(duration)}</span>
           </div>
@@ -101,7 +103,7 @@ export function PlayerBar() {
 
         {/* Volim */}
         <div className="hidden w-1/4 items-center justify-end gap-2 sm:flex">
-          <button onClick={() => setVolume(volume > 0 ? 0 : 1)} className="text-zinc-400 hover:text-white" aria-label="Volim">
+          <button onClick={() => setVolume(volume > 0 ? 0 : 1)} className="text-zinc-400 hover:text-white" aria-label={t("Volim")}>
             {volume === 0 ? "🔇" : "🔊"}
           </button>
           <input
@@ -112,15 +114,15 @@ export function PlayerBar() {
             value={volume}
             onChange={(e) => setVolume(Number(e.target.value))}
             className="h-1 w-24 cursor-pointer accent-fuchsia-500"
-            aria-label="Nivo volim"
+            aria-label={t("Nivo volim")}
           />
           {/* ✕: kanpe mizik la epi kache ba a */}
           <button
             type="button"
             onClick={close}
             className="ml-2 flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 ring-1 ring-zinc-700 transition hover:rotate-90 hover:bg-red-500/15 hover:text-red-300 hover:ring-red-400/50"
-            aria-label="Fèmen lektè a"
-            title="Fèmen lektè a"
+            aria-label={t("Fèmen lektè a")}
+            title={t("Fèmen lektè a")}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" className="h-4 w-4" aria-hidden>
               <path d="M6 6l12 12M18 6 6 18" />

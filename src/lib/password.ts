@@ -1,3 +1,4 @@
+import { tk } from "@/lib/i18n/core";
 // ===== Fòs modpas (enskripsyon): menm règ nan navigatè a AK sou sèvè a =====
 export const PASSWORD_MIN = 8;
 
@@ -8,20 +9,20 @@ export type PasswordCheck = { ok: boolean; label: string };
 
 export function passwordChecks(pw: string): PasswordCheck[] {
   return [
-    { ok: pw.length >= PASSWORD_MIN, label: `Omwen ${PASSWORD_MIN} karaktè` },
-    { ok: /[A-Za-zÀ-ÿ]/.test(pw), label: "Omwen yon lèt" },
-    { ok: /\d/.test(pw), label: "Omwen yon chif" },
-    { ok: /[A-ZÀ-Ý]/.test(pw) || /[^A-Za-zÀ-ÿ0-9]/.test(pw), label: "Yon lèt majiskil oswa yon senbòl (+ fò)" },
+    { ok: pw.length >= PASSWORD_MIN, label: tk("Omwen 8 karaktè") },
+    { ok: /[A-Za-zÀ-ÿ]/.test(pw), label: tk("Omwen yon lèt") },
+    { ok: /\d/.test(pw), label: tk("Omwen yon chif") },
+    { ok: /[A-ZÀ-Ý]/.test(pw) || /[^A-Za-zÀ-ÿ0-9]/.test(pw), label: tk("Yon lèt majiskil oswa yon senbòl (+ fò)") },
   ];
 }
 
 // Retounen yon mesaj si modpas la twò fèb pou yo aksepte l, oswa null si li bon
 export function passwordProblem(pw: string): string | null {
-  if (pw.length < PASSWORD_MIN) return `Modpas la twò kout: li dwe gen omwen ${PASSWORD_MIN} karaktè.`;
-  if (!/[A-Za-zÀ-ÿ]/.test(pw) || !/\d/.test(pw)) return "Modpas la fèb: li dwe gen lèt AK chif (egz: Konpa2026).";
+  if (pw.length < PASSWORD_MIN) return tk("Modpas la twò kout: li dwe gen omwen 8 karaktè."); // 8 = PASSWORD_MIN
+  if (!/[A-Za-zÀ-ÿ]/.test(pw) || !/\d/.test(pw)) return tk("Modpas la fèb: li dwe gen lèt AK chif (egz: Konpa2026).");
   const lower = pw.toLowerCase();
-  if (COMMON.some((c) => lower.includes(c)) && pw.length < 12) return "Modpas sa a twò fasil pou devine. Chwazi yon lòt.";
-  if (/^(.)\1+$/.test(pw)) return "Modpas la pa ka se menm karaktè a repete.";
+  if (COMMON.some((c) => lower.includes(c)) && pw.length < 12) return tk("Modpas sa a twò fasil pou devine. Chwazi yon lòt.");
+  if (/^(.)\1+$/.test(pw)) return tk("Modpas la pa ka se menm karaktè a repete.");
   return null;
 }
 

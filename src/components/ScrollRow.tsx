@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/LangProvider";
 
 // Ranje orizontal: moun nan glise de goch a dwat (telefòn), oswa li klike sou flèch ‹ › yo (òdinatè)
 export function ScrollRow({ children, label, caption }: { children: React.ReactNode; label: string; caption?: string }) {
+  const { t } = useT();
   const ref = useRef<HTMLUListElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
@@ -41,8 +43,8 @@ export function ScrollRow({ children, label, caption }: { children: React.ReactN
           {(canNext || canPrev) && (
             <>
               {" · "}
-              <span className="md:hidden">glise pou w wè yo tout →</span>
-              <span className="hidden md:inline">sèvi ak flèch ‹ › yo pou w wè yo tout</span>
+              <span className="md:hidden">{t("glise pou w wè yo tout →")}</span>
+              <span className="hidden md:inline">{t("sèvi ak flèch ‹ › yo pou w wè yo tout")}</span>
             </>
           )}
         </p>
@@ -50,7 +52,7 @@ export function ScrollRow({ children, label, caption }: { children: React.ReactN
       {/* Flèch yo santre sou ranje a li menm (pa sou tèks anlè a) */}
       <div className="relative">
       {canPrev && (
-        <button type="button" onClick={() => scrollBy(-1)} className={`${arrow} -left-3`} aria-label="Atis anvan yo">
+        <button type="button" onClick={() => scrollBy(-1)} className={`${arrow} -left-3`} aria-label={t("Atis anvan yo")}>
           ‹
         </button>
       )}
@@ -62,7 +64,7 @@ export function ScrollRow({ children, label, caption }: { children: React.ReactN
         {children}
       </ul>
       {canNext && (
-        <button type="button" onClick={() => scrollBy(1)} className={`${arrow} -right-3`} aria-label="Lòt atis yo">
+        <button type="button" onClick={() => scrollBy(1)} className={`${arrow} -right-3`} aria-label={t("Lòt atis yo")}>
           ›
         </button>
       )}
