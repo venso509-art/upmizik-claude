@@ -321,6 +321,15 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       ({ data }) => (data as string | null) ?? null,
       () => null,
     );
+    // Estatistik Pro "Ayiti vs dyaspora": fizo orè telefòn nan sèlman (egz: America/New_York), pa yon adrès
+    void play.playId.then((id) => {
+      if (!id) return;
+      let tz = "";
+      try {
+        tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+      } catch {}
+      if (tz) void Promise.resolve(createClient().rpc("set_play_tz", { p_play_id: id, p_tz: tz })).catch(() => {});
+    });
   }
 
   function handleTimeUpdate(audio: HTMLAudioElement) {

@@ -6,6 +6,7 @@ import { DashboardTabs } from "@/components/dashboard/DashboardTabs";
 import { DailyChart } from "@/components/stats/DailyChart";
 import { RangeFilter } from "@/components/stats/RangeFilter";
 import { RankList } from "@/components/stats/RankList";
+import { AdvancedStats, AdvancedStatsLocked } from "@/components/stats/AdvancedStats";
 
 export const metadata: Metadata = { title: "Estatistik | UpMizik" };
 
@@ -30,6 +31,8 @@ export default async function ArtistStatsPage({ searchParams }: { searchParams: 
   if (profile?.role !== "artist" || profile.status !== "approved") redirect("/dashboard");
 
   const days = parseRange(searchParams.jou);
+  // Avantaj Pro: estatistik avanse
+  const { data: proAnalytics } = await supabase.rpc("has_pro_analytics", { p_user: user.id });
   const [dailyRes, topRes] = await Promise.all([
     supabase.rpc("play_stats_daily", { p_days: days, p_artist_id: user.id }),
     supabase.rpc("top_songs_period", { p_days: days, p_artist_id: user.id, p_limit: 10 }),
@@ -100,6 +103,8 @@ export default async function ArtistStatsPage({ searchParams }: { searchParams: 
           />
         </div>
       </section>
+
+      {proAnalytics === true ? <AdvancedStats supabase={supabase} /> : <AdvancedStatsLocked />}
 
       <p className="mt-6 text-xs text-zinc-500">
         ℹ️ Yon <span className="text-zinc-300">ekout reyèl</span> se lè yon moun ki konekte koute yon mizik omwen 5 segonn. Chak moun konte yon sèl fwa pa mizik, menm si l koute l plizyè fwa. Se sa ki konte nan total ekout ou.

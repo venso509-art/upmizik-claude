@@ -65,6 +65,7 @@ const COMPARE: { group: string; rows: { label: string; cells: [Cell, Cell, Cell]
     group: tk("Vizibilite"),
     rows: [
       { label: tk("Estatistik ekout, stream ak don"), cells: [false, true, true] },
+      { label: tk("Estatistik avanse"), cells: [false, false, true] },
       { label: tk("Top 10 ak trofe sètifikasyon"), cells: [false, true, true] },
       { label: tk("Achte Boost pou parèt anlè"), cells: [false, true, true] },
       { label: tk("Boost 24 è gratis chak mwa"), cells: [false, false, "1"] },
