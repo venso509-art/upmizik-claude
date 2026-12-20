@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Inbox, type InboxItem } from "@/components/inbox/Inbox";
 import { PushToggle } from "@/components/push/PushControls";
-import { getT } from "@/lib/i18n/server";
+import { getLang, getT } from "@/lib/i18n/server";
+import { translateNotification } from "@/lib/i18n/notifications";
 
 export function generateMetadata(): Metadata {
   const t = getT();
@@ -12,6 +13,7 @@ export function generateMetadata(): Metadata {
 
 export default async function InboxPage() {
   const t = getT();
+  const lang = getLang();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
@@ -25,8 +27,8 @@ export default async function InboxPage() {
   const items: InboxItem[] = (data ?? []).map((n) => ({
     id: n.id,
     type: n.type,
-    title: n.title,
-    body: n.body,
+    title: translateNotification(n.title, lang),
+    body: translateNotification(n.body, lang),
     link: n.link,
     readAt: n.read_at,
     createdAt: n.created_at,
@@ -37,7 +39,7 @@ export default async function InboxPage() {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-3xl font-extrabold tracking-tight text-white">{t("Mesaj")}</h1>
       <p className="mt-1 text-zinc-400">
-        {unread > 0 ? `Ou gen ${unread} nouvo mesaj.` : "Notifikasyon ak mesaj ekip UpMizik la."}
+        {unread > 0 ? t("Ou gen {n} nouvo mesaj.", { n: unread }) : t("Notifikasyon ak mesaj ekip UpMizik la.")}
       </p>
       {/* Notifikasyon push sou aparèy sa a */}
       <div className="mt-6">

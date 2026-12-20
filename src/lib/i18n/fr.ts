@@ -1080,6 +1080,7 @@ export const FR: Record<string, string> = {
   "Make tout kòm li": "Tout marquer comme lu",
   "Deja li": "Déjà lu",
   "Notifikasyon ak mesaj ekip UpMizik la.": "Notifications et messages de l'équipe UpMizik.",
+  "Ou gen {n} nouvo mesaj.": "Vous avez {n} nouveau(x) message(s).",
 
   // ----- Vin atis / enskripsyon atis -----
   "Pibliye chante w, EP, Mixtape ak Album": "Publiez vos titres, EP, mixtapes et albums",
