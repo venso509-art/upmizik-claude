@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { usePlayer, type Track } from "@/components/player/PlayerProvider";
 import { DownloadButton } from "@/components/offline/DownloadButton";
 import { formatDuration } from "@/lib/songs";
+import { useT } from "@/components/LangProvider";
 
 type Row = {
   song_id: string;
@@ -21,6 +22,7 @@ type Row = {
 
 // 🛒 Acha mwen yo: tout mizik moun nan achte. Li ka telechaje yo ankò nenpòt lè (menm si l te pèdi yo).
 export function PurchasedSongs() {
+  const { t } = useT();
   const { playTrack } = usePlayer();
   const [userId, setUserId] = useState<string | null>(null);
   const [items, setItems] = useState<{ row: Row; track: Track }[] | null>(null);
@@ -59,7 +61,7 @@ export function PurchasedSongs() {
       <h2 className="flex items-center gap-2 text-xl font-bold text-white">
         🛒 Acha mwen yo <span className="text-sm font-normal text-zinc-500">({items.length})</span>
       </h2>
-      <p className="mt-1 text-sm text-zinc-400">Mizik ou achte yo. Telechaje yo sou telefòn ou, oswa sove yo isit la pou koute san entènèt.</p>
+      <p className="mt-1 text-sm text-zinc-400">{t("Mizik ou achte yo. Telechaje yo sou telefòn ou, oswa sove yo isit la pou koute san entènèt.")}</p>
       <ul className="mt-4 divide-y divide-zinc-800 rounded-2xl border border-zinc-800 bg-zinc-900/40">
         {items.map(({ row, track }) => (
           <li key={row.song_id} className="flex items-center gap-3 p-3">
@@ -86,7 +88,7 @@ export function PurchasedSongs() {
               href={`/api/acha/telechaje/${row.song_id}`}
               className="shrink-0 rounded-full bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-300 ring-1 ring-emerald-500/40 hover:bg-emerald-500/25"
             >
-              ⬇️ Telechaje
+              {t("Telechaje")}
             </a>
           </li>
         ))}

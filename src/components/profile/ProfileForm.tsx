@@ -9,6 +9,7 @@ import { IMAGE_TYPES, fileExtension } from "@/lib/upload";
 import { Field, FormMessage, SubmitButton, inputClass } from "@/components/auth/ui";
 import { LocationSelect } from "@/components/LocationSelect";
 import { ImageCropper } from "@/components/media/ImageCropper";
+import { useT } from "@/components/LangProvider";
 
 export type EditableProfile = {
   id: string;
@@ -63,6 +64,7 @@ function TextArea({ name, defaultValue, max, rows, placeholder }: { name: string
 }
 
 export function ProfileForm({ profile }: { profile: EditableProfile }) {
+  const { t } = useT();
   const router = useRouter();
   const [state, formAction] = useFormState(updateProfile, undefined);
   const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url);
@@ -158,8 +160,8 @@ export function ProfileForm({ profile }: { profile: EditableProfile }) {
           file={cropping.file}
           options={
             cropping.kind === "avatar"
-              ? { aspect: 1, outputWidth: 600, round: true, title: "✂️ Santre foto pwofil ou" }
-              : { aspect: 3, outputWidth: 1500, title: "✂️ Santre banyè a" }
+              ? { aspect: 1, outputWidth: 600, round: true, title: t("Santre foto pwofil ou") }
+              : { aspect: 3, outputWidth: 1500, title: t("Santre banyè a") }
           }
           onCancel={() => setCropping(null)}
           onDone={(f) => {
@@ -170,12 +172,12 @@ export function ProfileForm({ profile }: { profile: EditableProfile }) {
         />
       )}
       {/* ===== FOTO ===== */}
-      <Section id="foto" title="Foto pwofil">
+      <Section id="foto" title={t("Foto pwofil")}>
         <div className="flex items-center gap-5">
           <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-fuchsia-500 to-violet-700">
             {avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={avatarUrl} alt="Foto pwofil" className="h-full w-full object-cover" />
+              <img src={avatarUrl} alt={t("Foto pwofil")} className="h-full w-full object-cover" />
             ) : (
               <span className="flex h-full items-center justify-center text-3xl font-extrabold text-white">
                 {profile.display_name.charAt(0).toUpperCase()}
@@ -184,7 +186,7 @@ export function ProfileForm({ profile }: { profile: EditableProfile }) {
           </div>
           <div>
             <label className={`inline-block cursor-pointer rounded-lg border border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-zinc-500 hover:text-white ${avatarBusy ? "pointer-events-none opacity-60" : ""}`}>
-              {avatarBusy ? "Ap monte..." : "📷 Chanje foto"}
+              {avatarBusy ? t("Ap monte...") : t("Chanje foto")}
               <input
                 type="file"
                 accept=".jpg,.jpeg,.png,.webp"
@@ -195,7 +197,7 @@ export function ProfileForm({ profile }: { profile: EditableProfile }) {
                 }}
               />
             </label>
-            <p className="mt-2 text-xs text-zinc-500">JPG, PNG oswa WebP · w ap ka santre l</p>
+            <p className="mt-2 text-xs text-zinc-500">{t("JPG, PNG oswa WebP · w ap ka santre l")}</p>
           </div>
         </div>
         <FormMessage error={avatarError} />
@@ -203,18 +205,18 @@ export function ProfileForm({ profile }: { profile: EditableProfile }) {
 
       {/* ===== BANYÈ (atis sèlman) ===== */}
       {isArtist && (
-        <Section id="kouveti" title="🖼️ Foto kouvèti (banyè)" hint="Gwo foto ki parèt anlè paj atis ou. Pi bon fòma a: 1500 × 500 (laj).">
+        <Section id="kouveti" title={t("Foto kouvèti (banyè)")} hint={t("Gwo foto ki parèt anlè paj atis ou. Pi bon fòma a: 1500 × 500 (laj).")}>
           <div className="relative aspect-[3/1] w-full overflow-hidden rounded-xl bg-gradient-to-br from-fuchsia-900/60 via-violet-950/50 to-zinc-900">
             {bannerUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={bannerUrl} alt="Banyè" className="h-full w-full object-cover" />
+              <img src={bannerUrl} alt={t("Banyè")} className="h-full w-full object-cover" />
             ) : (
-              <span className="flex h-full items-center justify-center text-sm text-zinc-400">Ou poko gen banyè</span>
+              <span className="flex h-full items-center justify-center text-sm text-zinc-400">{t("Ou poko gen banyè")}</span>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <label className={`inline-block cursor-pointer rounded-lg border border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-zinc-500 hover:text-white ${bannerBusy ? "pointer-events-none opacity-60" : ""}`}>
-              {bannerBusy ? "Ap monte..." : bannerUrl ? "🖼️ Chanje banyè" : "🖼️ Mete yon banyè"}
+              {bannerBusy ? t("Ap monte...") : bannerUrl ? t("Chanje banyè") : t("Mete yon banyè")}
               <input
                 type="file"
                 accept=".jpg,.jpeg,.png,.webp"
@@ -227,10 +229,10 @@ export function ProfileForm({ profile }: { profile: EditableProfile }) {
             </label>
             {bannerUrl && !bannerBusy && (
               <button type="button" onClick={removeBanner} className="rounded-lg px-3 py-2 text-sm text-zinc-400 transition hover:text-red-400">
-                🗑️ Retire
+                {t("Retire")}
               </button>
             )}
-            <p className="text-xs text-zinc-500">JPG, PNG oswa WebP · w ap ka santre l</p>
+            <p className="text-xs text-zinc-500">{t("JPG, PNG oswa WebP · w ap ka santre l")}</p>
           </div>
           <FormMessage error={bannerError} />
         </Section>
@@ -238,22 +240,22 @@ export function ProfileForm({ profile }: { profile: EditableProfile }) {
 
       <form action={formAction} className="space-y-6">
         {/* ===== ENFÒMASYON ===== */}
-        <Section id="bio" title="Enfòmasyon">
+        <Section id="bio" title={t("Enfòmasyon")}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={isArtist ? "Non atis" : "Non"}>
+            <Field label={isArtist ? t("Non atis") : t("Non")}>
               <input name="display_name" defaultValue={profile.display_name} required maxLength={80} className={inputClass} />
             </Field>
-            <Field label="📍 Zòn ou (vil, depatman oswa peyi)">
+            <Field label={t("Zòn ou (vil, depatman oswa peyi)")}>
               <LocationSelect defaultValue={profile.location} />
             </Field>
           </div>
-          <Field label={isArtist ? "Biyografi" : "Kèk mo sou ou"}>
+          <Field label={isArtist ? t("Biyografi") : t("Kèk mo sou ou")}>
             <TextArea
               name="bio"
               defaultValue={profile.bio}
               max={1000}
               rows={5}
-              placeholder={isArtist ? "Rakonte istwa w: kote w soti, kijan w kòmanse fè mizik..." : "Ki mizik ou renmen?"}
+              placeholder={isArtist ? t("Rakonte istwa w: kote w soti, kijan w kòmanse fè mizik...") : t("Ki mizik ou renmen?")}
             />
           </Field>
         </Section>
@@ -261,39 +263,39 @@ export function ProfileForm({ profile }: { profile: EditableProfile }) {
         {isArtist && (
           <>
             {/* ===== MIZIK MWEN ===== */}
-            <Section id="mizik" title="Mizik mwen" hint="Ede fanatik ou yo konprann kiyès ou ye kòm atis.">
-              <Field label="🌟 Atis ki enspire m">
+            <Section id="mizik" title={t("Mizik mwen")} hint={t("Ede fanatik ou yo konprann kiyès ou ye kòm atis.")}>
+              <Field label={t("Atis ki enspire m")}>
                 <TextArea
                   name="influences"
                   defaultValue={profile.influences}
                   max={500}
                   rows={3}
-                  placeholder="Egz: Boukman Eksperyans, Tabou Combo, Wyclef Jean..."
+                  placeholder={t("Egz: Boukman Eksperyans, Tabou Combo, Wyclef Jean...")}
                 />
               </Field>
-              <Field label="🎯 Vizyon mwen pou mizik">
+              <Field label={t("Vizyon mwen pou mizik")}>
                 <TextArea
                   name="vision"
                   defaultValue={profile.vision}
                   max={1000}
                   rows={4}
-                  placeholder="Kisa w vle mizik ou pote bay moun? Ki rèv ou genyen?"
+                  placeholder={t("Kisa w vle mizik ou pote bay moun? Ki rèv ou genyen?")}
                 />
               </Field>
             </Section>
 
             {/* ===== LYEN ===== */}
-            <Section id="lyen" title="Lyen" hint="Lyen sa yo ap parèt sou paj atis ou ak sou kat chante ou yo.">
-              <Field label="▶ Chanèl YouTube">
-                <input name="youtube_url" defaultValue={profile.youtube_url ?? ""} placeholder="youtube.com/@non-ou" className={inputClass} />
+            <Section id="lyen" title={t("Lyen")} hint={t("Lyen sa yo ap parèt sou paj atis ou ak sou kat chante ou yo.")}>
+              <Field label={t("Chanèl YouTube")}>
+                <input name="youtube_url" defaultValue={profile.youtube_url ?? ""} placeholder={t("youtube.com/@non-ou")} className={inputClass} />
               </Field>
-              <Field label="📸 Instagram">
-                <input name="instagram_url" defaultValue={profile.instagram_url ?? ""} placeholder="instagram.com/non-ou" className={inputClass} />
+              <Field label={t("Instagram")}>
+                <input name="instagram_url" defaultValue={profile.instagram_url ?? ""} placeholder={t("instagram.com/non-ou")} className={inputClass} />
               </Field>
-              <Field label="🎵 TikTok">
-                <input name="tiktok_url" defaultValue={profile.tiktok_url ?? ""} placeholder="tiktok.com/@non-ou" className={inputClass} />
+              <Field label={t("TikTok")}>
+                <input name="tiktok_url" defaultValue={profile.tiktok_url ?? ""} placeholder={t("tiktok.com/@non-ou")} className={inputClass} />
               </Field>
-              <Field label="💬 WhatsApp (nimewo)">
+              <Field label={t("WhatsApp (nimewo)")}>
                 <input
                   name="whatsapp_url"
                   inputMode="tel"
@@ -307,7 +309,7 @@ export function ProfileForm({ profile }: { profile: EditableProfile }) {
         )}
 
         <FormMessage error={state?.error} message={state?.message} />
-        <SubmitButton>Sove pwofil la</SubmitButton>
+        <SubmitButton>{t("Sove pwofil la")}</SubmitButton>
       </form>
     </div>
   );

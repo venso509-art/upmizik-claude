@@ -3,10 +3,15 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Inbox, type InboxItem } from "@/components/inbox/Inbox";
 import { PushToggle } from "@/components/push/PushControls";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Mesaj | UpMizik" };
+export function generateMetadata(): Metadata {
+  const t = getT();
+  return { title: `${t("Mesaj")} | UpMizik` };
+}
 
 export default async function InboxPage() {
+  const t = getT();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
@@ -30,7 +35,7 @@ export default async function InboxPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-extrabold tracking-tight text-white">📬 Mesaj</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight text-white">{t("Mesaj")}</h1>
       <p className="mt-1 text-zinc-400">
         {unread > 0 ? `Ou gen ${unread} nouvo mesaj.` : "Notifikasyon ak mesaj ekip UpMizik la."}
       </p>

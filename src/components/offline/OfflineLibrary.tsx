@@ -5,8 +5,10 @@ import { useEffect, useState } from "react";
 import { usePlayer, type Track } from "@/components/player/PlayerProvider";
 import { OFFLINE_EVENT, formatBytes, listOffline, offlineObjectUrl, removeOffline, type OfflineSong } from "@/lib/offline";
 import { formatDuration } from "@/lib/songs";
+import { useT } from "@/components/LangProvider";
 
 export function OfflineLibrary() {
+  const { t } = useT();
   const { current, isPlaying, playTrack, toggle } = usePlayer();
   const [songs, setSongs] = useState<OfflineSong[] | null>(null);
   const [covers, setCovers] = useState<Record<string, string>>({});
@@ -46,7 +48,7 @@ export function OfflineLibrary() {
     };
   }, []);
 
-  if (songs === null) return <p className="py-16 text-center text-zinc-500">Ap chaje...</p>;
+  if (songs === null) return <p className="py-16 text-center text-zinc-500">{t("Ap chaje...")}</p>;
 
   // Imaj yo soti nan memwa lokal la tou, pou yo parèt san entènèt
   const tracks: Track[] = songs.map((s) => ({ ...s, coverUrl: covers[s.id] ?? null }));
@@ -58,22 +60,22 @@ export function OfflineLibrary() {
     <div data-offline-ok>
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <span className={`rounded-full px-3 py-1 font-medium ${online ? "bg-emerald-500/15 text-emerald-300" : "bg-red-500/15 text-red-300"}`}>
-          {online ? "🟢 An liy" : "🔴 San entènèt"}
+          {online ? t("An liy") : t("San entènèt")}
         </span>
         <span className="text-zinc-400">
-          {songs.length} mizik · {formatBytes(totalBytes)}
+          {t("{n} mizik", { n: songs.length })} · {formatBytes(totalBytes)}
         </span>
       </div>
 
       {songs.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-zinc-800 px-6 py-16 text-center">
           <p className="text-5xl">📥</p>
-          <p className="mt-4 font-semibold text-white">Ou poko sove okenn mizik</p>
+          <p className="mt-4 font-semibold text-white">{t("Ou poko sove okenn mizik")}</p>
           <p className="mt-1 text-sm text-zinc-400">
-            Peze bouton 📥 sou yon mizik pou w ka koute l menm lè w pa gen entènèt.
+            {t("Peze bouton sou yon mizik pou w ka koute l menm lè w pa gen entènèt.")}
           </p>
           <Link href="/" className="mt-6 inline-block rounded-full btn-primary px-6 py-3 font-semibold">
-            Chèche mizik
+            {t("Chèche mizik")}
           </Link>
         </div>
       ) : (
@@ -83,7 +85,7 @@ export function OfflineLibrary() {
             onClick={() => (playingHere ? toggle() : playTrack(tracks[0], tracks))}
             className="mt-6 rounded-full btn-primary px-6 py-3 font-semibold shadow-lg transition"
           >
-            {playingHere ? "⏸ Poz" : "▶ Jwe tout"}
+            {playingHere ? t("Poz") : t("Jwe tout")}
           </button>
 
           <ul className="mt-6 divide-y divide-zinc-800/70">

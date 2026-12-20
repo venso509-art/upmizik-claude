@@ -1,3 +1,4 @@
+import { tk } from "@/lib/i18n/core";
 // ===== Nivo atis yo (dwe matche ak migration 20270101000023_levels_plays_streams.sql) =====
 // Nivo "plays" yo konte ekout + stream (menm chif ak Top 10 la).
 export type LevelKind = "donations" | "plays";
@@ -7,20 +8,20 @@ import type { MedalIcon, MedalShape, MedalTier } from "@/components/badges/Medal
 export type Level = { threshold: number; name: string; emoji: string; icon: MedalIcon; tier: MedalTier; shape?: MedalShape; plaque?: boolean };
 
 export const DONATION_LEVELS: Level[] = [
-  { threshold: 0, name: "Nouvo", emoji: "🌱", icon: "sprout", tier: "emerald" },
-  { threshold: 50, name: "Zetwal k ap monte", emoji: "🔥", icon: "flame", tier: "bronze" },
-  { threshold: 150, name: "Zetwal", emoji: "⭐", icon: "star", tier: "silver" },
-  { threshold: 300, name: "Diaman", emoji: "💎", icon: "gem", tier: "platinum" },
-  { threshold: 1000, name: "Lejand", emoji: "👑", icon: "crown", tier: "gold" },
+  { threshold: 0, name: tk("Nouvo"), emoji: "🌱", icon: "sprout", tier: "emerald" },
+  { threshold: 50, name: tk("Zetwal k ap monte"), emoji: "🔥", icon: "flame", tier: "bronze" },
+  { threshold: 150, name: tk("Zetwal"), emoji: "⭐", icon: "star", tier: "silver" },
+  { threshold: 300, name: tk("Diaman"), emoji: "💎", icon: "gem", tier: "platinum" },
+  { threshold: 1000, name: tk("Lejand"), emoji: "👑", icon: "crown", tier: "gold" },
 ];
 
 export const PLAY_LEVELS: Level[] = [
-  { threshold: 0, name: "Debitan", emoji: "🎵", icon: "music", tier: "emerald" },
-  { threshold: 1000, name: "Kalifye pou ✓", emoji: "🎯", icon: "target", tier: "sapphire" },
-  { threshold: 2500, name: "Bwonz", emoji: "🥉", icon: "medal", tier: "bronze", shape: "disc" },
-  { threshold: 10000, name: "Ajan", emoji: "🥈", icon: "medal", tier: "silver", shape: "disc", plaque: true },
-  { threshold: 25000, name: "Lò", emoji: "🥇", icon: "medal", tier: "gold", shape: "disc", plaque: true },
-  { threshold: 250000, name: "Platin", emoji: "💿", icon: "disc", tier: "platinum", shape: "disc", plaque: true },
+  { threshold: 0, name: tk("Debitan"), emoji: "🎵", icon: "music", tier: "emerald" },
+  { threshold: 1000, name: tk("Kalifye pou ✓"), emoji: "🎯", icon: "target", tier: "sapphire" },
+  { threshold: 2500, name: tk("Bwonz"), emoji: "🥉", icon: "medal", tier: "bronze", shape: "disc" },
+  { threshold: 10000, name: tk("Ajan"), emoji: "🥈", icon: "medal", tier: "silver", shape: "disc", plaque: true },
+  { threshold: 25000, name: tk("Lò"), emoji: "🥇", icon: "medal", tier: "gold", shape: "disc", plaque: true },
+  { threshold: 250000, name: tk("Platin"), emoji: "💿", icon: "disc", tier: "platinum", shape: "disc", plaque: true },
 ];
 
 // Plak fizik yo mande omwen $100 don tou

@@ -1,9 +1,11 @@
 "use client";
 
 import { useSettings } from "@/components/SettingsProvider";
+import { useT } from "@/components/LangProvider";
 
 // Non ki sou kont MonCash/NatCash la: moun nan verifye l anvan l konfime transfè a
 export function AccountName({ compact = false }: { compact?: boolean }) {
+  const { t } = useT();
   const { accountName } = useSettings();
   if (compact) {
     return <span className="mt-0.5 block truncate text-xs text-zinc-400">👤 {accountName}</span>;
@@ -14,7 +16,7 @@ export function AccountName({ compact = false }: { compact?: boolean }) {
         👤
       </span>
       <div className="min-w-0">
-        <p className="text-xs text-emerald-200/80">Non ki sou kont lan</p>
+        <p className="text-xs text-emerald-200/80">{t("Non ki sou kont lan")}</p>
         <p className="truncate text-lg font-bold text-white">{accountName}</p>
       </div>
       <span className="ml-auto shrink-0 text-xl text-emerald-300" aria-hidden>

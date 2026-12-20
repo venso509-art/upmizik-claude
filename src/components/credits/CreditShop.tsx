@@ -11,9 +11,11 @@ import { DONATION_METHODS, formatHTG, type DonationMethod } from "@/lib/donation
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, fileExtension } from "@/lib/upload";
 import { methodNumber } from "@/lib/settings";
 import { CREDIT_PACKS, MAX_CREDITS, MIN_CREDITS, creditsToHtg, formatCredits } from "@/lib/credits";
+import { useT } from "@/components/LangProvider";
 
 // Achte kredi: chwazi yon pake (oswa yon kantite), peye sou MonCash/NatCash, voye prèv la → admin valide
 export function CreditShop({ creditHtg }: { creditHtg: number }) {
+  const { t } = useT();
   const router = useRouter();
   const settings = useSettings();
   const [credits, setCredits] = useState(CREDIT_PACKS[1]);
@@ -67,10 +69,10 @@ export function CreditShop({ creditHtg }: { creditHtg: number }) {
   if (done) {
     return (
       <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-sm text-emerald-100">
-        <p className="text-lg font-bold text-white">✅ Demann ou an voye!</p>
-        <p className="mt-1">Ekip UpMizik la ap verifye peman an. Kredi yo ap antre nan bous ou depi l valide, e w ap resevwa yon notifikasyon.</p>
+        <p className="text-lg font-bold text-white">{t("Demann ou an voye!")}</p>
+        <p className="mt-1">{t("Ekip UpMizik la ap verifye peman an. Kredi yo ap antre nan bous ou depi l valide, e w ap resevwa yon notifikasyon.")}</p>
         <button type="button" onClick={() => setDone(false)} className="mt-4 rounded-xl border border-emerald-400/40 px-4 py-2 font-semibold text-white">
-          Achte plis kredi
+          {t("Achte plis kredi")}
         </button>
       </div>
     );
@@ -80,7 +82,7 @@ export function CreditShop({ creditHtg }: { creditHtg: number }) {
     <div className="space-y-6">
       {/* 1. Pake yo */}
       <section>
-        <p className="mb-3 text-sm font-semibold text-white">1. Chwazi kantite kredi</p>
+        <p className="mb-3 text-sm font-semibold text-white">{t("1. Chwazi kantite kredi")}</p>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
           {CREDIT_PACKS.map((p) => (
             <button
@@ -116,7 +118,7 @@ export function CreditShop({ creditHtg }: { creditHtg: number }) {
 
       {/* 2. Peman */}
       <section>
-        <p className="mb-3 text-sm font-semibold text-white">2. Voye peman an</p>
+        <p className="mb-3 text-sm font-semibold text-white">{t("2. Voye peman an")}</p>
         <div className="grid grid-cols-2 gap-3">
           {(Object.keys(DONATION_METHODS) as DonationMethod[]).map((key) => (
             <button
@@ -146,7 +148,7 @@ export function CreditShop({ creditHtg }: { creditHtg: number }) {
               }}
               className="rounded-lg bg-zinc-800 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-700"
             >
-              {copied ? "✓ Kopye" : "Kopye"}
+              {copied ? t("Kopye") : t("Kopye")}
             </button>
           </div>
           <div className="mt-2 space-y-2">
@@ -158,7 +160,7 @@ export function CreditShop({ creditHtg }: { creditHtg: number }) {
 
       {/* 3. Prèv */}
       <section>
-        <p className="mb-3 text-sm font-semibold text-white">3. Voye foto prèv la</p>
+        <p className="mb-3 text-sm font-semibold text-white">{t("3. Voye foto prèv la")}</p>
         <label
           className={`relative flex min-h-[8rem] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-zinc-700 bg-zinc-950 text-center transition hover:border-citron-400 ${
             pending ? "pointer-events-none opacity-60" : ""
@@ -166,12 +168,12 @@ export function CreditShop({ creditHtg }: { creditHtg: number }) {
         >
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="Prèv peman" className="max-h-52 w-full object-contain" />
+            <img src={preview} alt={t("Prèv peman")} className="max-h-52 w-full object-contain" />
           ) : (
             <>
               <span className="text-3xl">📸</span>
-              <span className="mt-1 text-sm text-zinc-300">Klike pou chwazi foto prèv la</span>
-              <span className="text-xs text-zinc-500">JPG, PNG, WebP · Maks 5 MB</span>
+              <span className="mt-1 text-sm text-zinc-300">{t("Klike pou chwazi foto prèv la")}</span>
+              <span className="text-xs text-zinc-500">{t("JPG, PNG, WebP · Maks 5 MB")}</span>
             </>
           )}
           <input
@@ -189,12 +191,12 @@ export function CreditShop({ creditHtg }: { creditHtg: number }) {
             <ProofCropButton file={proof} onChange={setProof} disabled={pending} />
           </div>
         )}
-        <input value={ref} onChange={(e) => setRef(e.target.value)} maxLength={60} placeholder="Nimewo tranzaksyon an (opsyonèl)" className={`${inputClass} mt-3`} />
+        <input value={ref} onChange={(e) => setRef(e.target.value)} maxLength={60} placeholder={t("Nimewo tranzaksyon an (opsyonèl)")} className={`${inputClass} mt-3`} />
       </section>
 
       <FormMessage error={error} />
       <button type="button" onClick={submit} disabled={pending} className="btn-primary w-full rounded-xl px-4 py-3 font-semibold disabled:opacity-60">
-        {pending ? "Ap voye…" : `🪙 Mwen peye ${formatHTG(amount)}, voye demann nan`}
+        {pending ? t("Ap voye…") : `🪙 Mwen peye ${formatHTG(amount)}, voye demann nan`}
       </button>
     </div>
   );

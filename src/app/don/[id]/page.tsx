@@ -8,6 +8,8 @@ import { VerifiedCorner } from "@/components/VerifiedCorner";
 import { ShareLinkButton } from "@/components/donate/ShareLinkButton";
 import { donateShareText } from "@/lib/shareMessages";
 import { ARTIST_SHARE_PERCENT } from "@/lib/finance";
+import { getT } from "@/lib/i18n/server";
+import { tk } from "@/lib/i18n/core";
 
 type Props = { params: { id: string } };
 
@@ -34,14 +36,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const STEPS = [
-  { icon: "💵", title: "Chwazi montan an", text: "An dola; nou kalkile li an goud pou ou." },
-  { icon: "📱", title: "Voye l sou MonCash oswa NatCash", text: "Sou nimewo ofisyèl UpMizik la." },
-  { icon: "📸", title: "Voye foto prèv la", text: "Yon screenshot mesaj konfimasyon an." },
-  { icon: "✅", title: "Ekip la verifye l", text: "Apre sa, atis la resevwa lajan an." },
+  { icon: "💵", title: tk("Chwazi montan an"), text: tk("An dola; nou kalkile li an goud pou ou.") },
+  { icon: "📱", title: tk("Voye l sou MonCash oswa NatCash"), text: tk("Sou nimewo ofisyèl UpMizik la.") },
+  { icon: "📸", title: tk("Voye foto prèv la"), text: tk("Yon screenshot mesaj konfimasyon an.") },
+  { icon: "✅", title: tk("Ekip la verifye l"), text: tk("Apre sa, atis la resevwa lajan an.") },
 ];
 
 // Paj don apa pou yon atis: lyen sa a ka pataje sou WhatsApp, Instagram...
 export default async function DonatePage({ params }: Props) {
+  const t = getT();
   const artist = await getArtist(params.id);
   if (!artist) notFound();
 
@@ -60,7 +63,7 @@ export default async function DonatePage({ params }: Props) {
         </span>
         <VerifiedCorner show={artist.is_verified} size="lg" position="bottom-0.5 right-0.5" />
         </span>
-        <p className="mt-5 text-sm font-medium uppercase tracking-widest text-citron-300">💝 Sipòte atis la</p>
+        <p className="mt-5 text-sm font-medium uppercase tracking-widest text-citron-300">{t("Sipòte atis la")}</p>
         <h1 className="mt-1 flex items-center justify-center text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           {artist.display_name}
           {artist.is_verified && <VerifiedBadge size="lg" />}
@@ -80,22 +83,20 @@ export default async function DonatePage({ params }: Props) {
           <div className="flex flex-wrap justify-center gap-2">
             <ShareLinkButton path={`/don/${artist.id}`} title={`Sipòte ${artist.display_name} sou UpMizik`} text={donateShareText(artist.display_name, false)} />
             <Link href={`/atis/${artist.id}`} className="rounded-full border border-zinc-700 px-4 py-2 text-sm text-zinc-300 transition hover:border-zinc-500 hover:text-white">
-              🎤 Wè paj atis la
+              {t("Wè paj atis la")}
             </Link>
           </div>
         </div>
 
         <ol className="mt-12 grid gap-3 text-left sm:grid-cols-2">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="flex gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-fuchsia-500/15 text-xl" aria-hidden>
-                {s.icon}
+            <li key={s.title} className="flex gap-3 rounded-xl bg-zinc-900 p-4">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-citron-400 text-sm font-bold text-zinc-950" aria-hidden>
+                {i + 1}
               </span>
               <span>
-                <span className="block text-sm font-semibold text-white">
-                  {i + 1}. {s.title}
-                </span>
-                <span className="block text-xs text-zinc-400">{s.text}</span>
+                <span className="block text-sm font-semibold text-white">{t(s.title)}</span>
+                <span className="block text-xs text-zinc-400">{t(s.text)}</span>
               </span>
             </li>
           ))}

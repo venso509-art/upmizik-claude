@@ -7,10 +7,15 @@ import { FeaturedSongPicker } from "@/components/pro/FeaturedSongPicker";
 import { isPro } from "@/lib/pro";
 import { InstallAppButton } from "@/components/InstallAppPrompt";
 import { HandleForm } from "@/components/profile/HandleForm";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Modifye pwofil | UpMizik" };
+export function generateMetadata(): Metadata {
+  const t = getT();
+  return { title: `${t("Modifye pwofil")} | UpMizik` };
+}
 
 export default async function ProfilePage() {
+  const t = getT();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
@@ -47,12 +52,12 @@ export default async function ProfilePage() {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">Modifye pwofil ou</h1>
-          <p className="mt-1 text-zinc-400">Fè moun yo konnen kiyès ou ye.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white">{t("Modifye pwofil ou")}</h1>
+          <p className="mt-1 text-zinc-400">{t("Fè moun yo konnen kiyès ou ye.")}</p>
         </div>
         {profile.role === "artist" && (
           <Link href={`/atis/${profile.id}`} className="text-sm font-medium text-fuchsia-400 hover:text-fuchsia-300">
-            Wè paj piblik mwen →
+            {t("Wè paj piblik mwen")}
           </Link>
         )}
       </div>
@@ -60,10 +65,10 @@ export default async function ProfilePage() {
         <div className="mb-8 space-y-3">
           <Link href="/dashboard/plan" className="flex items-center justify-between gap-4 rounded-xl bg-zinc-900 p-4 transition hover:bg-zinc-800">
             <span className="min-w-0">
-              <span className="block font-semibold text-white">{pro ? "Plan: Atis Pro" : "Plan atis ou"}</span>
-              <span className="block text-sm text-zinc-400">Wè dat li fini, pwolonje l, oswa pase Pro.</span>
+              <span className="block font-semibold text-white">{pro ? t("Plan: Atis Pro") : t("Plan atis ou")}</span>
+              <span className="block text-sm text-zinc-400">{t("Wè dat li fini, pwolonje l, oswa pase Pro.")}</span>
             </span>
-            <span className="shrink-0 rounded-full bg-citron-400 px-4 py-1.5 text-sm font-semibold text-zinc-950">Plan mwen</span>
+            <span className="shrink-0 rounded-full bg-citron-400 px-4 py-1.5 text-sm font-semibold text-zinc-950">{t("Plan mwen")}</span>
           </Link>
           <HandleForm current={proRow.handle} pro={pro} />
           {pro && <FeaturedSongPicker songs={mySongs ?? []} current={proRow.featured_song_id} />}
@@ -79,10 +84,10 @@ export default async function ProfilePage() {
             🎤
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-bold text-white">Ou se atis? Vin atis sou UpMizik</span>
-            <span className="block text-sm text-zinc-300">Pibliye mizik ou, resevwa don fanatik yo. Menm kont lan, menm modpas la.</span>
+            <span className="block font-bold text-white">{t("Ou se atis? Vin atis sou UpMizik")}</span>
+            <span className="block text-sm text-zinc-300">{t("Pibliye mizik ou, resevwa don fanatik yo. Menm kont lan, menm modpas la.")}</span>
           </span>
-          <span className="shrink-0 rounded-full bg-citron-400 px-3 py-1.5 text-sm font-bold text-zinc-950">Kòmanse →</span>
+          <span className="shrink-0 rounded-full bg-citron-400 px-3 py-1.5 text-sm font-bold text-zinc-950">{t("Kòmanse")}</span>
         </Link>
       )}
       {/* Enstale app la (si l poko enstale sou aparèy sa a) */}

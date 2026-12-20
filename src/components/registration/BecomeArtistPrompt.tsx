@@ -8,7 +8,7 @@ import { useT } from "@/components/LangProvider";
 
 const DISMISS_KEY = "upmizik-become-artist-dismissed";
 const DISMISS_DAYS = 7;
-const SHOW_AFTER_MS = 45000; // apre kat t("Enstale app la") (12 s), pou yo pa parèt ansanm
+const SHOW_AFTER_MS = 45000; // apre kat "Enstale app la" (12 s), pou yo pa parèt ansanm
 
 // Ti kat pou koutè ki konekte yo: "Ou se atis? Pibliye mizik ou" → /vin-atis (menm stil ak kat enstalasyon an)
 export function BecomeArtistPrompt() {

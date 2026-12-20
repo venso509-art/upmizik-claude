@@ -10,8 +10,10 @@ import { DONATION_METHODS, formatHTG, formatUSD, type DonationMethod } from "@/l
 import { useSettings } from "@/components/SettingsProvider";
 import { methodNumber, registrationFeeHtg } from "@/lib/settings";
 import { FormMessage, inputClass } from "@/components/auth/ui";
+import { useT } from "@/components/LangProvider";
 
 export function RegistrationPaymentForm({ userId }: { userId: string }) {
+  const { t } = useT();
   const router = useRouter();
   const settings = useSettings();
   const feeHtg = registrationFeeHtg(settings);
@@ -68,7 +70,7 @@ export function RegistrationPaymentForm({ userId }: { userId: string }) {
       });
       if (insertError) {
         throw new Error(
-          insertError.code === "23505" ? "Ou deja gen yon prèv k ap tann verifikasyon." : `Prèv la pa anrejistre: ${insertError.message}`,
+          insertError.code === "23505" ? t("Ou deja gen yon prèv k ap tann verifikasyon.") : `Prèv la pa anrejistre: ${insertError.message}`,
         );
       }
       router.refresh();
@@ -82,7 +84,7 @@ export function RegistrationPaymentForm({ userId }: { userId: string }) {
     <div className="space-y-5">
       {/* Montan an */}
       <div className="rounded-2xl bg-zinc-950 p-5 text-center">
-        <p className="text-sm text-zinc-400">Atis Starter: premye ane (12 mwa)</p>
+        <p className="text-sm text-zinc-400">{t("Atis Starter: premye ane (12 mwa)")}</p>
         <p className="mt-1 text-4xl font-extrabold text-white">{formatUSD(settings.registrationFeeUsd)}</p>
         <p className="mt-1 text-lg font-semibold text-fuchsia-300">= {formatHTG(feeHtg)}</p>
       </div>
@@ -113,7 +115,7 @@ export function RegistrationPaymentForm({ userId }: { userId: string }) {
           <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-zinc-900 px-4 py-3">
             <span className="text-2xl font-bold tracking-wider text-white tabular-nums">{m.number}</span>
             <button type="button" onClick={copyNumber} className="rounded-lg bg-zinc-800 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-700">
-              {copied ? "✓ Kopye" : "Kopye"}
+              {copied ? t("Kopye") : t("Kopye")}
             </button>
           </div>
           <div className="mt-2 space-y-2">
@@ -137,12 +139,12 @@ export function RegistrationPaymentForm({ userId }: { userId: string }) {
       >
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="Prèv peman" className="max-h-56 w-full object-contain" />
+          <img src={preview} alt={t("Prèv peman")} className="max-h-56 w-full object-contain" />
         ) : (
           <>
             <span className="text-3xl">📸</span>
-            <span className="mt-1 text-sm text-zinc-300">Klike pou chwazi foto prèv la</span>
-            <span className="text-xs text-zinc-500">JPG, PNG, WebP · Maks 5 MB</span>
+            <span className="mt-1 text-sm text-zinc-300">{t("Klike pou chwazi foto prèv la")}</span>
+            <span className="text-xs text-zinc-500">{t("JPG, PNG, WebP · Maks 5 MB")}</span>
           </>
         )}
         <input type="file" accept=".jpg,.jpeg,.png,.webp" className="sr-only" onChange={(e) => { pickProof(e.target.files?.[0]); e.target.value = ""; }} />
@@ -153,7 +155,7 @@ export function RegistrationPaymentForm({ userId }: { userId: string }) {
         value={transactionRef}
         onChange={(e) => setTransactionRef(e.target.value)}
         maxLength={100}
-        placeholder="Nimewo tranzaksyon an (opsyonèl, men li ede admin nan)"
+        placeholder={t("Nimewo tranzaksyon an (opsyonèl, men li ede admin nan)")}
         disabled={busy}
         className={inputClass}
       />
@@ -166,7 +168,7 @@ export function RegistrationPaymentForm({ userId }: { userId: string }) {
         disabled={busy}
         className="w-full rounded-xl btn-primary px-4 py-3 font-semibold transition disabled:opacity-60"
       >
-        {busy ? "Ap voye..." : "Voye prèv peman an"}
+        {busy ? t("Ap voye...") : t("Voye prèv peman an")}
       </button>
     </div>
   );
