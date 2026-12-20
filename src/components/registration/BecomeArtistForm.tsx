@@ -4,17 +4,18 @@ import { useState } from "react";
 import { LocationSelect } from "@/components/LocationSelect";
 import { ArtistSignupModal } from "@/components/registration/ArtistSignupModal";
 import { Field, FormMessage, SubmitButton, inputClass } from "@/components/auth/ui";
-import { formatUSD } from "@/lib/donations";
-import { useSettings } from "@/components/SettingsProvider";
+import { SignupPlanPicker, type SignupPlan } from "@/components/plans/SignupPlanPicker";
+import { artistPlanFrom, type PlanQuote } from "@/lib/plans";
 import { ReferralField } from "@/components/auth/ReferralField";
 import { useT } from "@/components/LangProvider";
 
 const pinClass = `${inputClass} tracking-[0.5em]`;
 
 // Koutè → atis: rès kondisyon yo (non atis, telefòn, zòn, PIN), epi pop-up règ + peman an (menm jan ak enskripsyon atis la)
-export function BecomeArtistForm({ name, location, referral = "" }: { name: string; location: string | null; referral?: string }) {
+export function BecomeArtistForm({ name, location, quotes, initialPlan = "artist_starter", referral = "" }: { name: string; location: string | null; quotes: Record<string, PlanQuote>; initialPlan?: SignupPlan; referral?: string }) {
   const { t } = useT();
-  const settings = useSettings();
+  const [plan, setPlan] = useState<SignupPlan>(artistPlanFrom(initialPlan));
+  const quote = quotes[artistPlanFrom(plan)];
   const [info, setInfo] = useState<FormData | null>(null);
   const [error, setError] = useState<string>();
 
@@ -31,6 +32,7 @@ export function BecomeArtistForm({ name, location, referral = "" }: { name: stri
   return (
     <>
       <form action={next} className="space-y-5">
+        <SignupPlanPicker quotes={quotes} value={plan} onChange={setPlan} withListener={false} />
         <Field label={t("Non atis ou (jan fanatik yo ap wè l)")}>
           <input name="display_name" required maxLength={80} defaultValue={name} className={inputClass} />
         </Field>
@@ -61,13 +63,10 @@ export function BecomeArtistForm({ name, location, referral = "" }: { name: stri
         </div>
         {/* Pseudo manm afilye ki envite l la (lyen ?ref= la ranpli l otomatikman) */}
         <ReferralField initial={referral} />
-        <p className="text-xs text-zinc-500">
-          Etap apre a: règ atis yo, epi plan Starter la ({formatUSD(settings.registrationFeeUsd)} / ane) sou MonCash oswa NatCash.
-        </p>
         <FormMessage error={error} />
         <SubmitButton>{t("Kontinye")}</SubmitButton>
       </form>
-      {info && <ArtistSignupModal info={info} upgrade onClose={() => setInfo(null)} />}
+      {info && quote && <ArtistSignupModal info={info} quote={quote} upgrade onClose={() => setInfo(null)} />}
     </>
   );
 }

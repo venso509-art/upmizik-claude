@@ -1,5 +1,6 @@
 "use server";
 
+import { artistPlanFrom } from "@/lib/plans";
 import { passwordProblem } from "@/lib/password";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
@@ -85,6 +86,7 @@ export async function signupArtist(formData: FormData): Promise<ArtistSignupResu
   const method = formData.get("method") === "natcash" ? "natcash" : "moncash";
   const transactionRef = String(formData.get("transaction_ref") ?? "").trim();
   const proof = formData.get("proof");
+  const planCode = artistPlanFrom(formData.get("plan_code"));
 
   if (!email || !displayName) return { error: tk("Ranpli tout chan yo.") };
   const pwProblem = passwordProblem(password);
@@ -130,6 +132,7 @@ export async function signupArtist(formData: FormData): Promise<ArtistSignupResu
     p_method: method,
     p_transaction_ref: transactionRef || null,
     p_proof_path: proofPath,
+    p_plan_code: planCode,
   });
   if (rpcError) {
     return { error: `Kont ou kreye, men demann lan pa anrejistre (${rpcError.message}). Konekte epi voye prèv la ankò sou dashboard ou.` };

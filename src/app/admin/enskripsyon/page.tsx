@@ -23,6 +23,7 @@ type Row = {
   method: DonationMethod;
   amount_usd: number;
   amount_htg: number;
+  plan_code: string | null;
   transaction_ref: string | null;
   proof_path: string;
   status: Status;
@@ -43,7 +44,7 @@ export default async function AdminRegistrationsPage({ searchParams }: { searchP
     supabase
       .from("artist_registrations")
       .select(
-        "id, artist_id, method, amount_usd, amount_htg, transaction_ref, proof_path, status, admin_note, created_at, artist:profiles!artist_registrations_artist_id_fkey(display_name)",
+        "id, artist_id, method, amount_usd, amount_htg, plan_code, transaction_ref, proof_path, status, admin_note, created_at, artist:profiles!artist_registrations_artist_id_fkey(display_name)",
       )
       .eq("status", status)
       .order("created_at", { ascending: status === "pending" })
@@ -74,6 +75,7 @@ export default async function AdminRegistrationsPage({ searchParams }: { searchP
     method: r.method,
     amountUsd: Number(r.amount_usd),
     amountHtg: Number(r.amount_htg),
+    planCode: r.plan_code ?? "artist_starter",
     transactionRef: r.transaction_ref,
     status: r.status,
     adminNote: r.admin_note,
@@ -87,7 +89,7 @@ export default async function AdminRegistrationsPage({ searchParams }: { searchP
 
       <h1 className="text-3xl font-extrabold tracking-tight text-white">🎤 Enskripsyon atis yo</h1>
       <p className="mt-1 text-zinc-400">
-        Verifye prèv peman frè enskripsyon an. Lè w apwouve, kont atis la aktive otomatikman e li ka pibliye mizik.
+        Verifye prèv peman plan atis la chwazi a (Starter oswa Pro). Lè w apwouve, kont atis la aktive otomatikman ak plan sa a e li ka pibliye mizik.
       </p>
 
       <nav className="mt-6 flex flex-wrap gap-2">

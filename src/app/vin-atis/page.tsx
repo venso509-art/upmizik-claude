@@ -7,6 +7,7 @@ import { BecomeArtistForm } from "@/components/registration/BecomeArtistForm";
 import { getT } from "@/lib/i18n/server";
 import { tk } from "@/lib/i18n/core";
 import { Rich } from "@/components/Rich";
+import { isArtistPlan, loadQuotes } from "@/lib/plans";
 
 export function generateMetadata(): Metadata {
   const t = getT();
@@ -21,11 +22,16 @@ const PERKS = [
 ];
 
 // Yon koutè ki konekte vin atis (san li pa kreye yon nouvo kont)
-export default async function BecomeArtistPage({ searchParams }: { searchParams: { ref?: string } }) {
+export default async function BecomeArtistPage({ searchParams }: { searchParams: { ref?: string; plan?: string } }) {
   const t = getT();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect(searchParams.ref ? `/enskri?wol=atis&ref=${encodeURIComponent(searchParams.ref)}` : "/enskri?wol=atis");
+  if (!user) {
+    const q = new URLSearchParams({ wol: "atis" });
+    if (searchParams.ref) q.set("ref", searchParams.ref);
+    if (isArtistPlan(searchParams.plan)) q.set("plan", searchParams.plan);
+    redirect(`/enskri?${q}`);
+  }
 
   const { data: profile } = await supabase.from("profiles").select("display_name, role, location").eq("id", user.id).single();
   if (profile?.role === "artist") redirect("/dashboard");
@@ -68,7 +74,7 @@ export default async function BecomeArtistPage({ searchParams }: { searchParams:
           {last.admin_note ? `: ${last.admin_note}` : "."} {t("Ou ka voye yon nouvo demann.")}
         </p>
       )}
-      <BecomeArtistForm name={profile?.display_name ?? ""} location={profile?.location ?? null} referral={searchParams.ref ?? ""} />
+      <BecomeArtistForm quotes={await loadQuotes(supabase)} initialPlan={isArtistPlan(searchParams.plan) ? searchParams.plan : "artist_starter"} name={profile?.display_name ?? ""} location={profile?.location ?? null} referral={searchParams.ref ?? ""} />
     </AuthCard>
   );
 }

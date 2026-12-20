@@ -24,6 +24,13 @@ export type PlanQuote = {
 export const PAID_CODES: PlanCode[] = ["artist_starter", "artist_pro_monthly", "artist_pro_semi", "artist_pro_annual"];
 export const PRO_OPTIONS: ProOption[] = ["artist_pro_monthly", "artist_pro_semi", "artist_pro_annual"];
 
+// Plan yon atis ka chwazi lè l ap enskri (Starter oswa Pro)
+export type ArtistPlanCode = "artist_starter" | ProOption;
+export const ARTIST_PLAN_CODES: ArtistPlanCode[] = ["artist_starter", ...PRO_OPTIONS];
+export const isArtistPlan = (v: unknown): v is ArtistPlanCode => ARTIST_PLAN_CODES.includes(v as ArtistPlanCode);
+// Valè ki soti nan yon fòm: yon plan atis valid, sinon Starter
+export const artistPlanFrom = (v: unknown): ArtistPlanCode => (isArtistPlan(v) ? v : "artist_starter");
+
 // Avantaj chak plan (tradui ak t() sou paj la)
 export const PLAN_FEATURES: Record<"listener" | "artist_starter" | "artist_pro", string[]> = {
   listener: [

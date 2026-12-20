@@ -13,6 +13,14 @@ import { ReasonChips } from "./SendMessageBox";
 import { REJECT_REASONS, registrationApprovedTemplates, registrationRejectedTemplates } from "@/lib/adminTemplates";
 import { messageForStatus } from "@/lib/artistMessages";
 
+// Plan atis la chwazi lè l t ap enskri (admin yo rete an Kreyòl)
+const PLAN_NAMES: Record<string, string> = {
+  artist_starter: "Atis Starter (12 mwa)",
+  artist_pro_monthly: "Atis Pro (1 mwa)",
+  artist_pro_semi: "Atis Pro (6 mwa)",
+  artist_pro_annual: "Atis Pro (12 mwa, badj verifye)",
+};
+
 export type AdminRegistration = {
   id: string;
   artistId: string;
@@ -21,6 +29,7 @@ export type AdminRegistration = {
   phone: string | null;
   method: DonationMethod;
   amountUsd: number;
+  planCode: string;
   amountHtg: number;
   transactionRef: string | null;
   status: "pending" | "verified" | "rejected";
@@ -76,6 +85,8 @@ function RegistrationCard({ r, onReviewed }: { r: AdminRegistration; onReviewed:
         </div>
 
         <dl className="grid grid-cols-[7.5rem_1fr] gap-x-3 gap-y-1 text-sm">
+          <dt className="text-zinc-500">Plan</dt>
+          <dd className="font-semibold text-white">{PLAN_NAMES[r.planCode] ?? r.planCode}</dd>
           <dt className="text-zinc-500">Montan</dt>
           <dd className="text-white">
             {formatUSD(r.amountUsd)} · {formatHTG(r.amountHtg)}
