@@ -1,7 +1,9 @@
 "use client";
 
+import { tk } from "@/lib/i18n/core";
 import { useMemo, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { useT } from "@/components/LangProvider";
 
 export type Gifter = { user_id: string; name: string; gifts: number; credits: number; emojis: string; thanked: boolean };
 
@@ -9,12 +11,13 @@ const DEFAULT_MSG =
   "Mèsi anpil {non} pou bèl kado ou te voye nan live mwen an! 🙏💖 Sipò w ban m fòs pou m kontinye. Pa rate pwochen live la: {dat} 🔴";
 
 function formatNext(iso: string) {
-  if (!iso) return "m ap fè w konnen byento";
+  if (!iso) return tk("m ap fè w konnen byento");
   return new Date(iso).toLocaleString("fr-HT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 }
 
 // Apre live la: kiyès ki voye kado, ak yon mesaj mèsi pou chak moun (+ dat pwochen live la)
 export function LiveThanks({ liveId, gifters: initial, nextLiveAt, nextLiveTitle }: { liveId: string; gifters: Gifter[]; nextLiveAt: string | null; nextLiveTitle?: string | null }) {
+  const { t } = useT();
   const supabase = useMemo(() => createClient(), []);
   const [gifters, setGifters] = useState(initial);
   const [message, setMessage] = useState(DEFAULT_MSG);
@@ -27,7 +30,7 @@ export function LiveThanks({ liveId, gifters: initial, nextLiveAt, nextLiveTitle
   const personal = (name: string) =>
     message
       .replaceAll("{non}", name)
-      .replaceAll("{dat}", next ? formatNext(new Date(next).toISOString()) : "m ap fè w konnen byento")
+      .replaceAll("{dat}", next ? formatNext(new Date(next).toISOString()) : t("m ap fè w konnen byento"))
       .slice(0, 400);
 
   // Sove dat pwochen live la sou pwofil la (li parèt sou paj atis la)
@@ -59,7 +62,7 @@ export function LiveThanks({ liveId, gifters: initial, nextLiveAt, nextLiveTitle
     });
   }
 
-  if (gifters.length === 0) return <p className="text-sm text-zinc-500">Pèsonn pa t voye kado nan live sa a.</p>;
+  if (gifters.length === 0) return <p className="text-sm text-zinc-500">{t("Pèsonn pa t voye kado nan live sa a.")}</p>;
 
   return (
     <div className="space-y-4">
@@ -70,14 +73,14 @@ export function LiveThanks({ liveId, gifters: initial, nextLiveAt, nextLiveTitle
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold text-white">{g.name}</span>
               <span className="text-xs text-zinc-500">
-                {Number(g.gifts)} kado · 🪙 {Number(g.credits).toLocaleString("fr-HT")} kredi
+                {t("{n} kado", { n: Number(g.gifts) })} · {t("{n} kredi", { n: Number(g.credits).toLocaleString("fr-HT") })}
               </span>
             </span>
             {g.thanked ? (
-              <span className="text-xs font-semibold text-emerald-300">✓ Remèsye</span>
+              <span className="text-xs font-semibold text-emerald-300">{t("Remèsye")}</span>
             ) : (
               <button type="button" disabled={pending} onClick={() => send([g])} className="rounded-full bg-fuchsia-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50">
-                💌 Remèsye
+                {t("Remèsye")}
               </button>
             )}
           </li>
@@ -86,7 +89,7 @@ export function LiveThanks({ liveId, gifters: initial, nextLiveAt, nextLiveTitle
 
       {/* Mesaj la + pwochen live la */}
       <div className="space-y-3 rounded-2xl border border-fuchsia-500/30 bg-fuchsia-500/5 p-4">
-        <p className="text-sm font-semibold text-white">💌 Mesaj mèsi a</p>
+        <p className="text-sm font-semibold text-white">{t("Mesaj mèsi a")}</p>
         <textarea
           value={message}
           onChange={(e) => setMessage(e.target.value.slice(0, 380))}
@@ -94,11 +97,11 @@ export function LiveThanks({ liveId, gifters: initial, nextLiveAt, nextLiveTitle
           className="w-full resize-y rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-fuchsia-500"
         />
         <p className="text-[11px] text-zinc-500">
-          <code className="text-fuchsia-300">{"{non}"}</code> = non moun nan · <code className="text-fuchsia-300">{"{dat}"}</code> = dat pwochen live la
+          <code className="text-fuchsia-300">{t("{non}")}</code> = non moun nan · <code className="text-fuchsia-300">{t("{dat}")}</code> = dat pwochen live la
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="text-xs text-zinc-400">
-            📅 Dat ak lè pwochen live la
+            {t("Dat ak lè pwochen live la")}
             <input
               type="datetime-local"
               value={next}
@@ -111,14 +114,14 @@ export function LiveThanks({ liveId, gifters: initial, nextLiveAt, nextLiveTitle
             <input
               value={nextTitle}
               onChange={(e) => setNextTitle(e.target.value.slice(0, 100))}
-              placeholder="Egz: Nouvo single la an eksklizivite"
+              placeholder={t("Egz: Nouvo single la an eksklizivite")}
               className="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
             />
           </label>
         </div>
         <p className="rounded-xl bg-zinc-950/70 p-3 text-xs text-zinc-300">
-          <span className="text-zinc-500">Apèsi: </span>
-          {personal(gifters[0]?.name ?? "Jak")}
+          <span className="text-zinc-500">{t("Apèsi:")} </span>
+          {personal(gifters[0]?.name ?? t("Jak"))}
         </p>
         <button
           type="button"
@@ -126,7 +129,7 @@ export function LiveThanks({ liveId, gifters: initial, nextLiveAt, nextLiveTitle
           onClick={() => send(left)}
           className="w-full rounded-xl bg-fuchsia-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
         >
-          {pending ? "Ap voye…" : left.length ? `💌 Voye bay tout moun (${left.length})` : "✓ Tout moun resevwa mesaj ou"}
+          {pending ? t("Ap voye…") : left.length ? `💌 Voye bay tout moun (${left.length})` : t("Tout moun resevwa mesaj ou")}
         </button>
         {info && <p className="text-sm text-zinc-200">{info}</p>}
       </div>

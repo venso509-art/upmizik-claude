@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { LiveRoom } from "@/components/live/LiveRoom";
 import { LIVE_COLUMNS, formatCount, liveDuration, type GiftType, type LiveGuest, type LiveMessage, type LiveRow } from "@/lib/live";
+import { getT } from "@/lib/i18n/server";
 
 type Props = { params: { id: string } };
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -13,12 +14,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = createClient();
   const { data: live } = await supabase.from("lives").select("artist_id, title").eq("id", params.id).maybeSingle();
   const { data: a } = live ? await supabase.from("profiles").select("display_name, avatar_url").eq("id", live.artist_id).maybeSingle() : { data: null };
-  const title = `🔴 ${a?.display_name ?? "Live"} an live sou UpMizik`;
-  return { title, description: live?.title ?? "Vin gade live la, like epi voye yon kado!", openGraph: { title, images: [{ url: a?.avatar_url ?? "/og.jpg" }] } };
+  const t = getT();
+  const title = t("{name} an live sou UpMizik", { name: a?.display_name ?? "Live" });
+  return { title, description: live?.title ?? t("Vin gade live la, like epi voye yon kado!"), openGraph: { title, images: [{ url: a?.avatar_url ?? "/og.jpg" }] } };
 }
 
 // Salkèl live la
 export default async function LivePage({ params }: Props) {
+  const t = getT();
   if (!UUID_RE.test(params.id)) notFound();
   const supabase = createClient();
   const [{ data: live }, { data: { user } }, { data: gifts }] = await Promise.all([
@@ -30,7 +33,7 @@ export default async function LivePage({ params }: Props) {
   if (!live) notFound();
 
   const { data: artist } = await supabase.from("profiles").select("id, display_name, avatar_url, is_verified").eq("id", live.artist_id).maybeSingle();
-  const artistInfo = { id: live.artist_id, name: artist?.display_name ?? "Atis", avatarUrl: artist?.avatar_url ?? null, verified: !!artist?.is_verified };
+  const artistInfo = { id: live.artist_id, name: artist?.display_name ?? t("Atis"), avatarUrl: artist?.avatar_url ?? null, verified: !!artist?.is_verified };
 
   // Live ki fini: ti rezime piblik
   if (live.status !== "live") {
@@ -39,10 +42,10 @@ export default async function LivePage({ params }: Props) {
         <p className="text-5xl">🎬</p>
         <h1 className="mt-4 text-2xl font-extrabold text-white">Live {artistInfo.name} a fini</h1>
         <p className="mt-2 text-zinc-400">
-          {liveDuration(live.started_at, live.ended_at)} · ❤️ {formatCount(live.likes)} like · 🎁 {formatCount(live.gifts_count)} kado
+          {liveDuration(live.started_at, live.ended_at)} · {t("{n} like", { n: formatCount(live.likes) })} · {t("{n} kado", { n: formatCount(live.gifts_count) })}
         </p>
         <Link href={`/atis/${artistInfo.id}`} className="btn-primary mt-6 inline-block rounded-full px-6 py-3">
-          Wè pwofil {artistInfo.name}
+          {t("Wè pwofil {name}", { name: artistInfo.name })}
         </Link>
       </div>
     );

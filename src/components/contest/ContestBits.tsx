@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/components/LangProvider";
 
 // Ti flòk nèj k ap tonbe (CSS sèlman, pozisyon fiks pou paj la pa chanje chak fwa)
 export function Snow({ count = 28 }: { count?: number }) {
@@ -27,6 +28,7 @@ export function Snow({ count = 28 }: { count?: number }) {
 
 // Kont a rebou jiska fen faz la
 export function Countdown({ until }: { until: string }) {
+  const { t } = useT();
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
     const tick = () => setLeft(Math.max(0, new Date(until).getTime() - Date.now()));
@@ -42,9 +44,9 @@ export function Countdown({ until }: { until: string }) {
     [Math.floor((s % 3600) / 60), "min"],
     [s % 60, "sek"],
   ] as const;
-  if (left === 0) return <p className="text-sm font-bold text-[#FFD700]">⏰ Faz sa a fini!</p>;
+  if (left === 0) return <p className="text-sm font-bold text-[#FFD700]">{t("Faz sa a fini!")}</p>;
   return (
-    <div className="flex gap-2" role="timer" aria-label="Tan ki rete">
+    <div className="flex gap-2" role="timer" aria-label={t("Tan ki rete")}>
       {parts.map(([v, l]) => (
         <span key={l} className="flex min-w-[3.5rem] flex-col items-center rounded-2xl bg-white/10 px-2 py-2 ring-1 ring-white/15 backdrop-blur">
           <span className="text-2xl font-black tabular-nums text-white">{String(v).padStart(2, "0")}</span>

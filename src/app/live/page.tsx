@@ -2,14 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { formatCount, liveDuration } from "@/lib/live";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Live | UpMizik", description: "Atis ayisyen k ap fè live kounye a sou UpMizik." };
+export function generateMetadata(): Metadata {
+  return { title: "Live | UpMizik", description: getT()("Atis ayisyen k ap fè live kounye a sou UpMizik.") };
+}
 export const dynamic = "force-dynamic";
 
 type LiveNow = { live_id: string; artist_id: string; title: string | null; started_at: string; likes: number; viewers: number };
 
 // Tout live k ap fèt kounye a + bouton pou atis Pro yo kòmanse youn
 export default async function LivesPage() {
+  const t = getT();
   const supabase = createClient();
   const [{ data: rows }, { data: { user } }] = await Promise.all([supabase.rpc("live_now"), supabase.auth.getUser()]);
   const lives = (rows ?? []) as LiveNow[];
@@ -27,13 +31,13 @@ export default async function LivesPage() {
     <div className="mx-auto max-w-6xl px-4 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-medium uppercase tracking-widest text-red-400">An dirèk</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white">🔴 Live yo</h1>
-          <p className="mt-1 text-zinc-400">Gade atis ou renmen yo an dirèk, like, ekri epi voye kado.</p>
+          <p className="text-sm font-medium uppercase tracking-widest text-red-400">{t("An dirèk")}</p>
+          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white">{t("Live yo")}</h1>
+          <p className="mt-1 text-zinc-400">{t("Gade atis ou renmen yo an dirèk, like, ekri epi voye kado.")}</p>
         </div>
         {canStart && (
           <Link href="/live/nouvo" className="rounded-full bg-red-600 px-5 py-3 font-bold text-white shadow-lg shadow-red-600/30 transition hover:bg-red-500">
-            🔴 Kòmanse yon live
+            {t("Kòmanse yon live")}
           </Link>
         )}
       </div>
@@ -41,8 +45,8 @@ export default async function LivesPage() {
       {lives.length === 0 ? (
         <div className="mt-12 rounded-3xl border border-dashed border-zinc-800 p-12 text-center">
           <p className="text-5xl">📡</p>
-          <p className="mt-4 text-lg font-semibold text-white">Pa gen live kounye a</p>
-          <p className="mt-1 text-sm text-zinc-400">W ap resevwa yon notifikasyon depi yon atis kòmanse yon live.</p>
+          <p className="mt-4 text-lg font-semibold text-white">{t("Pa gen live kounye a")}</p>
+          <p className="mt-1 text-sm text-zinc-400">{t("W ap resevwa yon notifikasyon depi yon atis kòmanse yon live.")}</p>
         </div>
       ) : (
         <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -63,7 +67,7 @@ export default async function LivesPage() {
                   </span>
                   <span className="absolute right-2 top-2 rounded-md bg-black/50 px-2 py-0.5 text-xs text-white">❤️ {formatCount(l.likes)}</span>
                   <span className="absolute inset-x-2 bottom-2 text-white">
-                    <span className="block truncate font-bold">{a?.display_name ?? "Atis"}</span>
+                    <span className="block truncate font-bold">{a?.display_name ?? t("Atis")}</span>
                     <span className="block truncate text-xs text-white/75">{l.title ?? `An live depi ${liveDuration(l.started_at)}`}</span>
                   </span>
                 </Link>

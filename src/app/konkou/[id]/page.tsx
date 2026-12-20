@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getT } from "@/lib/i18n/server";
 import { tk } from "@/lib/i18n/core";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -34,6 +35,7 @@ const initials = (s: string) =>
 
 // Paj yon ekip: foto, eslogan, elèv yo, chante a (faz 2), klasman, bouton vòt
 export default async function ContestTeamPage({ params }: Props) {
+  const tr = getT();
   const data = await loadContest();
   if (!data) notFound();
   const { contest, teams } = data;
@@ -47,7 +49,7 @@ export default async function ContestTeamPage({ params }: Props) {
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:py-10">
       <Link href="/konkou" className="text-sm font-semibold text-zinc-400 hover:text-white">
-        ← Tout ekip yo
+        {tr("Tout ekip yo")}
       </Link>
 
       <section className="force-dark relative mt-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0E0E0E] via-[#3A0A14] to-[#7A0E1F] text-white shadow-2xl shadow-black/50">
@@ -70,7 +72,7 @@ export default async function ContestTeamPage({ params }: Props) {
               <span>
                 <span className="block text-5xl font-black tabular-nums text-[#FFD700]">{t.votes.toLocaleString("fr-HT")}</span>
                 <span className="block text-xs font-bold uppercase tracking-wider text-white/60">
-                  {goal ? `/ ${goal} vòt` : "vòt"} · faz {contest.phase}
+                  {goal ? `/ ${tr("{n} vòt", { n: goal })}` : tr("vòt")} · {tr("faz {phase}", { phase: contest.phase })}
                 </span>
               </span>
               <span className="rounded-2xl bg-white/10 px-3 py-2 text-center ring-1 ring-white/15">
@@ -102,7 +104,7 @@ export default async function ContestTeamPage({ params }: Props) {
             )}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-xs font-black uppercase tracking-widest text-[#FFD700]">🎙️ Chante Nwèl ekip la</span>
+            <span className="block text-xs font-black uppercase tracking-widest text-[#FFD700]">{tr("Chante Nwèl ekip la")}</span>
             <span className="block truncate text-xl font-black text-white">{t.track.title}</span>
           </span>
           <PlayAllButton tracks={[t.track]} label={tk("Koute l")} />
@@ -112,7 +114,7 @@ export default async function ContestTeamPage({ params }: Props) {
       {/* Elèv yo */}
       {t.members.length > 0 && (
         <section className="mt-6">
-          <h2 className="text-2xl font-black text-white">🎤 Atis yo</h2>
+          <h2 className="text-2xl font-black text-white">{tr("Atis yo")}</h2>
           <ul className="mt-4 grid gap-4 sm:grid-cols-3">
             {t.members.map((m, i) => (
               <li key={m.id} className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 text-center motion-safe:animate-fade-up" style={{ animationDelay: `${i * 0.08}s` }}>
@@ -138,7 +140,7 @@ export default async function ContestTeamPage({ params }: Props) {
 
       {t.description && (
         <section className="mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-          <h2 className="font-black text-white">📖 Prezantasyon</h2>
+          <h2 className="font-black text-white">{tr("Prezantasyon")}</h2>
           <p className="mt-2 whitespace-pre-line text-zinc-300">{t.description}</p>
         </section>
       )}

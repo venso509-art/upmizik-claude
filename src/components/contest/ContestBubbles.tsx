@@ -1,17 +1,19 @@
 import Link from "next/link";
 import type { TeamView } from "@/lib/contestServer";
+import { getT } from "@/lib/i18n/server";
 
 // Paj akèy: ekip Konkou Nwèl yo an ti wonn (menm jan ak "Atis popilè yo"), klase dapre vòt
 export function ContestBubbles({ teams, phase }: { teams: TeamView[]; phase: number }) {
+  const t = getT();
   if (teams.length === 0) return null;
   return (
     <section className="mx-auto max-w-6xl px-4 pt-6">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold text-zinc-300">
-          🎄 Konkou Nwèl <span className="text-zinc-500">· {phase === 3 ? "Final" : phase === 2 ? "Demi-final" : "Vote pou lekòl ou"}</span>
+          🎄 Konkou Nwèl <span className="text-zinc-500">· {phase === 3 ? t("Final") : phase === 2 ? t("Demi-final") : t("Vote pou lekòl ou")}</span>
         </h2>
         <Link href="/konkou" className="text-xs font-bold text-[#FFD700] hover:underline">
-          Wè tout · Vote →
+          {t("Wè tout · Vote")}
         </Link>
       </div>
       <ul className="-mx-4 mt-3 flex snap-x gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

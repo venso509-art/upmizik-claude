@@ -6,12 +6,16 @@ import { MEDALS, PHASES } from "@/lib/contest";
 import { VoteButton } from "@/components/contest/VoteButton";
 import { Countdown, Snow } from "@/components/contest/ContestBits";
 import { ShareLinkButton } from "@/components/donate/ShareLinkButton";
+import { getT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Konkou Chante Nwèl | UpMizik",
-  description: "Lekòl Tomond yo ap chante pou Nwèl. Vote pou ekip ou pi renmen an sou UpMizik: 50 goud = 1 vòt.",
-};
+export function generateMetadata(): Metadata {
+  const tr = getT();
+  return {
+    title: `${tr("Konkou Chante Nwèl")} | UpMizik`,
+    description: tr("Lekòl Tomond yo ap chante pou Nwèl. Vote pou ekip ou pi renmen an sou UpMizik: 50 goud = 1 vòt."),
+  };
+}
 
 const initials = (s: string) =>
   s
@@ -31,12 +35,13 @@ function TeamPhoto({ team, className }: { team: TeamView; className: string }) {
 }
 
 export default async function ContestPage() {
+  const tr = getT();
   const data = await loadContest();
   if (!data) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-24 text-center">
         <p className="text-6xl">🎄</p>
-        <h1 className="mt-4 text-3xl font-black text-white">Konkou Nwèl la ap vini byento</h1>
+        <h1 className="mt-4 text-3xl font-black text-white">{tr("Konkou Nwèl la ap vini byento")}</h1>
       </div>
     );
   }
@@ -62,12 +67,12 @@ export default async function ContestPage() {
 
         <div className="relative max-w-2xl">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-[0.2em] text-[#FFD700] ring-1 ring-white/20">
-            ✨ UpMizik prezante
+            {tr("UpMizik prezante")}
           </p>
           <h1 className="mt-4 text-balance text-4xl font-black leading-[1.05] tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)] sm:text-6xl">
             {/* Mo « Nwèl » la an lò, nan plas li nan tit la */}
             {contest.title.split(/(Nwèl)/).map((part, i) =>
-              part === "Nwèl" ? (
+              part === tr("Nwèl") ? (
                 <span key={i} className="bg-gradient-to-r from-[#FFE34D] to-[#E6C000] bg-clip-text text-transparent">
                   {part}
                 </span>
@@ -97,14 +102,14 @@ export default async function ContestPage() {
 
           {contest.phase_ends_at && !finished && (
             <div className="mt-6">
-              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-white/60">Tan ki rete pou vote</p>
+              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-white/60">{tr("Tan ki rete pou vote")}</p>
               <Countdown until={contest.phase_ends_at} />
             </div>
           )}
 
           <div className="mt-7 flex flex-wrap gap-3">
             <a href={finished ? "#gayan" : "#ekip"} className="rounded-full bg-[#FFD700] px-7 py-3.5 font-black text-[#0E0E0E] shadow-lg shadow-[#FFD700]/30 transition hover:-translate-y-0.5">
-              {finished ? "🏆 Wè gayan yo" : contest.voting_open ? "🗳️ Vote kounye a" : "🏫 Wè ekip yo"}
+              {finished ? tr("Wè gayan yo") : contest.voting_open ? tr("Vote kounye a") : tr("Wè ekip yo")}
             </a>
             <ShareLinkButton
               path="/konkou"
@@ -121,7 +126,7 @@ export default async function ContestPage() {
       {!finished && (
         <section className="mt-6 grid gap-3 sm:grid-cols-3">
           {[
-            [1, "🗳️", `Faz 1: ${contest.phase1_goal} vòt`, "Chak ekip ki rive la kalifye pou demi-final la."],
+            [1, "🗳️", `Faz 1: ${contest.phase1_goal} vòt`, tr("Chak ekip ki rive la kalifye pou demi-final la.")],
             [2, "🎙️", `Faz 2: objektif ${contest.phase2_goal} vòt`, `Chante yo sou UpMizik. Se ${contest.finalists} premye yo ki ale nan final la.`],
             [3, "🏆", `Final: ${contest.phase3_goal} vòt`, `${contest.finalists} finalis yo. Yon vrè chanpyon depase ${contest.phase3_goal} vòt pou 1ye, 2yèm ak 3yèm pri.`],
           ].map(([n, icon, t, d]) => (
@@ -141,9 +146,9 @@ export default async function ContestPage() {
       {!finished && (
         <section className="mt-6 grid gap-3 sm:grid-cols-3">
           {[
-            ["1", "Chwazi ekip ou", "Woule anba a, peze « Vote » sou ekip lekòl ou pi renmen an."],
-            ["2", `${contest.vote_price_htg} goud = 1 vòt`, "Chwazi montan an: 50, 100, 250 goud… plis ou bay, plis vòt ou genyen."],
-            ["3", "Peye epi voye prèv la", "MonCash oswa NatCash. Vòt ou yo parèt sou klasman an lè ekip UpMizik la valide yo."],
+            ["1", tr("Chwazi ekip ou"), tr("Woule anba a, peze « Vote » sou ekip lekòl ou pi renmen an.")],
+            ["2", `${contest.vote_price_htg} goud = 1 vòt`, tr("Chwazi montan an: 50, 100, 250 goud… plis ou bay, plis vòt ou genyen.")],
+            ["3", tr("Peye epi voye prèv la"), tr("MonCash oswa NatCash. Vòt ou yo parèt sou klasman an lè ekip UpMizik la valide yo.")],
           ].map(([n, t, d]) => (
             <div key={n} className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7A0E1F] font-black text-[#FFD700] ring-2 ring-[#FFD700]/40">{n}</span>
@@ -159,7 +164,7 @@ export default async function ContestPage() {
       {/* ===== GAYAN YO (faz 3) ===== */}
       {winners.length > 0 && (
         <section id="gayan" className="mt-10 scroll-mt-24 text-center">
-          <h2 className="text-3xl font-black text-white">🏆 Gayan yo</h2>
+          <h2 className="text-3xl font-black text-white">{tr("Gayan yo")}</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {winners.map((t) => {
               const m = MEDALS[t.final_rank ?? 0];
@@ -175,7 +180,7 @@ export default async function ContestPage() {
                   <p className="text-xl font-black text-white">{t.team_name}</p>
                   <p className="text-sm text-zinc-400">🏫 {t.school_name}</p>
                   <p className="mt-1 text-xs font-bold" style={{ color: m?.color }}>
-                    {m?.label} · {t.votes.toLocaleString("fr-HT")} vòt
+                    {m?.label} · {tr("{n} vòt", { n: t.votes.toLocaleString("fr-HT") })}
                   </p>
                 </Link>
               );
@@ -188,9 +193,9 @@ export default async function ContestPage() {
       {teams.length > 0 && (
         <section className="mt-10 rounded-3xl border border-white/10 bg-zinc-900/50 p-4 sm:p-6">
           <div className="flex flex-wrap items-end justify-between gap-2">
-            <h2 className="text-2xl font-black text-white">{finished ? "📊 Rezilta final yo" : contest.phase === 3 ? "📊 Klasman final la" : "📊 Klasman an dirèk"}</h2>
+            <h2 className="text-2xl font-black text-white">{finished ? tr("Rezilta final yo") : contest.phase === 3 ? tr("Klasman final la") : tr("Klasman an dirèk")}</h2>
             <p className="text-sm text-zinc-400">
-              {total.toLocaleString("fr-HT")} vòt · faz {contest.phase}
+              {tr("{n} vòt", { n: total.toLocaleString("fr-HT") })} · {tr("faz {phase}", { phase: contest.phase })}
               {goal ? ` · objektif ${goal} vòt` : ""}
             </p>
           </div>
@@ -215,7 +220,7 @@ export default async function ContestPage() {
                 <Link href={`/konkou/${t.id}`} className="min-w-0 flex-1">
                   <span className="flex items-center gap-2 truncate font-bold text-white hover:underline">
                     {t.team_name}
-                    {contest.phase === 1 && t.v1 >= contest.phase1_goal && <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-black text-emerald-300">✅ Kalifye</span>}
+                    {contest.phase === 1 && t.v1 >= contest.phase1_goal && <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-black text-emerald-300">{tr("Kalifye")}</span>}
                   </span>
                   <span className="block truncate text-xs text-zinc-500">🏫 {t.school_name}</span>
                   <span className="mt-1 block h-2 overflow-hidden rounded-full bg-white/10">
@@ -238,10 +243,10 @@ export default async function ContestPage() {
 
       {/* ===== EKIP YO ===== */}
       <section id="ekip" className="mt-10 scroll-mt-24">
-        <h2 className="text-2xl font-black text-white">🏫 Ekip lekòl yo</h2>
-        <p className="mt-1 text-sm text-zinc-400">Chak lekòl prezante 3 elèv ki reprezante l. Klike sou yon ekip pou w konnen yo pi byen.</p>
+        <h2 className="text-2xl font-black text-white">{tr("Ekip lekòl yo")}</h2>
+        <p className="mt-1 text-sm text-zinc-400">{tr("Chak lekòl prezante 3 elèv ki reprezante l. Klike sou yon ekip pou w konnen yo pi byen.")}</p>
         {teams.length === 0 ? (
-          <p className="mt-6 rounded-3xl border border-dashed border-white/15 p-12 text-center text-zinc-400">🎄 Ekip yo ap parèt isit la byento.</p>
+          <p className="mt-6 rounded-3xl border border-dashed border-white/15 p-12 text-center text-zinc-400">{tr("Ekip yo ap parèt isit la byento.")}</p>
         ) : (
           <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {teams.map((t, i) => (
@@ -254,7 +259,7 @@ export default async function ContestPage() {
                   <TeamPhoto team={t} className="aspect-[4/3] w-full transition duration-500 group-hover:scale-105" />
                   <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent" aria-hidden />
                   {contest.phase === 1 && t.v1 >= contest.phase1_goal && (
-                    <span className="absolute right-3 top-3 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-black text-white shadow-lg">✅ Kalifye</span>
+                    <span className="absolute right-3 top-3 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-black text-white shadow-lg">{tr("Kalifye")}</span>
                   )}
                   {contest.phase === 2 && i < contest.finalists && t.votes > 0 && (
                     <span className="absolute right-3 top-3 rounded-full bg-[#FFD700] px-2.5 py-1 text-xs font-black text-[#0E0E0E] shadow-lg">🏆 Top {contest.finalists}</span>
@@ -294,7 +299,7 @@ export default async function ContestPage() {
                     </span>
                     <span className="flex items-center gap-2">
                       <Link href={`/konkou/${t.id}`} className="rounded-full px-3 py-2 text-sm font-semibold text-zinc-300 hover:text-white">
-                        Wè ekip la
+                        {tr("Wè ekip la")}
                       </Link>
                       {!finished && <VoteButton teamId={t.id} teamName={t.team_name} schoolName={t.school_name} price={contest.vote_price_htg} open={contest.voting_open} />}
                     </span>
@@ -308,7 +313,7 @@ export default async function ContestPage() {
 
       {contest.description && (
         <section className="mt-10 rounded-3xl border border-white/10 bg-white/[0.03] p-6 text-zinc-300">
-          <h2 className="font-black text-white">🎶 Sou konkou a</h2>
+          <h2 className="font-black text-white">{tr("Sou konkou a")}</h2>
           <p className="mt-2 whitespace-pre-line">{contest.description}</p>
         </section>
       )}

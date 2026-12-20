@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Track, type Room } from "livekit-client";
+import { useT } from "@/components/LangProvider";
 
 // 🔧 Tcheke: tout sa ki nesesè pou pale nan live la, youn pa youn (otorizasyon, koneksyon, dwa sou sèn nan,
 // mikwo k ap voye son). Bouton pou ranje chak pwoblèm, ak yon ti mèt pou wè mikwo a ap kapte vwa w.
@@ -51,6 +52,7 @@ export function LiveDiagnostics({
   onReconnect: () => void;
   onStartMedia: () => Promise<void>;
 }) {
+  const { t } = useT();
   const [cam, setCam] = useState<Perm>("unknown");
   const [mic, setMic] = useState<Perm>("unknown");
   const [level, setLevel] = useState(0);
@@ -116,7 +118,7 @@ export function LiveDiagnostics({
     }
   }
 
-  const permText = (p: Perm) => (p === "granted" ? "Pèmèt" : p === "denied" ? "Bloke" : p === "prompt" ? "Poko mande" : "?");
+  const permText = (p: Perm) => (p === "granted" ? t("Pèmèt") : p === "denied" ? t("Bloke") : p === "prompt" ? t("Poko mande") : "?");
 
   return (
     <div className="absolute inset-0 z-[60] flex items-end bg-black/60" onClick={onClose}>
@@ -125,46 +127,46 @@ export function LiveDiagnostics({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20" />
-        <p className="text-lg font-bold">🔧 Tcheke mikwo ak kamera</p>
-        <p className="mb-3 text-xs text-white/60">Tout liy yo dwe ✅ pou moun yo wè w epi tande w.</p>
+        <p className="text-lg font-bold">{t("Tcheke mikwo ak kamera")}</p>
+        <p className="mb-3 text-xs text-white/60">{t("Tout liy yo dwe pou moun yo wè w epi tande w.")}</p>
 
         <ul className="space-y-2">
-          <Row ok={connState === "connected"} label="Koneksyon live la" value={connState === "connected" ? "Konekte" : connState === "error" ? "Erè" : "Ap konekte…"} warn="Peze « Rekonekte » anba a. Verifye entènèt ou." />
+          <Row ok={connState === "connected"} label={t("Koneksyon live la")} value={connState === "connected" ? t("Konekte") : connState === "error" ? t("Erè") : t("Ap konekte…")} warn={t("Peze « Rekonekte » anba a. Verifye entènèt ou.")} />
           {!isHost && (
             <Row
               ok={guestStatus === "accepted"}
-              label="Sou sèn nan"
-              value={guestStatus === "accepted" ? "Aksepte" : guestStatus === "requested" ? "Ap tann" : guestStatus === "invited" ? "Envite" : "Non"}
-              warn="Fòk atis la aksepte w (oswa w aksepte envitasyon l) anvan w ka pale."
+              label={t("Sou sèn nan")}
+              value={guestStatus === "accepted" ? t("Aksepte") : guestStatus === "requested" ? t("Ap tann") : guestStatus === "invited" ? t("Envite") : t("Non")}
+              warn={t("Fòk atis la aksepte w (oswa w aksepte envitasyon l) anvan w ka pale.")}
             />
           )}
           {onStage && (
-            <Row ok={canPublish} label="Dwa pou pale / parèt" value={canPublish ? "Wi" : "Poko"} warn="Ou aksepte, men koneksyon an poko ajou. Peze « Ranje sa » pou rekonekte." />
+            <Row ok={canPublish} label={t("Dwa pou pale / parèt")} value={canPublish ? t("Wi") : t("Poko")} warn={t("Ou aksepte, men koneksyon an poko ajou. Peze « Ranje sa » pou rekonekte.")} />
           )}
           <Row
             ok={mic === "denied" ? false : mic === "granted" ? true : micLive ? true : null}
-            label="Otorizasyon mikwo"
+            label={t("Otorizasyon mikwo")}
             value={permText(mic)}
-            warn="Telefòn nan bloke mikwo a pou UpMizik. Ale nan Paramèt → Aplikasyon → UpMizik (oswa Chrome) → Otorizasyon → Mikwo → Pèmèt."
+            warn={t("Telefòn nan bloke mikwo a pou UpMizik. Ale nan Paramèt > Aplikasyon > UpMizik (oswa Chrome) > Otorizasyon > Mikwo > Pèmèt.")}
           />
           <Row
             ok={cam === "denied" ? false : cam === "granted" ? true : camLive ? true : null}
-            label="Otorizasyon kamera"
+            label={t("Otorizasyon kamera")}
             value={permText(cam)}
-            warn="Ale nan Paramèt → Aplikasyon → UpMizik (oswa Chrome) → Otorizasyon → Kamera → Pèmèt."
+            warn={t("Ale nan Paramèt > Aplikasyon > UpMizik (oswa Chrome) > Otorizasyon > Kamera > Pèmèt.")}
           />
           {onStage && (
             <>
-              <Row ok={micLive} label="Mikwo ap voye son" value={micLive ? "Wi" : "Non"} warn="Peze « Ranje sa » pou louvri mikwo a." />
-              <Row ok={camLive} label="Kamera ap voye imaj" value={camLive ? "Wi" : "Non"} warn="Peze « Ranje sa » pou louvri kamera a." />
+              <Row ok={micLive} label={t("Mikwo ap voye son")} value={micLive ? t("Wi") : t("Non")} warn={t("Peze « Ranje sa » pou louvri mikwo a.")} />
+              <Row ok={camLive} label={t("Kamera ap voye imaj")} value={camLive ? t("Wi") : t("Non")} warn={t("Peze « Ranje sa » pou louvri kamera a.")} />
             </>
           )}
-          <Row ok={room ? room.canPlaybackAudio : null} label="Son live la ap jwe" value={room?.canPlaybackAudio ? "Wi" : "Bloke"} warn="Touche ekran an oswa peze « 🔊 Tape pou tande »." />
+          <Row ok={room ? room.canPlaybackAudio : null} label={t("Son live la ap jwe")} value={room?.canPlaybackAudio ? t("Wi") : t("Bloke")} warn={t("Touche ekran an oswa peze « Tape pou tande ».")} />
         </ul>
 
         {micLive && (
           <div className="mt-3 rounded-xl bg-white/5 p-3">
-            <p className="text-xs text-white/70">🎤 Pale pou teste: ba a dwe monte</p>
+            <p className="text-xs text-white/70">{t("Pale pou teste: ba a dwe monte")}</p>
             <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10">
               <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-citron-400 transition-[width] duration-75" style={{ width: `${Math.round(level * 100)}%` }} />
             </div>
@@ -175,10 +177,10 @@ export function LiveDiagnostics({
 
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button type="button" onClick={onReconnect} className="rounded-full bg-white/10 px-4 py-2.5 text-sm font-semibold">
-            🔄 Rekonekte
+            {t("Rekonekte")}
           </button>
           <button type="button" disabled={busy || !onStage} onClick={() => void fix()} className="rounded-full bg-emerald-500 px-4 py-2.5 text-sm font-bold text-zinc-950 disabled:opacity-40">
-            {busy ? "…" : "🛠 Ranje sa"}
+            {busy ? "…" : t("Ranje sa")}
           </button>
         </div>
       </div>

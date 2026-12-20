@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/LangProvider";
+import { tk } from "@/lib/i18n/core";
 
 // Lè kamera a / mikwo a pa louvri: eksplike poukisa, ak etap egzak pou telefòn moun nan
 // (app enstale a pa gen ba adrès ak 🔒, kidonk etap yo diferan)
@@ -27,41 +29,42 @@ export function cameraErrorKind(e: unknown): "denied" | "busy" | "missing" | "in
 
 const STEPS: Record<Platform, string[]> = {
   "android-app": [
-    "Kenbe ikòn app UpMizik la sou ekran akèy la, epi peze ⓘ (Enfòmasyon app)",
-    "Peze « Otorizasyon » (Permissions)",
-    "Mete « Kamera » ak « Mikwo » sou « Pèmèt pandan w ap itilize app la »",
-    "Si sa pa mache: Paramèt telefòn → Aplikasyon → Chrome → Otorizasyon → pèmèt Kamera ak Mikwo",
-    "Tounen nan app la epi peze « Eseye ankò »",
+    tk("Kenbe ikòn app UpMizik la sou ekran akèy la, epi peze ⓘ (Enfòmasyon app)"),
+    tk("Peze « Otorizasyon » (Permissions)"),
+    tk("Mete « Kamera » ak « Mikwo » sou « Pèmèt pandan w ap itilize app la »"),
+    tk("Si sa pa mache: Paramèt telefòn > Aplikasyon > Chrome > Otorizasyon > pèmèt Kamera ak Mikwo"),
+    tk("Tounen nan app la epi peze « Eseye ankò »"),
   ],
   android: [
-    "Peze 🔒 (oswa ⚙️) bò kote adrès sit la anlè a",
-    "Peze « Otorizasyon » oswa « Paramèt sit »",
-    "Mete « Kamera » ak « Mikwo » sou « Pèmèt »",
-    "Si sa pa mache: Paramèt telefòn → Aplikasyon → Chrome → Otorizasyon → pèmèt Kamera ak Mikwo",
-    "Peze « Eseye ankò »",
+    tk("Peze ikòn kadna a (oswa paramèt yo) bò kote adrès sit la anlè a"),
+    tk("Peze « Otorizasyon » oswa « Paramèt sit »"),
+    tk("Mete « Kamera » ak « Mikwo » sou « Pèmèt »"),
+    tk("Si sa pa mache: Paramèt telefòn > Aplikasyon > Chrome > Otorizasyon > pèmèt Kamera ak Mikwo"),
+    tk("Peze « Eseye ankò »"),
   ],
   "ios-app": [
-    "Ouvri « Réglages / Settings » iPhone nan",
-    "Desann jis nan « Safari », peze l",
-    "Nan « Caméra » ak « Micro », chwazi « Demander » oswa « Autoriser »",
-    "Fèmen app UpMizik la nèt epi louvri l ankò",
-    "Lè iPhone nan mande, peze « Autoriser »",
+    tk("Ouvri « Réglages / Settings » iPhone nan"),
+    tk("Desann jis nan « Safari », peze l"),
+    tk("Nan « Caméra » ak « Micro », chwazi « Demander » oswa « Autoriser »"),
+    tk("Fèmen app UpMizik la nèt epi louvri l ankò"),
+    tk("Lè iPhone nan mande, peze « Autoriser »"),
   ],
   ios: [
-    "Peze « aA » bò kote adrès la → « Réglages du site web »",
-    "Mete « Caméra » ak « Micro » sou « Autoriser »",
-    "Peze « Eseye ankò »",
+    tk("Peze « aA » bò kote adrès la > « Réglages du site web »"),
+    tk("Mete « Caméra » ak « Micro » sou « Autoriser »"),
+    tk("Peze « Eseye ankò »"),
   ],
   desktop: [
-    "Klike sou 🔒 bò kote adrès sit la",
-    "Mete « Kamera » ak « Mikwo » sou « Pèmèt »",
-    "Rechaje paj la oswa klike « Eseye ankò »",
+    tk("Klike sou ikòn kadna a bò kote adrès sit la"),
+    tk("Mete « Kamera » ak « Mikwo » sou « Pèmèt »"),
+    tk("Rechaje paj la oswa klike « Eseye ankò »"),
   ],
 };
 
 type Perm = "granted" | "denied" | "prompt" | "unknown";
 
 export function CameraHelp({ error, onRetry, onClose, compact }: { error: unknown; onRetry: () => void; onClose?: () => void; compact?: boolean }) {
+  const { t } = useT();
   const [plat, setPlat] = useState<Platform>("desktop");
   const [perms, setPerms] = useState<{ cam: Perm; mic: Perm }>({ cam: "unknown", mic: "unknown" });
   useEffect(() => setPlat(platform()), []);
@@ -110,15 +113,15 @@ export function CameraHelp({ error, onRetry, onClose, compact }: { error: unknow
   const title =
     kind === "other"
       ? allowed
-        ? "Kamera a pa louvri (otorizasyon yo bon ✓)"
-        : "Kamera a oswa mikwo a pa louvri"
+        ? t("Kamera a pa louvri (otorizasyon yo bon)")
+        : t("Kamera a oswa mikwo a pa louvri")
       : kind === "busy"
-      ? "Yon lòt app ap itilize kamera a"
+      ? t("Yon lòt app ap itilize kamera a")
       : kind === "missing"
-        ? "Nou pa jwenn kamera oswa mikwo"
+        ? t("Nou pa jwenn kamera oswa mikwo")
         : kind === "insecure"
-          ? "Kamera a bezwen yon koneksyon sekirize (https)"
-          : "Bay UpMizik otorizasyon pou kamera ak mikwo";
+          ? t("Kamera a bezwen yon koneksyon sekirize (https)")
+          : t("Bay UpMizik otorizasyon pou kamera ak mikwo");
 
   return (
     <div className={`relative w-full rounded-2xl bg-zinc-900/95 text-left ring-1 ring-white/10 ${compact ? "p-3" : "p-4"}`}>
@@ -127,7 +130,7 @@ export function CameraHelp({ error, onRetry, onClose, compact }: { error: unknow
           type="button"
           onClick={onClose}
           className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/80 transition hover:bg-white/20"
-          aria-label="Fèmen"
+          aria-label={t("Fèmen")}
         >
           ✕
         </button>
@@ -136,26 +139,26 @@ export function CameraHelp({ error, onRetry, onClose, compact }: { error: unknow
         <span className="text-xl">📷</span> {title}
       </p>
       {kind === "other" && allowed ? (
-        <p className="mt-2 text-sm text-zinc-300">Fèmen lòt app ki ka ap itilize kamera a, epi peze « Eseye ankò ». Si sa pa mache, fèmen UpMizik nèt epi louvri l ankò.</p>
+        <p className="mt-2 text-sm text-zinc-300">{t("Fèmen lòt app ki ka ap itilize kamera a, epi peze « Eseye ankò ». Si sa pa mache, fèmen UpMizik nèt epi louvri l ankò.")}</p>
       ) : kind === "busy" ? (
-        <p className="mt-2 text-sm text-zinc-300">Fèmen WhatsApp, kamera telefòn nan oswa nenpòt lòt app ki ka ap itilize kamera a, epi eseye ankò.</p>
+        <p className="mt-2 text-sm text-zinc-300">{t("Fèmen WhatsApp, kamera telefòn nan oswa nenpòt lòt app ki ka ap itilize kamera a, epi eseye ankò.")}</p>
       ) : kind === "missing" ? (
-        <p className="mt-2 text-sm text-zinc-300">Verifye aparèy la gen yon kamera ak yon mikwo ki mache.</p>
+        <p className="mt-2 text-sm text-zinc-300">{t("Verifye aparèy la gen yon kamera ak yon mikwo ki mache.")}</p>
       ) : (
         <>
-          <p className="mt-1 text-xs text-zinc-400">Pou fè live, telefòn nan dwe kite UpMizik itilize kamera a ak mikwo a. Swiv etap sa yo:</p>
+          <p className="mt-1 text-xs text-zinc-400">{t("Pou fè live, telefòn nan dwe kite UpMizik itilize kamera a ak mikwo a. Swiv etap sa yo:")}</p>
           <ol className="mt-3 space-y-1.5 text-sm text-zinc-200">
             {STEPS[plat].map((s, i) => (
               <li key={i} className="flex gap-2">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-600 text-[11px] font-bold">{i + 1}</span>
-                <span>{s}</span>
+                <span>{t(s)}</span>
               </li>
             ))}
           </ol>
         </>
       )}
       <button type="button" onClick={onRetry} className="mt-4 w-full rounded-full bg-red-600 px-4 py-2.5 text-sm font-bold text-white transition active:scale-95">
-        📷 Eseye ankò / Aktive kamera a
+        {t("Eseye ankò / Aktive kamera a")}
       </button>
     </div>
   );

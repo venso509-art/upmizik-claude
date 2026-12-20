@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/LangProvider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -156,6 +157,7 @@ export function LiveRoom({
   initialBalance: number;
   initialCapacity: number;
 }) {
+  const { t } = useT();
   const router = useRouter();
   const supabase = useRef(createClient()).current;
   const isHost = me?.id === artist.id;
@@ -238,7 +240,7 @@ export function LiveRoom({
       camRef.current = null;
       const res = await fetch("/api/live/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ liveId: live.id }) });
       const data = (await res.json()) as { token?: string; url?: string; canPublish?: boolean; error?: string };
-      if (!res.ok || !data.token || !data.url) throw new Error(data.error ?? "Pa ka konekte nan live la.");
+      if (!res.ok || !data.token || !data.url) throw new Error(data.error ?? t("Pa ka konekte nan live la."));
 
       const room = new Room({
         adaptiveStream: true,
@@ -277,7 +279,7 @@ export function LiveRoom({
       bump();
     } catch (e) {
       setConnState("error");
-      setConnError(e instanceof Error ? e.message : "Pa ka konekte nan live la.");
+      setConnError(e instanceof Error ? e.message : t("Pa ka konekte nan live la."));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live.id]);
@@ -494,7 +496,7 @@ export function LiveRoom({
   // Atis la: fèmen mikwo yon envite, oswa mande l ouvri l
   function guestMic(userId: string, action: "mute" | "ask") {
     void channelRef.current?.send({ type: "broadcast", event: "mic", payload: { user: userId, action } });
-    flash(action === "mute" ? "🔇 Mikwo envite a fèmen" : "🎤 Ou mande envite a ouvri mikwo li");
+    flash(action === "mute" ? t("Mikwo envite a fèmen") : t("Ou mande envite a ouvri mikwo li"));
   }
   async function openMyMic() {
     setMicAsk(false);
@@ -561,7 +563,7 @@ export function LiveRoom({
 
   async function requestJoin() {
     const { error } = await supabase.rpc("request_join_live", { p_live: live.id });
-    flash(error ? error.message : "✋ Demann ou an voye. Tann atis la reponn.");
+    flash(error ? error.message : t("Demann ou an voye. Tann atis la reponn."));
   }
 
   async function respond(guest: LiveGuest, accept: boolean) {
@@ -640,7 +642,7 @@ export function LiveRoom({
 
   async function invite(artistId: string) {
     const { error } = await supabase.rpc("invite_to_live", { p_live: live.id, p_artist: artistId });
-    if (error) flash(error.message.includes("invite_to_live") ? "Baz done a poko ajou (migration envitasyon an)." : error.message);
+    if (error) flash(error.message.includes("invite_to_live") ? t("Baz done a poko ajou (migration envitasyon an).") : error.message);
     else flash("✉️ Envitasyon an voye!");
   }
 
@@ -724,10 +726,10 @@ export function LiveRoom({
                 )}
                 {!ended && connState !== "error" && <span className="absolute -inset-2 rounded-full border-2 border-red-500/70 motion-safe:animate-ping" />}
               </span>
-              <p className="text-sm text-white/70">{connState === "error" ? connError : ended ? "Live la fini" : "Ap konekte nan live la…"}</p>
+              <p className="text-sm text-white/70">{connState === "error" ? connError : ended ? t("Live la fini") : t("Ap konekte nan live la…")}</p>
               {connState === "error" && (
                 <button type="button" onClick={() => void connect()} className="btn-primary rounded-full px-5 py-2 text-sm">
-                  Eseye ankò
+                  {t("Eseye ankò")}
                 </button>
               )}
             </div>
@@ -764,7 +766,7 @@ export function LiveRoom({
                     type="button"
                     onClick={() => guestMic(g.user_id, p.isMicrophoneEnabled ? "mute" : "ask")}
                     className={`absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full ${p.isMicrophoneEnabled ? "bg-black/60" : "bg-red-600"}`}
-                    aria-label={p.isMicrophoneEnabled ? "Fèmen mikwo envite a" : "Mande envite a ouvri mikwo li"}
+                    aria-label={p.isMicrophoneEnabled ? t("Fèmen mikwo envite a") : t("Mande envite a ouvri mikwo li")}
                   >
                     {p.isMicrophoneEnabled ? <MicIcon className="h-3.5 w-3.5" /> : <MicOffIcon className="h-3.5 w-3.5" />}
                   </button>
@@ -774,7 +776,7 @@ export function LiveRoom({
                     type="button"
                     onClick={() => void leaveStage(g.id)}
                     className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60"
-                    aria-label={isHost ? "Retire envite a" : "Desann"}
+                    aria-label={isHost ? t("Retire envite a") : t("Desann")}
                   >
                     <CloseIcon className="h-3.5 w-3.5" />
                   </button>
@@ -827,19 +829,19 @@ export function LiveRoom({
               type="button"
               onClick={() => setShowDiag(true)}
               className={`relative flex h-8 w-8 items-center justify-center rounded-full text-sm ${glass}`}
-              aria-label="Tcheke mikwo ak kamera"
+              aria-label={t("Tcheke mikwo ak kamera")}
             >
               🔧
               {canPublish && (!micOn || !!camErr) && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-red-500" />}
             </button>
           )}
           {isHost ? (
-            <button type="button" onClick={() => void openMenu()} className={`relative flex h-8 w-8 items-center justify-center rounded-full ${glass}`} aria-label="Plis opsyon">
+            <button type="button" onClick={() => void openMenu()} className={`relative flex h-8 w-8 items-center justify-center rounded-full ${glass}`} aria-label={t("Plis opsyon")}>
               <MoreIcon className="h-5 w-5" />
               {requests.length > 0 && <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold">{requests.length}</span>}
             </button>
           ) : (
-            <button type="button" onClick={() => router.back()} className={`flex h-8 w-8 items-center justify-center rounded-full ${glass}`} aria-label="Kite live la">
+            <button type="button" onClick={() => router.back()} className={`flex h-8 w-8 items-center justify-center rounded-full ${glass}`} aria-label={t("Kite live la")}>
               <CloseIcon className="h-4 w-4" />
             </button>
           )}
@@ -858,7 +860,7 @@ export function LiveRoom({
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
               <HandIcon className="h-3.5 w-3.5" />
             </span>
-            {requests.length} ap tann pou monte
+            {t("{n} ap tann pou monte", { n: requests.length })}
           </button>
         )}
 
@@ -872,7 +874,7 @@ export function LiveRoom({
             }}
             className="absolute left-1/2 top-1/3 z-30 -translate-x-1/2 rounded-full bg-white px-5 py-3 text-sm font-bold text-zinc-950 shadow-xl"
           >
-            🔊 Tape pou tande live la
+            {t("Tape pou tande live la")}
           </button>
         )}
 
@@ -941,7 +943,7 @@ export function LiveRoom({
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={premium.lionSrc}
-                        alt="Lyon k ap gwonde"
+                        alt={t("Lyon k ap gwonde")}
                         onLoad={() => playGiftSound("lyon")}
                         className="h-72 w-72 drop-shadow-[0_0_50px_rgba(255,190,0,0.9)]"
                       />
@@ -967,7 +969,7 @@ export function LiveRoom({
               <span className="rounded-3xl bg-gradient-to-r from-amber-400 via-rose-500 to-fuchsia-600 px-6 py-3 text-center shadow-2xl shadow-amber-500/30 motion-safe:animate-fade-up [animation-delay:0.6s]">
                 <span className="block text-lg font-black">{premium.sender}</span>
                 <span className="text-sm font-bold text-white/95">
-                  {premium.giftId === "lyon" ? "🦁 voye yon LYON! Rrrraaah!" : `voye ${premium.name}${premium.quantity > 1 ? ` x${premium.quantity}` : ""}!`}
+                  {premium.giftId === "lyon" ? t("voye yon LYON! Rrrraaah!") : t("voye {gift}!", { gift: `${premium.name}${premium.quantity > 1 ? ` x${premium.quantity}` : ""}` })}
                 </span>
               </span>
             </div>
@@ -1001,19 +1003,19 @@ export function LiveRoom({
         {/* ===== KOLÒN ADWAT (fanatik yo) ===== */}
         {!isHost && !iAmGuest && (
           <div className="absolute bottom-[calc(env(safe-area-inset-bottom)+5rem)] right-3 z-20 flex flex-col items-center gap-4">
-            <RailButton onClick={tapLike} label={formatCount(live.likes)} ariaLabel="Like">
+            <RailButton onClick={tapLike} label={formatCount(live.likes)} ariaLabel={t("Like")}>
               <HeartIcon className="h-7 w-7 text-rose-500" />
             </RailButton>
-            <RailButton onClick={() => setShowGifts(true)} label="Kado" ariaLabel="Voye yon kado" accent="bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400 shadow-lg shadow-fuchsia-500/40">
+            <RailButton onClick={() => setShowGifts(true)} label={t("Kado")} ariaLabel={t("Voye yon kado")} accent="bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400 shadow-lg shadow-fuchsia-500/40">
               <GiftIcon className="h-6 w-6" />
             </RailButton>
             {me?.isArtist && !myGuest && (
-              <RailButton onClick={() => void requestJoin()} label="Monte" ariaLabel="Mande monte nan live la">
+              <RailButton onClick={() => void requestJoin()} label={t("Monte")} ariaLabel={t("Mande monte nan live la")}>
                 <HandIcon className="h-6 w-6" />
               </RailButton>
             )}
-            {myGuest?.status === "requested" && <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${glass}`}>⏳ Ap tann</span>}
-            <RailButton onClick={() => void shareLive()} label="Pataje" ariaLabel="Pataje live la">
+            {myGuest?.status === "requested" && <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${glass}`}>{t("Ap tann")}</span>}
+            <RailButton onClick={() => void shareLive()} label={t("Pataje")} ariaLabel={t("Pataje live la")}>
               <ShareIcon className="h-6 w-6" />
             </RailButton>
           </div>
@@ -1022,24 +1024,24 @@ export function LiveRoom({
         {/* ===== KONTWÒL ENVITE A (sou sèn nan): mikwo, kamera, vire, desann ===== */}
         {iAmGuest && (
           <div className="absolute bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] right-3 z-20 flex flex-col items-center gap-3">
-            <HostButton onClick={() => void toggleMic()} label={micOn ? "Mikwo" : "Bèbè"} active={micOn}>
+            <HostButton onClick={() => void toggleMic()} label={micOn ? t("Mikwo") : t("Bèbè")} active={micOn}>
               {micOn ? <MicIcon className="h-6 w-6" /> : <MicOffIcon className="h-6 w-6" />}
             </HostButton>
-            <HostButton onClick={() => void toggleCam()} label={camOn ? "Kamera" : "Fèmen"} active={camOn}>
+            <HostButton onClick={() => void toggleCam()} label={camOn ? t("Kamera") : t("Fèmen")} active={camOn}>
               {camOn ? <CamIcon className="h-6 w-6" /> : <CamOffIcon className="h-6 w-6" />}
             </HostButton>
-            <HostButton onClick={() => void flipCam()} label="Vire" active>
+            <HostButton onClick={() => void flipCam()} label={t("Vire")} active>
               <FlipIcon className="h-6 w-6" />
             </HostButton>
-            <RailButton onClick={() => setShowGifts(true)} label="Kado" ariaLabel="Voye yon kado" accent="bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400 shadow-lg shadow-fuchsia-500/40">
+            <RailButton onClick={() => setShowGifts(true)} label={t("Kado")} ariaLabel={t("Voye yon kado")} accent="bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400 shadow-lg shadow-fuchsia-500/40">
               <GiftIcon className="h-6 w-6" />
             </RailButton>
             {myGuest && (
-              <button type="button" onClick={() => void leaveStage(myGuest.id)} className="flex w-16 flex-col items-center gap-1" aria-label="Desann sèn nan">
+              <button type="button" onClick={() => void leaveStage(myGuest.id)} className="flex w-16 flex-col items-center gap-1" aria-label={t("Desann sèn nan")}>
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 shadow-lg shadow-red-600/40 transition active:scale-90">
                   <CloseIcon className="h-6 w-6" />
                 </span>
-                <span className="text-[11px] font-semibold text-white/85">Desann</span>
+                <span className="text-[11px] font-semibold text-white/85">{t("Desann")}</span>
               </button>
             )}
           </div>
@@ -1053,10 +1055,10 @@ export function LiveRoom({
             </span>
             <span className="min-w-0 flex-1 text-sm font-bold">{artist.name} mande w ouvri mikwo w</span>
             <button type="button" onClick={() => setMicAsk(false)} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold">
-              Pita
+              {t("Pita")}
             </button>
             <button type="button" onClick={() => void openMyMic()} className="rounded-full bg-emerald-500 px-3 py-1.5 text-xs font-bold text-zinc-950">
-              Ouvri
+              {t("Ouvri")}
             </button>
           </div>
         )}
@@ -1093,22 +1095,22 @@ export function LiveRoom({
           <div className="absolute bottom-[calc(env(safe-area-inset-bottom)+9rem)] right-3 z-20 flex flex-col items-center gap-3">
             {canPublish && (
               <>
-                <HostButton onClick={() => void toggleMic()} label={micOn ? "Mikwo" : "Bèbè"} active={micOn}>
+                <HostButton onClick={() => void toggleMic()} label={micOn ? t("Mikwo") : t("Bèbè")} active={micOn}>
                   {micOn ? <MicIcon className="h-6 w-6" /> : <MicOffIcon className="h-6 w-6" />}
                 </HostButton>
-                <HostButton onClick={() => void toggleCam()} label={camOn ? "Kamera" : "Fèmen"} active={camOn}>
+                <HostButton onClick={() => void toggleCam()} label={camOn ? t("Kamera") : t("Fèmen")} active={camOn}>
                   {camOn ? <CamIcon className="h-6 w-6" /> : <CamOffIcon className="h-6 w-6" />}
                 </HostButton>
-                <HostButton onClick={() => void flipCam()} label="Vire" active>
+                <HostButton onClick={() => void flipCam()} label={t("Vire")} active>
                   <FlipIcon className="h-6 w-6" />
                 </HostButton>
               </>
             )}
-            <button type="button" onClick={() => void endLive()} className="flex w-16 flex-col items-center gap-1" aria-label="Fini live la">
+            <button type="button" onClick={() => void endLive()} className="flex w-16 flex-col items-center gap-1" aria-label={t("Fini live la")}>
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 shadow-lg shadow-red-600/40 transition active:scale-90">
                 <PowerIcon className="h-6 w-6" />
               </span>
-              <span className="text-[11px] font-semibold text-white/85">Fini</span>
+              <span className="text-[11px] font-semibold text-white/85">{t("Fini")}</span>
             </button>
           </div>
         )}
@@ -1119,15 +1121,15 @@ export function LiveRoom({
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value.slice(0, 200))}
-              placeholder={me ? "Ekri yon mesaj…" : "Konekte pou w ekri"}
+              placeholder={me ? t("Ekri yon mesaj…") : t("Konekte pou w ekri")}
               disabled={ended}
               className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-white placeholder:text-white/60 outline-none"
             />
-            <button type="submit" disabled={!draft.trim()} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-citron-400 text-zinc-950 transition disabled:bg-white/10 disabled:text-white/40" aria-label="Voye">
+            <button type="submit" disabled={!draft.trim()} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-citron-400 text-zinc-950 transition disabled:bg-white/10 disabled:text-white/40" aria-label={t("Voye")}>
               <SendIcon className="h-4 w-4" />
             </button>
           </span>
-          <span className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${glass}`} title="Moun sou sèn nan / kapasite">
+          <span className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${glass}`} title={t("Moun sou sèn nan / kapasite")}>
             <UsersIcon className="h-4 w-4" /> {onStage.length}/{capacity}
           </span>
         </form>
@@ -1139,7 +1141,7 @@ export function LiveRoom({
             onClick={() => void connect()}
             className="absolute inset-x-6 top-[calc(env(safe-area-inset-top)+6.75rem)] z-40 rounded-2xl bg-emerald-500 px-4 py-3 text-sm font-bold text-zinc-950 shadow-2xl"
           >
-            🎤 Ou aksepte! Peze la a pou monte sou sèn nan
+            {t("Ou aksepte! Peze la a pou monte sou sèn nan")}
           </button>
         )}
 
@@ -1177,13 +1179,13 @@ export function LiveRoom({
             </span>
             <span className="min-w-0 flex-1 text-sm">
               <span className="block font-bold">{artist.name} envite w monte!</span>
-              <span className="text-xs text-white/60">Kamera w ak mikwo w ap limen</span>
+              <span className="text-xs text-white/60">{t("Kamera w ak mikwo w ap limen")}</span>
             </span>
             <button type="button" onClick={() => void respondInvite(myGuest.id, false)} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold">
-              Non
+              {t("Non")}
             </button>
             <button type="button" onClick={() => void respondInvite(myGuest.id, true)} className="rounded-full bg-emerald-500 px-3 py-1.5 text-xs font-bold text-zinc-950">
-              Monte
+              {t("Monte")}
             </button>
           </div>
         )}
@@ -1203,8 +1205,8 @@ export function LiveRoom({
                   <ShareIcon className="h-5 w-5" />
                 </span>
                 <span className="text-sm">
-                  <span className="block font-bold">Pataje live la</span>
-                  <span className="text-xs text-white/60">WhatsApp, Facebook, Instagram…</span>
+                  <span className="block font-bold">{t("Pataje live la")}</span>
+                  <span className="text-xs text-white/60">{t("WhatsApp, Facebook, Instagram…")}</span>
                 </span>
               </button>
 
@@ -1217,10 +1219,10 @@ export function LiveRoom({
                       <li key={r.id} className="flex items-center gap-3 rounded-2xl bg-white/5 p-2.5">
                         <span className="min-w-0 flex-1 truncate text-sm font-semibold">{r.guest_name}</span>
                         <button type="button" onClick={() => void respond(r, false)} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold">
-                          Refize
+                          {t("Refize")}
                         </button>
                         <button type="button" onClick={() => void respond(r, true)} className="rounded-full bg-emerald-500 px-3 py-1.5 text-xs font-bold text-zinc-950">
-                          Aksepte
+                          {t("Aksepte")}
                         </button>
                       </li>
                     ))}
@@ -1234,30 +1236,30 @@ export function LiveRoom({
                   👥 Sou sèn nan ({onStage.length}/{capacity})
                 </p>
                 {onStage.length + invited.length === 0 ? (
-                  <p className="rounded-2xl bg-white/5 p-3 text-xs text-white/60">Pèsonn poko monte. Envite yon atis anba a!</p>
+                  <p className="rounded-2xl bg-white/5 p-3 text-xs text-white/60">{t("Pèsonn poko monte. Envite yon atis anba a!")}</p>
                 ) : (
                   <ul className="space-y-2">
                     {[...onStage, ...invited].map((g) => (
                       <li key={g.id} className="flex items-center gap-3 rounded-2xl bg-white/5 p-2.5">
                         <span className="min-w-0 flex-1 truncate text-sm font-semibold">{g.guest_name}</span>
-                        <span className={`text-xs ${g.status === "accepted" ? "text-emerald-300" : "text-amber-300"}`}>{g.status === "accepted" ? "Sou sèn" : "⏳ Envite"}</span>
+                        <span className={`text-xs ${g.status === "accepted" ? "text-emerald-300" : "text-amber-300"}`}>{g.status === "accepted" ? t("Sou sèn") : t("Envite")}</span>
                         <button type="button" onClick={() => void leaveStage(g.id)} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold">
-                          {g.status === "accepted" ? "Retire" : "Anile"}
+                          {g.status === "accepted" ? t("Retire") : t("Anile")}
                         </button>
                       </li>
                     ))}
                   </ul>
                 )}
-                <p className="mt-2 text-[11px] text-white/45">100 like → 2 moun sou sèn · 100 like + $5 kado → 5 moun</p>
+                <p className="mt-2 text-[11px] text-white/45">{t("100 like: 2 moun sou sèn · 100 like + $5 kado: 5 moun")}</p>
               </section>
 
               {/* Envite yon atis */}
               <section className="mt-5">
-                <p className="mb-2 text-xs font-bold uppercase tracking-widest text-white/50">🎤 Envite yon atis</p>
+                <p className="mb-2 text-xs font-bold uppercase tracking-widest text-white/50">{t("Envite yon atis")}</p>
                 {candidates === null ? (
-                  <p className="p-3 text-xs text-white/60">Ap chèche atis yo…</p>
+                  <p className="p-3 text-xs text-white/60">{t("Ap chèche atis yo…")}</p>
                 ) : candidates.length === 0 ? (
-                  <p className="rounded-2xl bg-white/5 p-3 text-xs text-white/60">Pa gen lòt atis an live oswa k ap gade live ou kounye a.</p>
+                  <p className="rounded-2xl bg-white/5 p-3 text-xs text-white/60">{t("Pa gen lòt atis an live oswa k ap gade live ou kounye a.")}</p>
                 ) : (
                   <ul className="space-y-2">
                     {candidates.map((c) => {
@@ -1274,10 +1276,10 @@ export function LiveRoom({
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold">{c.name}</span>
-                            <span className={`text-[11px] ${c.isLive ? "text-red-300" : "text-white/55"}`}>{c.isLive ? "🔴 An live kounye a" : "👁 Ap gade live ou"}</span>
+                            <span className={`text-[11px] ${c.isLive ? "text-red-300" : "text-white/55"}`}>{c.isLive ? t("An live kounye a") : t("Ap gade live ou")}</span>
                           </span>
                           {g ? (
-                            <span className="text-xs text-white/60">{g.status === "accepted" ? "Sou sèn" : g.status === "invited" ? "⏳ Envite" : "✋ Mande"}</span>
+                            <span className="text-xs text-white/60">{g.status === "accepted" ? t("Sou sèn") : g.status === "invited" ? t("Envite") : t("Mande")}</span>
                           ) : (
                             <button type="button" onClick={() => void invite(c.id)} className="flex items-center gap-1 rounded-full bg-fuchsia-600 px-3 py-1.5 text-xs font-bold">
                               <UserPlusIcon className="h-3.5 w-3.5" /> Envite
@@ -1304,14 +1306,14 @@ export function LiveRoom({
                 <span className="min-w-0 flex-1 text-sm">
                   <span className="block truncate font-bold">{r.guest_name}</span>
                   <span className="text-xs text-white/60">
-                    vle monte · {onStage.length}/{capacity} sou sèn
+                    {t("vle monte · {n}/{max} sou sèn", { n: onStage.length, max: capacity })}
                   </span>
                 </span>
                 <button type="button" onClick={() => void respond(r, false)} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold">
-                  Refize
+                  {t("Refize")}
                 </button>
                 <button type="button" onClick={() => void respond(r, true)} className="rounded-full bg-emerald-500 px-3 py-1.5 text-xs font-bold text-zinc-950">
-                  Aksepte
+                  {t("Aksepte")}
                 </button>
               </div>
             ))}
@@ -1322,7 +1324,7 @@ export function LiveRoom({
         {ended && !isHost && (
           <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/85 p-8 text-center backdrop-blur">
             <p className="text-5xl">🎬</p>
-            <p className="text-xl font-bold">Live la fini</p>
+            <p className="text-xl font-bold">{t("Live la fini")}</p>
             <p className="flex items-center gap-3 text-sm text-white/70">
               <span className="flex items-center gap-1">
                 <HeartIcon className="h-4 w-4 text-rose-400" /> {formatCount(live.likes)}
@@ -1332,7 +1334,7 @@ export function LiveRoom({
               </span>
             </p>
             <Link href={`/atis/${artist.id}`} className="btn-primary rounded-full px-6 py-3">
-              Wè pwofil {artist.name}
+              {t("Wè pwofil {name}", { name: artist.name })}
             </Link>
           </div>
         )}
@@ -1347,7 +1349,7 @@ export function LiveRoom({
                   <GiftIcon className="h-5 w-5 text-fuchsia-300" /> Voye yon kado
                 </p>
                 <Link href="/kredi" className="rounded-full bg-citron-400/15 px-3 py-1 text-sm font-semibold text-citron-300">
-                  🪙 {balance.toLocaleString("fr-HT")} · Achte
+                  {t("{n} kredi", { n: balance.toLocaleString("fr-HT") })} · {t("Achte")}
                 </Link>
               </div>
               <div className="grid grid-cols-5 gap-1.5">
@@ -1376,12 +1378,12 @@ export function LiveRoom({
               <p className="mt-2 text-center text-[10px] text-white/35">
                 Animasyon lyon: Noto Emoji © Google,{" "}
                 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">
-                  CC BY 4.0
+                  {t("CC BY 4.0")}
                 </a>
               </p>
               {balance < (gifts[0]?.credits ?? 0) && (
                 <Link href="/kredi" className="btn-primary mt-4 block rounded-xl px-4 py-3 text-center">
-                  🪙 Achte kredi pou voye kado
+                  {t("Achte kredi pou voye kado")}
                 </Link>
               )}
             </div>
