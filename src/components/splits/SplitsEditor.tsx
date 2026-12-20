@@ -1,6 +1,7 @@
 "use client";
 
 import { MAX_SPLITS, SPLIT_ROLES, emptySplit, splitsTotal, type Split } from "@/lib/splits";
+import { useT } from "@/components/LangProvider";
 
 const small = "w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none transition focus:border-fuchsia-500";
 
@@ -17,6 +18,7 @@ export function SplitsEditor({
   reserved?: number; // pousantaj ki deja bay atis featuring yo
   max?: number; // 10 pou atis Pro yo
 }) {
+  const { t } = useT();
   const total = splitsTotal(splits);
   const artistShare = Math.max(0, Math.round((100 - total - reserved) * 100) / 100);
   const over = total + reserved > 100;
@@ -29,7 +31,7 @@ export function SplitsEditor({
     <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-semibold text-white">🤝 Pataj royalties</p>
+          <p className="font-semibold text-white">{t("Pataj royalties")}</p>
           <p className="text-xs text-zinc-500">Pataje 85% chante a ak jiska {max} moun ki te patisipe. UpMizik peye yo dirèkteman.</p>
         </div>
         <span className="shrink-0 rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">
@@ -52,7 +54,7 @@ export function SplitsEditor({
           </span>
           <span className={over ? "font-semibold text-red-400" : "text-zinc-300"}>
             <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-violet-400/70" />
-            Kolaboratè: {total}%{over && " (depase 100%!)"}
+            {t("Kolaboratè: {n}%", { n: total })}{over && t(" (depase 100%!)")}
           </span>
         </div>
       </div>
@@ -69,22 +71,22 @@ export function SplitsEditor({
                   onClick={() => onChange(splits.filter((_, j) => j !== i))}
                   disabled={disabled}
                   className="inline-flex items-center gap-1 rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-300 transition hover:bg-red-500/20 hover:text-red-200"
-                  aria-label={`Retire kolaboratè #${i + 1}`}
+                  aria-label={t("Retire kolaboratè #{n}", { n: i + 1 })}
                 >
-                  ✕ Retire
+                  {t("Retire")}
                 </button>
               </div>
               <input
                 value={s.name}
                 onChange={(e) => update(i, { name: e.target.value })}
-                placeholder="Non"
+                placeholder={t("Non")}
                 maxLength={80}
                 disabled={disabled}
                 className={`${small} col-span-2 sm:col-span-1`}
-                aria-label={`Non kolaboratè #${i + 1}`}
+                aria-label={t("Non kolaboratè #{n}", { n: i + 1 })}
               />
-              <select value={s.role} onChange={(e) => update(i, { role: e.target.value })} disabled={disabled} className={small} aria-label="Wòl">
-                <option value="">Wòl...</option>
+              <select value={s.role} onChange={(e) => update(i, { role: e.target.value })} disabled={disabled} className={small} aria-label={t("Wòl")}>
+                <option value="">{t("Wòl...")}</option>
                 {SPLIT_ROLES.map((r) => (
                   <option key={r} value={r}>
                     {r}
@@ -102,7 +104,7 @@ export function SplitsEditor({
                   placeholder="0"
                   disabled={disabled}
                   className={`${small} pr-7`}
-                  aria-label="Pousantaj"
+                  aria-label={t("Pousantaj")}
                 />
                 <span className="pointer-events-none absolute right-3 top-2 text-sm text-zinc-500">%</span>
               </div>
@@ -112,9 +114,9 @@ export function SplitsEditor({
                 onChange={(e) => update(i, { method: e.target.value as Split["method"] })}
                 disabled={disabled}
                 className={small}
-                aria-label="Metòd peman kolaboratè a"
+                aria-label={t("Metòd peman kolaboratè a")}
               >
-                <option value="">Peye sou...</option>
+                <option value="">{t("Peye sou...")}</option>
                 <option value="moncash">MonCash</option>
                 <option value="natcash">NatCash</option>
               </select>
@@ -122,19 +124,19 @@ export function SplitsEditor({
                 type="tel"
                 value={s.phone}
                 onChange={(e) => update(i, { phone: e.target.value })}
-                placeholder="Nimewo telefòn li"
+                placeholder={t("Nimewo telefòn li")}
                 disabled={disabled}
                 className={`${small} sm:col-span-2`}
-                aria-label="Nimewo telefòn kolaboratè a"
+                aria-label={t("Nimewo telefòn kolaboratè a")}
               />
               <input
                 type="email"
                 value={s.email}
                 onChange={(e) => update(i, { email: e.target.value })}
-                placeholder="Imèl (opsyonèl)"
+                placeholder={t("Imèl (opsyonèl)")}
                 disabled={disabled}
                 className={`${small} col-span-2 sm:col-span-1`}
-                aria-label="Imèl"
+                aria-label={t("Imèl")}
               />
             </li>
           ))}
@@ -148,12 +150,12 @@ export function SplitsEditor({
           disabled={disabled}
           className="mt-4 w-full rounded-lg border border-dashed border-zinc-700 py-2.5 text-sm font-medium text-zinc-300 transition hover:border-fuchsia-500 hover:text-white"
         >
-          + Ajoute yon kolaboratè
+          {t("+ Ajoute yon kolaboratè")}
         </button>
       )}
 
       <p className="mt-3 text-xs text-zinc-500">
-        ℹ️ Chak don valide pataje otomatikman dapre pousantaj sa yo. UpMizik voye pa kolaboratè yo sou MonCash/NatCash yo chak mwa.
+        {t("Chak don valide pataje otomatikman dapre pousantaj sa yo. UpMizik voye pa kolaboratè yo sou MonCash/NatCash yo chak mwa.")}
       </p>
     </div>
   );

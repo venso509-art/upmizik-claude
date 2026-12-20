@@ -13,6 +13,7 @@ import { DONATION_METHODS, formatHTG, type DonationMethod } from "@/lib/donation
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, fileExtension } from "@/lib/upload";
 import { methodNumber } from "@/lib/settings";
 import { BOOST_STATUS_LABEL, boostDaysLeft, type BoostPlan, type BoostStatus, type BoostType } from "@/lib/boost";
+import { useT } from "@/components/LangProvider";
 
 export type BoostSong = { id: string; title: string; coverUrl: string | null; boostedUntil: string | null };
 export type BoostHistoryItem = {
@@ -43,6 +44,7 @@ export function BoostBox({
   profileBoostedUntil: string | null;
   history: BoostHistoryItem[];
 }) {
+  const { t } = useT();
   const [type, setType] = useState<BoostType>(songs.length ? "mizik" : "profil");
   const [songId, setSongId] = useState(songs[0]?.id ?? "");
   const [planId, setPlanId] = useState(plans[plans.length - 1]?.id ?? "");
@@ -85,13 +87,13 @@ export function BoostBox({
           🔥
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-bold text-white">Boost: fè plis moun dekouvri w</span>
+          <span className="block font-bold text-white">{t("Boost: fè plis moun dekouvri w")}</span>
           <span className="block text-sm text-zinc-300">
             {activeCount > 0
-              ? `🔥 ${activeCount} boost aktif${pendingCount ? ` · ${pendingCount} ap tann` : ""}`
+              ? t("{n} boost aktif", { n: activeCount }) + (pendingCount ? ` · ${t("{n} ap tann", { n: pendingCount })}` : "")
               : pendingCount
-                ? `⏳ ${pendingCount} demann ap tann verifikasyon`
-                : `Mizik oswa pwofil ou an premye · depi ${formatHTG(fromPrice)}`}
+                ? t("{n} demann ap tann verifikasyon", { n: pendingCount })
+                : t("Mizik oswa pwofil ou an premye · depi {price}", { price: formatHTG(fromPrice) })}
           </span>
         </span>
         <span
@@ -107,20 +109,20 @@ export function BoostBox({
       <div className="min-h-0 overflow-hidden">
       <div className="space-y-6 border-t border-orange-500/20 p-5 sm:p-6">
         <p className="text-sm text-zinc-300">
-          Mizik oswa pwofil ou parèt <strong className="text-white">an premye</strong> sou paj akèy la, ak badj <BoostBadge size="xs" className="align-middle" />, epi
-          vizitè yo resevwa yon ti rekòmandasyon pou yo koute w.
+          {t("Mizik oswa pwofil ou parèt an premye sou paj akèy la, ak badj")} <BoostBadge size="xs" className="align-middle" />
+          {t(", epi vizitè yo resevwa yon ti rekòmandasyon pou yo koute w.")}
         </p>
         {/* ===== BOOST KI AKTIF ===== */}
         {(profileBoostedUntil || activeSongs.length > 0) && (
           <div className="flex flex-wrap gap-2">
             {profileBoostedUntil && (
               <span className="inline-flex items-center gap-2 rounded-full bg-orange-500/15 px-3 py-1.5 text-sm text-orange-200 ring-1 ring-orange-400/30">
-                🔥 Pwofil ou · rete {boostDaysLeft(profileBoostedUntil)} jou
+                {t("Pwofil ou · rete {n} jou", { n: boostDaysLeft(profileBoostedUntil) })}
               </span>
             )}
             {activeSongs.map((s) => (
               <span key={s.id} className="inline-flex items-center gap-2 rounded-full bg-orange-500/15 px-3 py-1.5 text-sm text-orange-200 ring-1 ring-orange-400/30">
-                🔥 « {s.title} » · rete {boostDaysLeft(s.boostedUntil!)} jou
+                « {s.title} » · {t("rete {n} jou", { n: boostDaysLeft(s.boostedUntil!) })}
               </span>
             ))}
           </div>
@@ -128,12 +130,12 @@ export function BoostBox({
 
         {/* ===== 1. KISA POU BOOST ===== */}
         <div>
-          <p className="mb-2 text-xs font-black uppercase tracking-[0.18em] text-zinc-400">1 · Kisa w vle boost?</p>
+          <p className="mb-2 text-xs font-black uppercase tracking-[0.18em] text-zinc-400">{t("1 · Kisa w vle boost?")}</p>
           <div className="grid grid-cols-2 gap-3">
             {(
               [
-                ["mizik", "🎵", "Yon mizik", "Chante a parèt an premye"],
-                ["profil", "👤", "Pwofil mwen", "Ou parèt an premye nan atis yo"],
+                ["mizik", "🎵", t("Yon mizik"), t("Chante a parèt an premye")],
+                ["profil", "👤", t("Pwofil mwen"), t("Ou parèt an premye nan atis yo")],
               ] as const
             ).map(([id, icon, label, hint]) => (
               <button
@@ -168,12 +170,12 @@ export function BoostBox({
                 value={songId}
                 onChange={(e) => setSongId(e.target.value)}
                 className="min-w-0 flex-1 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-white outline-none focus:border-orange-400"
-                aria-label="Chwazi mizik la"
+                aria-label={t("Chwazi mizik la")}
               >
                 {songs.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.title}
-                    {s.boostedUntil ? " (🔥 deja boost)" : ""}
+                    {s.boostedUntil ? t(" (deja boost)") : ""}
                   </option>
                 ))}
               </select>
@@ -183,7 +185,7 @@ export function BoostBox({
 
         {/* ===== 2. KONBYEN TAN ===== */}
         <div>
-          <p className="mb-2 text-xs font-black uppercase tracking-[0.18em] text-zinc-400">2 · Konbyen tan?</p>
+          <p className="mb-2 text-xs font-black uppercase tracking-[0.18em] text-zinc-400">{t("2 · Konbyen tan?")}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {plans.map((p) => {
               const best = plans.length > 1 && p.price_htg / p.days === cheapestPerDay;
@@ -197,12 +199,12 @@ export function BoostBox({
                   }`}
                 >
                   {best && (
-                    <span className="absolute -top-2.5 right-3 rounded-full bg-[#FFD700] px-2 py-0.5 text-[10px] font-black uppercase text-[#0E0E0E]">Pi bon pri</span>
+                    <span className="absolute -top-2.5 right-3 rounded-full bg-[#FFD700] px-2 py-0.5 text-[10px] font-black uppercase text-[#0E0E0E]">{t("Pi bon pri")}</span>
                   )}
                   <span className="block text-lg font-black text-white">{p.label}</span>
                   <span className="block text-2xl font-black tabular-nums text-orange-300">{formatHTG(p.price_htg)}</span>
                   <span className="text-xs text-zinc-400">
-                    {p.days} jou · {formatHTG(Math.round(p.price_htg / p.days))} pa jou
+                    {t("{n} jou", { n: p.days })} · {t("{price} pa jou", { price: formatHTG(Math.round(p.price_htg / p.days)) })}
                   </span>
                 </button>
               );
@@ -216,18 +218,18 @@ export function BoostBox({
           onClick={() => setPaying(true)}
           className="w-full rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 px-5 py-4 text-lg font-black text-white shadow-lg shadow-orange-600/30 transition hover:brightness-110 active:scale-[0.99] disabled:opacity-50"
         >
-          🔥 Mande Boost{plan ? ` · ${formatHTG(plan.price_htg)}` : ""}
+          {t("Mande Boost")}{plan ? ` · ${formatHTG(plan.price_htg)}` : ""}
         </button>
 
         {/* ===== ISTWA ===== */}
         {history.length > 0 && (
           <div>
-            <p className="mb-2 text-xs font-black uppercase tracking-[0.18em] text-zinc-400">Demann boost ou yo</p>
+            <p className="mb-2 text-xs font-black uppercase tracking-[0.18em] text-zinc-400">{t("Demann boost ou yo")}</p>
             <ul className="space-y-2">
               {history.map((h) => (
                 <li key={h.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-zinc-950/60 px-3 py-2.5 text-sm">
                   <span className="min-w-0 flex-1 truncate text-white">
-                    {h.type === "mizik" ? "🎵" : "👤"} {h.targetLabel} · {h.days} jou · {formatHTG(h.amount)}
+                    {h.targetLabel} · {t("{n} jou", { n: h.days })} · {formatHTG(h.amount)}
                   </span>
                   <span
                     className={`text-xs font-semibold ${h.status === "active" ? "text-orange-300" : h.status === "pending" ? "text-amber-300" : "text-red-300"}`}
@@ -249,7 +251,7 @@ export function BoostBox({
         <BoostPayModal
           type={type}
           songId={songId}
-          targetLabel={type === "mizik" ? `« ${song?.title ?? ""} »` : "pwofil ou"}
+          targetLabel={type === "mizik" ? `« ${song?.title ?? ""} »` : t("pwofil ou")}
           plan={plan}
           alreadyPending={pendingTargets.has(type === "mizik" ? songId : "profil")}
           onClose={() => setPaying(false)}
@@ -275,6 +277,7 @@ function BoostPayModal({
   alreadyPending: boolean;
   onClose: () => void;
 }) {
+  const { t } = useT();
   const router = useRouter();
   const settings = useSettings();
   const [method, setMethod] = useState<DonationMethod>("moncash");
@@ -349,7 +352,7 @@ function BoostPayModal({
               onClick={close}
               disabled={pending}
               className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-black/25 text-white hover:bg-black/40"
-              aria-label="Fèmen"
+              aria-label={t("Fèmen")}
             >
               ✕
             </button>
@@ -357,7 +360,7 @@ function BoostPayModal({
               {done ? "⏳" : "🔥"}
             </p>
             <h2 id="boost-title" className="mt-2 pr-10 text-2xl font-extrabold text-white">
-              {done ? "Demann boost ou an voye!" : `Boost ${targetLabel}`}
+              {done ? t("Demann boost ou an voye!") : `Boost ${targetLabel}`}
             </h2>
             {!done && (
               <p className="mt-1 text-sm font-semibold text-white/90">
@@ -370,23 +373,23 @@ function BoostPayModal({
             {done ? (
               <>
                 <p className="text-zinc-300">
-                  Mèsi! Ekip UpMizik la ap verifye peman an. Depi yo aktive l, {targetLabel} ap parèt <strong className="text-white">an premye</strong> sou sit la,
+                  Mèsi! Ekip UpMizik la ap verifye peman an. Depi yo aktive l, {targetLabel} ap parèt <strong className="text-white">{t("an premye")}</strong> sou sit la,
                   ak badj <BoostBadge size="xs" className="align-middle" />, pandan {plan.days} jou.
                 </p>
-                <p className="rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-xs text-zinc-400">W ap resevwa yon notifikasyon lè boost la aktive.</p>
+                <p className="rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-xs text-zinc-400">{t("W ap resevwa yon notifikasyon lè boost la aktive.")}</p>
                 <button type="button" onClick={close} className="btn-primary w-full rounded-xl px-4 py-3 font-semibold">
-                  Dakò
+                  {t("Dakò")}
                 </button>
               </>
             ) : (
               <>
                 {alreadyPending && (
                   <p className="rounded-xl border border-amber-400/40 bg-amber-500/10 p-3 text-sm text-amber-200">
-                    ⏳ Ou gen yon demann k ap tann deja pou sa. Tann ekip la verifye l anvan w voye yon lòt.
+                    {t("Ou gen yon demann k ap tann deja pou sa. Tann ekip la verifye l anvan w voye yon lòt.")}
                   </p>
                 )}
                 <div>
-                  <p className="mb-2 text-sm font-semibold text-white">Chwazi mwayen peman ou</p>
+                  <p className="mb-2 text-sm font-semibold text-white">{t("Chwazi mwayen peman ou")}</p>
                   <div className="grid grid-cols-2 gap-3">
                     {(Object.keys(DONATION_METHODS) as DonationMethod[]).map((key) => (
                       <button
@@ -411,7 +414,7 @@ function BoostPayModal({
                   <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-zinc-900 px-4 py-3">
                     <span className="text-2xl font-bold tracking-wider text-white tabular-nums">{number}</span>
                     <button type="button" onClick={copyNumber} className="rounded-lg bg-zinc-800 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-700">
-                      {copied ? "✓ Kopye" : "Kopye"}
+                      {copied ? t("Kopye") : t("Kopye")}
                     </button>
                   </div>
                   <div className="mt-2 space-y-2">
@@ -427,12 +430,12 @@ function BoostPayModal({
                 >
                   {preview ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={preview} alt="Prèv peman" className="max-h-52 w-full object-contain" />
+                    <img src={preview} alt={t("Prèv peman")} className="max-h-52 w-full object-contain" />
                   ) : (
                     <>
                       <span className="text-3xl">📸</span>
-                      <span className="mt-1 text-sm text-zinc-300">Klike pou chwazi foto prèv peman an</span>
-                      <span className="text-xs text-zinc-500">JPG, PNG, WebP · Maks 5 MB</span>
+                      <span className="mt-1 text-sm text-zinc-300">{t("Klike pou chwazi foto prèv peman an")}</span>
+                      <span className="text-xs text-zinc-500">{t("JPG, PNG, WebP · Maks 5 MB")}</span>
                     </>
                   )}
                   <input
@@ -452,7 +455,7 @@ function BoostPayModal({
                   onChange={(e) => setTransactionRef(e.target.value)}
                   maxLength={60}
                   disabled={pending}
-                  placeholder="Nimewo tranzaksyon an (opsyonèl)"
+                  placeholder={t("Nimewo tranzaksyon an (opsyonèl)")}
                   className={inputClass}
                 />
 
@@ -464,7 +467,7 @@ function BoostPayModal({
                   disabled={pending}
                   className="w-full rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 px-4 py-3 font-black text-white disabled:opacity-60"
                 >
-                  {pending ? "Ap voye…" : "🔥 Voye demann boost la"}
+                  {pending ? t("Ap voye…") : t("Voye demann boost la")}
                 </button>
               </>
             )}

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { shareLink } from "@/lib/share";
 import { formatHTG } from "@/lib/donations";
 import { PLAY_LEVELS, formatPlays, progressFor } from "@/lib/levels";
+import { useT } from "@/components/LangProvider";
 
 // ===== Tèt dashboard atis la ("kòkpit"): foto, grafik 30 jou, chif yo, balans, objektif, bouton rapid =====
 
@@ -83,6 +84,7 @@ const I = {
 
 // Grafik ekout 30 jou yo (zòn ak degrade, ki trase poukont li)
 function Sparkline({ data }: { data: { day: string; plays: number }[] }) {
+  const { t } = useT();
   const W = 600;
   const H = 120;
   const max = Math.max(1, ...data.map((d) => d.plays));
@@ -108,7 +110,7 @@ function Sparkline({ data }: { data: { day: string; plays: number }[] }) {
         }}
         onPointerLeave={() => setHover(null)}
         role="img"
-        aria-label="Ekout chak jou, 30 dènye jou yo"
+        aria-label={t("Ekout chak jou, 30 dènye jou yo")}
       >
         <defs>
           <linearGradient id="spark-fill" x1="0" x2="0" y1="0" y2="1">
@@ -157,6 +159,7 @@ function StatCard({ icon, label, value, color, hint, delay }: { icon: React.Reac
 }
 
 export function ArtistCockpit(p: Props) {
+  const { t } = useT();
   const [copied, setCopied] = useState(false);
   const recent = p.daily.reduce((s, d) => s + d.plays, 0);
   const half = Math.floor(p.daily.length / 2);
@@ -167,13 +170,13 @@ export function ArtistCockpit(p: Props) {
   const pctLvl = Math.round(lvl.progress * 100);
 
   const actions = [
-    { href: `/atis/${p.artistId}`, label: "Paj piblik mwen", icon: I.eye, color: "from-sky-400 to-blue-600" },
-    { href: "/pwofil", label: "Modifye pwofil", icon: I.edit, color: "from-zinc-300 to-zinc-500" },
-    { href: p.pro ? "/live/nouvo" : "/pwofil", label: p.pro ? "Fè yon live" : "Live (Pro)", icon: I.live, color: "from-red-500 to-rose-700" },
+    { href: `/atis/${p.artistId}`, label: t("Paj piblik mwen"), icon: I.eye, color: "from-sky-400 to-blue-600" },
+    { href: "/pwofil", label: t("Modifye pwofil"), icon: I.edit, color: "from-zinc-300 to-zinc-500" },
+    { href: p.pro ? "/live/nouvo" : "/pwofil", label: p.pro ? t("Fè yon live") : t("Live (Pro)"), icon: I.live, color: "from-red-500 to-rose-700" },
   ];
 
   return (
-    <section aria-label="Rezime atis la" className="space-y-5">
+    <section aria-label={t("Rezime atis la")} className="space-y-5">
       {/* ===== GWO KAT AKÈY LA ===== */}
       <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#0E0E0E] via-[#0D1F3A] to-[#0A5C36]/70 p-6 shadow-2xl shadow-black/40 sm:p-8">
         {/* Dekorasyon: limyè + kadriyaj fen */}
@@ -200,19 +203,19 @@ export function ArtistCockpit(p: Props) {
               </span>
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-[#FFD700]">🎤 Espas atis</p>
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-[#FFD700]">{t("Espas atis")}</p>
               <h1 className="mt-1 break-words text-2xl font-black leading-tight tracking-tight text-white sm:text-4xl">
                 {p.greeting}, {p.name}!
               </h1>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {p.verified && <span className="rounded-full bg-[#1D9BF0]/20 px-2.5 py-1 text-[11px] font-bold text-sky-200 ring-1 ring-[#1D9BF0]/40">✓ Verifye</span>}
-                {p.pro && <span className="rounded-full bg-[#FFD700]/15 px-2.5 py-1 text-[11px] font-bold text-[#FFD700] ring-1 ring-[#FFD700]/40">⭐ Pro</span>}
+                {p.verified && <span className="rounded-full bg-[#1D9BF0]/20 px-2.5 py-1 text-[11px] font-bold text-sky-200 ring-1 ring-[#1D9BF0]/40">{t("Verifye")}</span>}
+                {p.pro && <span className="rounded-full bg-[#FFD700]/15 px-2.5 py-1 text-[11px] font-bold text-[#FFD700] ring-1 ring-[#FFD700]/40">{t("Pro")}</span>}
                 <span className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[11px] font-bold text-white ring-1 ring-white/10">
                   {lvl.current.emoji} {lvl.current.name}
                 </span>
                 {p.memberCode && (
                   <Link href="/manm/dashboard" className="rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-bold text-emerald-200 ring-1 ring-emerald-400/40 hover:bg-emerald-400/25">
-                    🤝 Manm · {p.memberCode}
+                    {t("Manm")} · {p.memberCode}
                   </Link>
                 )}
               </div>
@@ -227,8 +230,8 @@ export function ArtistCockpit(p: Props) {
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0E0E0E] text-[#FFD700] transition group-hover:rotate-90">{I.plus}</span>
               <span className="min-w-0">
-                <span className="block leading-tight">Pibliye yon nouvo chante</span>
-                <span className="block text-xs font-bold opacity-70">Yon chante, oswa tout yon album yon sèl kou</span>
+                <span className="block leading-tight">{t("Pibliye yon nouvo chante")}</span>
+                <span className="block text-xs font-bold opacity-70">{t("Yon chante, oswa tout yon album yon sèl kou")}</span>
               </span>
               <span className="ml-auto text-xl transition group-hover:translate-x-1" aria-hidden>
                 →
@@ -255,7 +258,7 @@ export function ArtistCockpit(p: Props) {
               className="group flex flex-col items-center gap-1.5 rounded-2xl bg-white/[0.05] px-2 py-3 text-center text-xs font-bold text-white ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/[0.09]"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 to-pink-600 shadow-lg shadow-black/30 transition group-hover:scale-110">{I.heart}</span>
-              {copied ? "Lyen kopye ✓" : "Lyen don mwen"}
+              {copied ? t("Lyen kopye") : t("Lyen don mwen")}
             </button>
           </div>
         </div>
@@ -264,7 +267,7 @@ export function ArtistCockpit(p: Props) {
         <div className="relative mt-6 rounded-3xl bg-black/20 p-4 ring-1 ring-white/10 sm:p-5">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-zinc-400">Ekout 30 dènye jou yo</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-zinc-400">{t("Ekout 30 dènye jou yo")}</p>
               <p className="mt-1 text-3xl font-black text-white tabular-nums">
                 <CountUp value={recent} />
               </p>
@@ -274,32 +277,32 @@ export function ArtistCockpit(p: Props) {
                 className={`rounded-full px-2.5 py-1 text-xs font-black ${
                   trend > 0 ? "bg-emerald-400/15 text-emerald-300" : trend < 0 ? "bg-red-400/15 text-red-300" : "bg-white/10 text-zinc-300"
                 }`}
-                title="15 dènye jou yo, konpare ak 15 jou anvan yo"
+                title={t("15 dènye jou yo, konpare ak 15 jou anvan yo")}
               >
                 {trend > 0 ? "▲" : trend < 0 ? "▼" : "■"} {Math.abs(trend)} %
               </span>
               <Link href="/dashboard/estatistik" className="rounded-full bg-white/[0.07] px-3 py-1 text-xs font-bold text-white ring-1 ring-white/10 hover:bg-white/[0.12]">
-                📈 Detay
+                {t("Detay")}
               </Link>
             </div>
           </div>
-          <div className="mt-3">{p.daily.length > 1 ? <Sparkline data={p.daily} /> : <p className="py-8 text-center text-sm text-zinc-500">Grafik la ap parèt depi w gen premye ekout ou yo.</p>}</div>
+          <div className="mt-3">{p.daily.length > 1 ? <Sparkline data={p.daily} /> : <p className="py-8 text-center text-sm text-zinc-500">{t("Grafik la ap parèt depi w gen premye ekout ou yo.")}</p>}</div>
         </div>
       </div>
 
       {/* ===== CHIF YO ===== */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard icon={I.headphones} label="Total ekout" value={p.totalPlays} color="from-[#FFE34D] to-[#E6C000]" delay={0.05} />
-        <StatCard icon={I.disc} label="Chante" value={p.songs} color="from-emerald-400 to-[#0A5C36]" delay={0.1} />
-        <StatCard icon={I.chat} label="Kòmantè" value={p.comments} color="from-sky-400 to-blue-600" delay={0.15} />
+        <StatCard icon={I.headphones} label={t("Total ekout")} value={p.totalPlays} color={"from-[#FFE34D] to-[#E6C000]"} delay={0.05} />
+        <StatCard icon={I.disc} label={t("Chante")} value={p.songs} color={"from-emerald-400 to-[#0A5C36]"} delay={0.1} />
+        <StatCard icon={I.chat} label={t("Kòmantè")} value={p.comments} color={"from-sky-400 to-blue-600"} delay={0.15} />
         {p.followers === null ? (
           <Link href="/pwofil" className="group relative overflow-hidden rounded-3xl border border-dashed border-[#FFD700]/50 bg-[#FFD700]/[0.05] p-5 transition hover:-translate-y-1 motion-safe:animate-fade-up" style={{ animationDelay: "0.2s" }}>
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFE34D] to-[#E6C000] text-[#0E0E0E]">{I.users}</span>
-            <p className="mt-4 text-lg font-black text-[#FFD700]">Abone yo</p>
-            <p className="mt-0.5 text-sm text-zinc-400">Vin Pro pou fanatik yo ka abone nan ou →</p>
+            <p className="mt-4 text-lg font-black text-[#FFD700]">{t("Abone yo")}</p>
+            <p className="mt-0.5 text-sm text-zinc-400">{t("Vin Pro pou fanatik yo ka abone nan ou")}</p>
           </Link>
         ) : (
-          <StatCard icon={I.users} label="Abone" value={p.followers} color="from-fuchsia-500 to-pink-600" delay={0.2} />
+          <StatCard icon={I.users} label={t("Abone")} value={p.followers} color={"from-fuchsia-500 to-pink-600"} delay={0.2} />
         )}
       </div>
 
@@ -315,7 +318,7 @@ export function ArtistCockpit(p: Props) {
           {/* reflè limyè ki pase */}
           <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/40 opacity-0 transition-all duration-700 group-hover:left-[120%] group-hover:opacity-100" aria-hidden />
           <div className="relative flex items-start justify-between">
-            <span className="text-xs font-black uppercase tracking-[0.2em] opacity-70">Balans disponib</span>
+            <span className="text-xs font-black uppercase tracking-[0.2em] opacity-70">{t("Balans disponib")}</span>
             {/* "chip" kat la */}
             <span className="grid h-8 w-11 grid-cols-3 gap-px overflow-hidden rounded-md bg-[#0E0E0E]/20 p-1" aria-hidden>
               {Array.from({ length: 6 }).map((_, i) => (
@@ -328,10 +331,10 @@ export function ArtistCockpit(p: Props) {
           </p>
           <div className="relative mt-5 flex items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider opacity-60">Mwa sa a</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider opacity-60">{t("Mwa sa a")}</p>
               <p className="font-black tabular-nums">{formatHTG(p.monthHtg)}</p>
             </div>
-            <span className="rounded-full bg-[#0E0E0E] px-4 py-2 text-sm font-black text-[#FFD700] transition group-hover:scale-105">Mande retrè →</span>
+            <span className="rounded-full bg-[#0E0E0E] px-4 py-2 text-sm font-black text-[#FFD700] transition group-hover:scale-105">{t("Mande retrè")}</span>
           </div>
           <p className="relative mt-4 font-mono text-xs tracking-[0.3em] opacity-60">UPMIZIK · {p.name.toUpperCase().slice(0, 18)}</p>
         </Link>
@@ -339,8 +342,8 @@ export function ArtistCockpit(p: Props) {
         {/* Objektif: pwochen nivo ekout la */}
         <div className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-6 motion-safe:animate-fade-up" style={{ animationDelay: "0.1s" }}>
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-black text-white">🎯 Objektif ou</h2>
-            <span className="text-sm text-zinc-400">{lvl.next ? `Pwochen: ${lvl.next.emoji} ${lvl.next.name}` : "Ou rive nan pi wo nivo a! 👑"}</span>
+            <h2 className="font-black text-white">{t("Objektif ou")}</h2>
+            <span className="text-sm text-zinc-400">{lvl.next ? `Pwochen: ${lvl.next.emoji} ${lvl.next.name}` : t("Ou rive nan pi wo nivo a!")}</span>
           </div>
           <div className="mt-3 flex items-end justify-between">
             <p className="text-4xl font-black tabular-nums text-[#FFD700]">
@@ -369,20 +372,20 @@ export function ArtistCockpit(p: Props) {
           <p className="mt-3 text-sm text-zinc-300">
             {lvl.next
               ? `Ankò ${(lvl.next.threshold - p.totalPlays).toLocaleString("fr-HT")} ekout pou w vin « ${lvl.next.name} ». Pataje mizik ou jodi a!`
-              : "Bravo! Ou se yon lejand sou UpMizik."}
+              : t("Bravo! Ou se yon lejand sou UpMizik.")}
           </p>
         </div>
       </div>
 
       {/* ===== ALE DIRÈK NAN YON SEKSYON ===== */}
-      <nav aria-label="Seksyon dashboard la" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <nav aria-label={t("Seksyon dashboard la")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {[
-          ["#mesaj", "✨ Mesaj jounen an"],
-          ["#stati", "⏳ Stati"],
-          ["#nouvo-pos", "💬 Pòs"],
-          ["#boost", "🔥 Boost"],
-          ["#nivo", "🏅 Nivo"],
-          ["#chante", "🎵 Chante mwen"],
+          ["#mesaj", t("Mesaj jounen an")],
+          ["#stati", t("Stati")],
+          ["#nouvo-pos", t("Pòs")],
+          ["#boost", t("Boost")],
+          ["#nivo", t("Nivo")],
+          ["#chante", t("Chante mwen")],
         ].map(([href, label]) => (
           <a key={href} href={href} className="shrink-0 rounded-full bg-white/[0.05] px-4 py-2 text-sm font-bold text-zinc-200 ring-1 ring-white/10 transition hover:bg-[#FFD700] hover:text-[#0E0E0E]">
             {label}

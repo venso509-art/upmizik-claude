@@ -2,10 +2,12 @@ import { createClient } from "@/lib/supabase/server";
 import { PLAQUE_MIN_DONATIONS_USD, PLAY_LEVELS, formatPlays, progressFor, type LevelKind } from "@/lib/levels";
 import { Medal } from "@/components/badges/Medal";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { getT } from "@/lib/i18n/server";
 
 type EventRow = { kind: LevelKind; threshold: number; reached_at: string; plaque_shipped_at: string | null };
 
 function LevelBar({ title, kind, value, format }: { title: string; kind: LevelKind; value: number; format: (n: number) => string }) {
+  const tr = getT();
   const { current, next, progress } = progressFor(kind, value);
   return (
     <div className="rounded-2xl border border-zinc-800 bg-zinc-950/60 p-5">
@@ -13,7 +15,7 @@ function LevelBar({ title, kind, value, format }: { title: string; kind: LevelKi
       <div className="mt-3 flex items-center gap-4">
         <Medal icon={current.icon} tier={current.tier} shape={current.shape} size="lg" />
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-widest text-zinc-500">Nivo aktyèl</p>
+          <p className="text-xs uppercase tracking-widest text-zinc-500">{tr("Nivo aktyèl")}</p>
           <p className="text-2xl font-extrabold text-white">{current.name}</p>
         </div>
       </div>
@@ -30,7 +32,7 @@ function LevelBar({ title, kind, value, format }: { title: string; kind: LevelKi
             <span className="text-zinc-200">{format(next.threshold - value)}</span> pou <span className="font-semibold text-zinc-200">{next.name}</span>
           </>
         ) : (
-          <span className="text-amber-300">Ou rive nan pi gwo nivo a!</span>
+          <span className="text-amber-300">{tr("Ou rive nan pi gwo nivo a!")}</span>
         )}
       </p>
     </div>
@@ -38,6 +40,7 @@ function LevelBar({ title, kind, value, format }: { title: string; kind: LevelKi
 }
 
 export async function LevelsCard({ artistId, verified }: { artistId: string; verified: boolean }) {
+  const tr = getT();
   const supabase = createClient();
   const [{ data: totals }, { data: events }] = await Promise.all([
     supabase.rpc("my_level_totals", { p_artist_id: artistId }),
@@ -58,29 +61,31 @@ export async function LevelsCard({ artistId, verified }: { artistId: string; ver
   return (
     <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-white">🏅 Nivo ou</h2>
+        <h2 className="text-lg font-bold text-white">{tr("Nivo ou")}</h2>
         {verified ? (
           <span className="inline-flex items-center rounded-full bg-sky-500/15 px-3 py-1 text-sm font-semibold text-sky-300">
-            <VerifiedBadge /> <span className="ml-1.5">Kont verifye</span>
+            <VerifiedBadge /> <span className="ml-1.5">{tr("Kont verifye")}</span>
           </span>
         ) : (
           <span className="rounded-full bg-zinc-800 px-3 py-1 text-xs text-zinc-400">
-            {plays >= 1000 ? "🎯 Ou kalifye pou ✓: ekip la ap evalye kont ou" : "✓ Verifikasyon: rive 1 000 ekout + stream pou w kalifye"}
+            {plays >= 1000 ? tr("Ou kalifye pou: ekip la ap evalye kont ou") : tr("Verifikasyon: rive 1 000 ekout + stream pou w kalifye")}
           </span>
         )}
       </div>
 
       <div className="mt-5 grid gap-4 md:grid-cols-2">
-        <LevelBar title="💝 Nivo don" kind="donations" value={donationsUsd} format={(n) => `$${Math.round(n).toLocaleString("en-US")}`} />
-        <LevelBar title="🎧 Nivo ekout + stream" kind="plays" value={plays} format={formatPlays} />
+        <LevelBar title={tr("Nivo don")} kind="donations" value={donationsUsd} format={(n) => `$${Math.round(n).toLocaleString("en-US")}`} />
+        <LevelBar title={tr("Nivo ekout + stream")} kind="plays" value={plays} format={formatPlays} />
       </div>
 
       {/* Plak fizik yo */}
       <div className="mt-5 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5">
-        <p className="font-semibold text-amber-200">🏆 Plak fizik UpMizik</p>
+        <p className="font-semibold text-amber-200">{tr("Plak fizik UpMizik")}</p>
         <p className="mt-1 text-xs text-zinc-400">
-          Nou voye yon plak bay atis ki rive {plaqueLevels.map((l) => formatPlays(l.threshold)).join(", ")} ekout + stream, si yo gen omwen $
-          {PLAQUE_MIN_DONATIONS_USD} don.
+          {tr("Nou voye yon plak bay atis ki rive {levels} ekout + stream, si yo gen omwen ${min} don.", {
+            levels: plaqueLevels.map((l) => formatPlays(l.threshold)).join(", "),
+            min: PLAQUE_MIN_DONATIONS_USD,
+          })}
         </p>
         <ul className="mt-4 grid gap-2 sm:grid-cols-3">
           {plaqueLevels.map((l) => {
@@ -98,13 +103,13 @@ export async function LevelsCard({ artistId, verified }: { artistId: string; ver
                 </div>
                 <p className="mt-2 text-xs">
                   {shippedAt ? (
-                    <span className="text-emerald-300">📦 Plak la voye</span>
+                    <span className="text-emerald-300">{tr("Plak la voye")}</span>
                   ) : eligible ? (
-                    <span className="text-amber-300">✅ Ou kalifye: ekip la ap prepare plak ou</span>
+                    <span className="text-amber-300">{tr("Ou kalifye: ekip la ap prepare plak ou")}</span>
                   ) : reached ? (
                     <span className="text-zinc-400">Ou bezwen ${PLAQUE_MIN_DONATIONS_USD} don pou valide l</span>
                   ) : (
-                    <span className="text-zinc-500">Poko rive</span>
+                    <span className="text-zinc-500">{tr("Poko rive")}</span>
                   )}
                 </p>
               </li>

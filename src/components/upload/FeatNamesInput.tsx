@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/components/LangProvider";
 
 export const MAX_FEAT_NAMES = 6;
 
@@ -15,6 +16,7 @@ export function cleanFeatNames(list: string[]) {
 
 // 🎤 Non atis feat yo (menm si yo pa sou UpMizik): yo parèt anba tit chante a « feat. X & Y »
 export function FeatNamesInput({ value, onChange, disabled }: { value: string[]; onChange: (v: string[]) => void; disabled?: boolean }) {
+  const { t } = useT();
   const [draft, setDraft] = useState("");
 
   function add() {
@@ -25,7 +27,7 @@ export function FeatNamesInput({ value, onChange, disabled }: { value: string[];
 
   return (
     <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-      <p className="font-semibold text-white">🎤 Feat</p>
+      <p className="font-semibold text-white">{t("Feat")}</p>
       <p className="mt-0.5 text-xs text-zinc-500">
         Tape non atis ki chante avè w yo, menm si yo pa sou UpMizik. Yo ap parèt anba tit chante a. (Pou ba yo yon pousantaj, itilize seksyon featuring oswa royalties anba a.)
       </p>
@@ -39,7 +41,7 @@ export function FeatNamesInput({ value, onChange, disabled }: { value: string[];
                 disabled={disabled}
                 onClick={() => onChange(value.filter((x) => x !== n))}
                 className="flex h-5 w-5 items-center justify-center rounded-full text-xs text-fuchsia-200 hover:bg-fuchsia-500/30"
-                aria-label={`Retire ${n}`}
+                aria-label={t("Retire {name}", { name: n })}
               >
                 ✕
               </button>
@@ -61,8 +63,8 @@ export function FeatNamesInput({ value, onChange, disabled }: { value: string[];
                 if (draft.trim()) add();
               }
             }}
-            placeholder="Egz: Rutshelle"
-            aria-label="Non atis feat la"
+            placeholder={t("Egz: Rutshelle")}
+            aria-label={t("Non atis feat la")}
             className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-base text-white outline-none placeholder:text-zinc-600 focus:border-fuchsia-500"
           />
           <button
@@ -71,7 +73,7 @@ export function FeatNamesInput({ value, onChange, disabled }: { value: string[];
             onClick={add}
             className="shrink-0 rounded-lg border border-fuchsia-500/50 px-3 text-sm font-semibold text-fuchsia-200 hover:bg-fuchsia-500/10 disabled:opacity-40"
           >
-            + Ajoute
+            {t("+ Ajoute")}
           </button>
         </div>
       )}

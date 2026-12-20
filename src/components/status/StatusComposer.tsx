@@ -10,6 +10,8 @@ import { StatusViewer } from "@/components/status/StatusViewer";
 import { StatusEditor, type EditedStatus } from "@/components/status/StatusEditor";
 import { StatusOverlayLayer } from "@/components/status/StatusOverlayLayer";
 import { STATUS_FONTS, statusFontClass } from "@/lib/statusFonts";
+import { useT } from "@/components/LangProvider";
+import { tk } from "@/lib/i18n/core";
 import {
   STATUSES_PER_DAY,
   STATUS_BACKGROUNDS,
@@ -22,16 +24,17 @@ import {
 } from "@/lib/statuses";
 
 const KINDS: { key: StatusKind; label: string; icon: string }[] = [
-  { key: "text", label: "Tèks", icon: "✍️" },
-  { key: "image", label: "Foto", icon: "🖼️" },
-  { key: "video", label: "Videyo", icon: "🎬" },
-  { key: "audio", label: "Odyo", icon: "🎙️" },
+  { key: "text", label: tk("Tèks"), icon: "✍️" },
+  { key: "image", label: tk("Foto"), icon: "🖼️" },
+  { key: "video", label: tk("Videyo"), icon: "🎬" },
+  { key: "audio", label: tk("Odyo"), icon: "🎙️" },
 ];
 
-const KIND_LABEL: Record<StatusKind, string> = { text: "✍️ Tèks", image: "🖼️ Foto", video: "🎬 Videyo", audio: "🎙️ Odyo" };
+const KIND_LABEL: Record<StatusKind, string> = { text: tk("Tèks"), image: tk("Foto"), video: tk("Videyo"), audio: tk("Odyo") };
 
 // Dashboard: atis Pro a poste stati 24 è (5 pa jou). Atis ki pa Pro wè yon kat pou l vin Pro.
 export function StatusComposer({ pro, artist }: { pro: boolean; artist: { id: string; name: string; avatarUrl: string | null; verified?: boolean } }) {
+  const { t } = useT();
   const supabase = createClient();
   const [kind, setKind] = useState<StatusKind>("text");
   const [body, setBody] = useState("");
@@ -86,7 +89,7 @@ export function StatusComposer({ pro, artist }: { pro: boolean; artist: { id: st
       type R = { id: string; status_id: string; body: string; created_at: string; profiles: { display_name: string } | { display_name: string }[] | null };
       for (const r of (replies ?? []) as R[]) {
         const pr = Array.isArray(r.profiles) ? r.profiles[0] : r.profiles;
-        act[r.status_id].replies.push({ id: r.id, body: r.body, created_at: r.created_at, name: pr?.display_name ?? "Fanatik" });
+        act[r.status_id].replies.push({ id: r.id, body: r.body, created_at: r.created_at, name: pr?.display_name ?? t("Fanatik") });
       }
       setActivity(act);
     }
@@ -112,12 +115,12 @@ export function StatusComposer({ pro, artist }: { pro: boolean; artist: { id: st
         </span>
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 font-bold text-white">
-            Stati 24 è <ProBadge />
+            {t("Stati 24 è")} <ProBadge />
           </p>
-          <p className="text-sm text-zinc-400">Poste yon foto, yon videyo, yon odyo oswa yon tèks ki parèt nan wonn ou sou paj akèy la, tankou sou WhatsApp.</p>
+          <p className="text-sm text-zinc-400">{t("Poste yon foto, yon videyo, yon odyo oswa yon tèks ki parèt nan wonn ou sou paj akèy la, tankou sou WhatsApp.")}</p>
         </div>
         <Link href="/pwofil" className="btn-primary rounded-full px-4 py-2 text-sm">
-          ⭐ Vin Pro
+          {t("Vin Pro")}
         </Link>
       </section>
     );
@@ -187,10 +190,10 @@ export function StatusComposer({ pro, artist }: { pro: boolean; artist: { id: st
       setFile(null);
       setSource(null);
       setEdited(null);
-      setMessage("Stati ou pibliye! Li parèt nan wonn ou pou 24 è. 🎉");
+      setMessage(t("Stati ou pibliye! Li parèt nan wonn ou pou 24 è."));
       await refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Stati a pa pibliye. Eseye ankò.");
+      setError(e instanceof Error ? e.message : t("Stati a pa pibliye. Eseye ankò."));
     } finally {
       setBusy(false);
     }
@@ -209,12 +212,12 @@ export function StatusComposer({ pro, artist }: { pro: boolean; artist: { id: st
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-bold text-white">
-            📸 Stati 24 è <ProBadge />
+            {t("Stati 24 è")} <ProBadge />
           </h2>
-          <p className="text-sm text-zinc-400">Fanatik ou yo wè l lè yo klike sou wonn ou. Li disparèt apre 24 è.</p>
+          <p className="text-sm text-zinc-400">{t("Fanatik ou yo wè l lè yo klike sou wonn ou. Li disparèt apre 24 è.")}</p>
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${left > 0 ? "bg-emerald-500/15 text-emerald-300" : "bg-red-500/15 text-red-300"}`}>
-          {used}/{STATUSES_PER_DAY} jodi a
+          {t("{used}/{max} jodi a", { used, max: STATUSES_PER_DAY })}
         </span>
       </div>
 
@@ -239,7 +242,7 @@ export function StatusComposer({ pro, artist }: { pro: boolean; artist: { id: st
             <span className="block text-lg" aria-hidden>
               {k.icon}
             </span>
-            {k.label}
+            {t(k.label)}
           </button>
         ))}
       </div>
@@ -253,7 +256,7 @@ export function StatusComposer({ pro, artist }: { pro: boolean; artist: { id: st
                 onChange={(e) => setBody(e.target.value.slice(0, STATUS_TEXT_MAX))}
                 disabled={busy}
                 rows={3}
-                placeholder="Sa k ap pase jodi a?"
+                placeholder={t("Sa k ap pase jodi a?")}
                 className={`w-full resize-none bg-transparent text-center text-2xl text-white placeholder:text-white/60 outline-none ${statusFontClass(font)}`}
               />
             </div>
@@ -281,7 +284,7 @@ export function StatusComposer({ pro, artist }: { pro: boolean; artist: { id: st
                   onClick={() => setBg(c)}
                   className={`h-8 w-8 rounded-full ring-2 transition ${bg === c ? "ring-white" : "ring-white/15"}`}
                   style={{ background: c }}
-                  aria-label={`Koulè ${c}`}
+                  aria-label={t("Koulè {c}", { c })}
                 />
               ))}
               <span className="ml-auto text-xs text-zinc-500">
@@ -320,8 +323,8 @@ export function StatusComposer({ pro, artist }: { pro: boolean; artist: { id: st
               ) : (
                 <>
                   <span className="text-3xl">{KINDS.find((k) => k.key === kind)?.icon}</span>
-                  <span className="mt-1 text-sm text-zinc-300">Klike pou chwazi {kind === "image" ? "yon foto" : kind === "video" ? "yon ti videyo" : "yon odyo"}</span>
-                  <span className="text-xs text-zinc-500">Maks 30 MB</span>
+                  <span className="mt-1 text-sm text-zinc-300">Klike pou chwazi {kind === "image" ? t("yon foto") : kind === "video" ? t("yon ti videyo") : t("yon odyo")}</span>
+                  <span className="text-xs text-zinc-500">{t("Maks 30 MB")}</span>
                 </>
               )}
               <input
@@ -336,19 +339,19 @@ export function StatusComposer({ pro, artist }: { pro: boolean; artist: { id: st
             </label>
             {source && edited && !busy && (
               <button type="button" onClick={() => setEditing(true)} className="text-sm font-semibold text-citron-300 hover:text-citron-200">
-                ✏️ Modifye ankò (stickers, lejand, santraj{kind === "video" ? ", longè" : ""})
+                {kind === "video" ? t("Modifye ankò (stickers, lejand, santraj, longè)") : t("Modifye ankò (stickers, lejand, santraj)")}
               </button>
             )}
             {edited?.trimStart != null && edited.trimEnd != null && (
               <p className="text-xs text-zinc-400">
-                ✂️ Videyo a ap jwe de {edited.trimStart.toFixed(1)} s rive {edited.trimEnd.toFixed(1)} s
+                {t("Videyo a ap jwe de {a} s rive {b} s", { a: edited.trimStart.toFixed(1), b: edited.trimEnd.toFixed(1) })}
               </p>
             )}
             <input
               value={body}
               onChange={(e) => setBody(e.target.value.slice(0, 200))}
               disabled={busy}
-              placeholder="Yon ti mesaj (opsyonèl)"
+              placeholder={t("Yon ti mesaj (opsyonèl)")}
               className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-white outline-none focus:border-citron-400"
             />
           </>
@@ -363,7 +366,7 @@ export function StatusComposer({ pro, artist }: { pro: boolean; artist: { id: st
         {message && <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">{message}</p>}
 
         <button type="button" onClick={publish} disabled={busy || left === 0} className="btn-primary w-full rounded-xl px-4 py-3 disabled:opacity-50">
-          {busy ? (kind === "text" ? "Ap pibliye…" : `Ap voye… ${Math.round(progress * 100)}%`) : left === 0 ? "Ou rive nan 5 stati jodi a" : "📸 Pibliye stati a"}
+          {busy ? (kind === "text" ? t("Ap pibliye…") : `Ap voye… ${Math.round(progress * 100)}%`) : left === 0 ? t("Ou rive nan 5 stati jodi a") : t("Pibliye stati a")}
         </button>
       </div>
 
@@ -373,7 +376,7 @@ export function StatusComposer({ pro, artist }: { pro: boolean; artist: { id: st
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-white">Stati ou yo ({live.length})</p>
             <button type="button" onClick={() => setViewing(true)} className="text-sm font-semibold text-citron-300 hover:text-citron-200">
-              ▶ Gade yo
+              {t("Gade yo")}
             </button>
           </div>
           <ul className="mt-3 space-y-2">
@@ -395,13 +398,13 @@ export function StatusComposer({ pro, artist }: { pro: boolean; artist: { id: st
                   )}
                 </span>
                 <div className="min-w-0 flex-1 text-sm">
-                  <p className="truncate text-white">{s.body || KIND_LABEL[s.kind]}</p>
+                  <p className="truncate text-white">{s.body || t(KIND_LABEL[s.kind])}</p>
                   <p className="text-xs text-zinc-500">
-                    {KIND_LABEL[s.kind]} · {timeAgo(s.created_at)} · 👁 {views[s.id] ?? 0} · ❤️ {activity[s.id]?.likes ?? 0} · 💬 {activity[s.id]?.replies.length ?? 0}
+                    {t(KIND_LABEL[s.kind])} · {timeAgo(s.created_at, undefined, t)} · {t("{n} vi", { n: views[s.id] ?? 0 })} · {t("{n} like", { n: activity[s.id]?.likes ?? 0 })} · {t("{n} repons", { n: activity[s.id]?.replies.length ?? 0 })}
                   </p>
                   {(activity[s.id]?.replies.length ?? 0) > 0 && (
                     <details className="mt-1">
-                      <summary className="cursor-pointer text-xs font-semibold text-citron-300">Wè repons yo</summary>
+                      <summary className="cursor-pointer text-xs font-semibold text-citron-300">{t("Wè repons yo")}</summary>
                       <ul className="mt-1 space-y-1">
                         {activity[s.id].replies.map((r) => (
                           <li key={r.id} className="rounded-lg bg-zinc-900 px-2 py-1 text-xs text-zinc-300">
@@ -413,7 +416,7 @@ export function StatusComposer({ pro, artist }: { pro: boolean; artist: { id: st
                   )}
                 </div>
                 <button type="button" onClick={() => remove(s)} className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-300 hover:bg-red-500/10">
-                  ✕ Efase
+                  {t("Efase")}
                 </button>
               </li>
             ))}

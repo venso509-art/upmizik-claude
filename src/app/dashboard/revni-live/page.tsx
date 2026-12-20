@@ -6,8 +6,12 @@ import { DashboardTabs } from "@/components/dashboard/DashboardTabs";
 import { formatHTG } from "@/lib/donations";
 import { formatCount, liveDuration } from "@/lib/live";
 import { LiveThanks, type Gifter } from "@/components/live/LiveThanks";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Revni live | UpMizik" };
+export function generateMetadata(): Metadata {
+  const t = getT();
+  return { title: `${t("Revni live")} | UpMizik` };
+}
 export const dynamic = "force-dynamic";
 
 type HistoryRow = {
@@ -42,6 +46,7 @@ function Tile({ icon, label, value, hint }: { icon: string; label: string; value
 
 // Revni live yo, apa revni mizik ak don yo: total, ak istwa chak live (blòk ki dewoule)
 export default async function LiveRevenuePage({ searchParams }: { searchParams: { live?: string } }) {
+  const t = getT();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
@@ -84,25 +89,25 @@ export default async function LiveRevenuePage({ searchParams }: { searchParams: 
       <DashboardTabs />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">🔴 Revni live</h1>
-          <p className="mt-1 text-zinc-400">Kado ou resevwa nan live ou yo. Ou touche {pct}% chak kado; lajan an antre nan balans retrè ou (💰 Finans).</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white">{t("Revni live")}</h1>
+          <p className="mt-1 text-zinc-400">{t("Kado ou resevwa nan live ou yo. Ou touche {pct}% chak kado; lajan an antre nan balans retrè ou (Finans).", { pct })}</p>
         </div>
         <Link href="/live/nouvo" className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-500">
-          🔴 Kòmanse yon live
+          {t("Kòmanse yon live")}
         </Link>
       </div>
 
       <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile icon="🎬" label="Live yo" value={totals.lives.toLocaleString("fr-HT")} />
-        <Tile icon="🎁" label="Kado resevwa" value={formatCount(totals.gifts)} hint={`❤️ ${formatCount(totals.likes)} like an tou`} />
-        <Tile icon="🪙" label="Valè kado yo" value={formatHTG(totals.giftHtg)} />
-        <Tile icon="💰" label={`Sa ou touche (${pct}%)`} value={formatHTG(totals.mine)} hint="Disponib pou retrè apre mwa a fini" />
+        <Tile icon="🎬" label={t("Live yo")} value={totals.lives.toLocaleString("fr-HT")} />
+        <Tile icon="🎁" label={t("Kado resevwa")} value={formatCount(totals.gifts)} hint={t("{n} like an tou", { n: formatCount(totals.likes) })} />
+        <Tile icon="🪙" label={t("Valè kado yo")} value={formatHTG(totals.giftHtg)} />
+        <Tile icon="💰" label={t("Sa ou touche ({pct}%)", { pct })} value={formatHTG(totals.mine)} hint={t("Disponib pou retrè apre mwa a fini")} />
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-bold text-white">Istwa live yo</h2>
+        <h2 className="text-xl font-bold text-white">{t("Istwa live yo")}</h2>
         {history.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-dashed border-zinc-800 p-10 text-center text-zinc-400">Ou poko fè live. Premye a ka kòmanse kounye a! 🎤</p>
+          <p className="mt-4 rounded-2xl border border-dashed border-zinc-800 p-10 text-center text-zinc-400">{t("Ou poko fè live. Premye a ka kòmanse kounye a!")}</p>
         ) : (
           <ul className="mt-4 space-y-3">
             {history.map((l) => {
@@ -113,10 +118,10 @@ export default async function LiveRevenuePage({ searchParams }: { searchParams: 
                   <details open={l.live_id === openId} className="group rounded-2xl border border-zinc-800 bg-zinc-900/50 open:border-red-500/40">
                     <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 p-4">
                       <span className={`rounded-md px-2 py-0.5 text-xs font-black ${l.status === "live" ? "bg-red-600 text-white" : "bg-zinc-800 text-zinc-300"}`}>
-                        {l.status === "live" ? "LIVE" : l.status === "stopped" ? "KANPE" : "FINI"}
+                        {l.status === "live" ? "LIVE" : l.status === "stopped" ? t("KANPE") : "FINI"}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold text-white">{l.title ?? "Live san tit"}</span>
+                        <span className="block truncate font-semibold text-white">{l.title ?? t("Live san tit")}</span>
                         <span className="text-xs text-zinc-500">
                           {when(l.started_at)} · {liveDuration(l.started_at, l.ended_at)}
                         </span>
@@ -129,19 +134,19 @@ export default async function LiveRevenuePage({ searchParams }: { searchParams: 
                     <div className="border-t border-zinc-800 p-4">
                       <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                         <p className="rounded-xl bg-zinc-950/70 p-3">
-                          <span className="block text-xs text-zinc-500">👥 Moun ki pase gade</span>
+                          <span className="block text-xs text-zinc-500">{t("Moun ki pase gade")}</span>
                           <span className="font-bold text-white">{formatCount(Math.max(viewsByLive.get(l.live_id) ?? 0, l.viewers))}</span>
                         </p>
                         <p className="rounded-xl bg-zinc-950/70 p-3">
-                          <span className="block text-xs text-zinc-500">👁 Plis moun an menm tan</span>
+                          <span className="block text-xs text-zinc-500">{t("Plis moun an menm tan")}</span>
                           <span className="font-bold text-white">{formatCount(l.peak_viewers)}</span>
                         </p>
                         <p className="rounded-xl bg-zinc-950/70 p-3">
-                          <span className="block text-xs text-zinc-500">❤️ Like</span>
+                          <span className="block text-xs text-zinc-500">{t("Like")}</span>
                           <span className="font-bold text-white">{formatCount(Number(l.likes))}</span>
                         </p>
                         <p className="rounded-xl bg-zinc-950/70 p-3">
-                          <span className="block text-xs text-zinc-500">🎁 Kado ({formatCount(l.gift_credits)} kredi)</span>
+                          <span className="block text-xs text-zinc-500">{t("Kado ({n} kredi)", { n: formatCount(l.gift_credits) })}</span>
                           <span className="font-bold text-white">{formatHTG(l.gift_htg)}</span>
                         </p>
                       </div>
@@ -150,17 +155,17 @@ export default async function LiveRevenuePage({ searchParams }: { searchParams: 
                           {gifts.map((g) => (
                             <li key={g.gift_id} className="rounded-full bg-zinc-950/70 px-3 py-1.5 text-sm text-zinc-200">
                               {g.emoji} {g.name} <span className="font-bold text-white">x{Number(g.quantity)}</span>{" "}
-                              <span className="text-xs text-zinc-500">({Number(g.senders)} moun)</span>
+                              <span className="text-xs text-zinc-500">({t("{n} moun", { n: Number(g.senders) })})</span>
                             </li>
                           ))}
                         </ul>
                       )}
                       <p className="mt-4 text-sm text-zinc-300">
-                        💰 Ou touche <span className="font-bold text-emerald-300">{formatHTG(l.artist_htg)}</span> ({pct}% de {formatHTG(l.gift_htg)})
+                        {t("Ou touche")} <span className="font-bold text-emerald-300">{formatHTG(l.artist_htg)}</span> ({t("{pct}% de {total}", { pct, total: formatHTG(l.gift_htg) })})
                       </p>
                       {giftersByLive.has(l.live_id) && (
                         <div className="mt-5">
-                          <h3 className="mb-2 text-sm font-bold text-white">🎁 Moun ki voye kado</h3>
+                          <h3 className="mb-2 text-sm font-bold text-white">{t("Moun ki voye kado")}</h3>
                           <LiveThanks liveId={l.live_id} gifters={giftersByLive.get(l.live_id) ?? []} nextLiveAt={nextLiveAt} nextLiveTitle={(next?.next_live_title as string | null) ?? null} />
                         </div>
                       )}

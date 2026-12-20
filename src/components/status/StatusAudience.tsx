@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { timeAgo } from "@/lib/posts";
+import { useT } from "@/components/LangProvider";
 
 export type StatusStat = { views: number; likes: number };
 type Person = { user_id: string; name: string; avatar_url: string | null; verified: boolean; viewed_at: string | null; liked_at: string | null };
@@ -36,6 +37,7 @@ export function StatusAudience({
   stat?: StatusStat;
   onClose: () => void;
 }) {
+  const { t } = useT();
   const [tab, setTab] = useState<"views" | "likes">("views");
   const [people, setPeople] = useState<Person[] | null>(null);
 
@@ -67,16 +69,16 @@ export function StatusAudience({
         className="flex max-h-[72%] w-full flex-col rounded-t-3xl bg-zinc-900/95 pb-[env(safe-area-inset-bottom)] shadow-2xl ring-1 ring-white/10 backdrop-blur-xl motion-safe:animate-fade-up"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
-        aria-label="Moun ki wè stati a"
+        aria-label={t("Moun ki wè stati a")}
       >
-        <button type="button" onClick={onClose} className="mx-auto mt-2.5 h-1.5 w-12 rounded-full bg-white/25" aria-label="Fèmen" />
+        <button type="button" onClick={onClose} className="mx-auto mt-2.5 h-1.5 w-12 rounded-full bg-white/25" aria-label={t("Fèmen")} />
 
         {/* Onglè yo */}
         <div className="mt-3 grid grid-cols-2 gap-1 px-4">
           {(
             [
-              ["views", "👁", "Wè", views],
-              ["likes", "❤️", "Like", likes],
+              ["views", "👁", t("Wè"), views],
+              ["likes", "❤️", t("Like"), likes],
             ] as const
           ).map(([id, icon, label, n]) => (
             <button
@@ -104,7 +106,7 @@ export function StatusAudience({
             </ul>
           ) : list.length === 0 ? (
             <p className="px-6 py-8 text-center text-sm text-white/55">
-              {tab === "views" ? (anon > 0 ? "Sèlman vizitè san kont ki wè l pou kounye a." : "Pèsonn poko wè stati sa a.") : "Pèsonn poko like stati sa a."}
+              {tab === "views" ? (anon > 0 ? t("Sèlman vizitè san kont ki wè l pou kounye a.") : t("Pèsonn poko wè stati sa a.")) : t("Pèsonn poko like stati sa a.")}
             </p>
           ) : (
             <ul>
@@ -120,7 +122,7 @@ export function StatusAudience({
                       {tab === "likes" && p.liked_at ? `Like ${timeAgo(p.liked_at)}` : p.viewed_at ? `Wè l ${timeAgo(p.viewed_at)}` : p.liked_at ? `Like ${timeAgo(p.liked_at)}` : ""}
                     </span>
                   </span>
-                  {tab === "views" && p.liked_at && <span className="text-lg" aria-label="Li like stati a">❤️</span>}
+                  {tab === "views" && p.liked_at && <span className="text-lg" aria-label={t("Li like stati a")}>❤️</span>}
                 </li>
               ))}
             </ul>

@@ -18,6 +18,7 @@ import { formatDuration } from "@/lib/songs";
 import { Field, FormMessage, inputClass } from "@/components/auth/ui";
 import { Portal } from "@/components/Portal";
 import type { ReleaseKind } from "@/lib/releases";
+import { useT } from "@/components/LangProvider";
 
 export type ManagedSong = {
   id: string;
@@ -66,6 +67,7 @@ function Cover({ url }: { url: string | null }) {
 }
 
 export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSong[]; artistId: string; pro?: boolean }) {
+  const { t } = useT();
   const [editing, setEditing] = useState<ManagedSong | null>(null);
   const [deleting, setDeleting] = useState<ManagedSong | null>(null);
   const [error, setError] = useState<string>();
@@ -176,27 +178,27 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
           const { data: { session } } = await supabase.auth.getSession();
           if (!session) throw new Error("Sesyon ou ekspire. Konekte ankò.");
           if (newCover) {
-            setProgress({ label: "Afich la", value: 0 });
+            setProgress({ label: t("Afich la"), value: 0 });
             media.coverPath = await uploadResumable({
               bucket: "covers",
               path: `${artistId}/${crypto.randomUUID()}.jpg`,
               file: newCover,
               contentType: "image/jpeg",
               accessToken: session.access_token,
-              onProgress: (v) => setProgress({ label: "Afich la", value: v * 100 }),
+              onProgress: (v) => setProgress({ label: t("Afich la"), value: v * 100 }),
             });
             uploaded.push({ bucket: "covers", path: media.coverPath });
           }
           if (newAudio) {
             const ext = fileExtension(newAudio);
-            setProgress({ label: "Odyo a", value: 0 });
+            setProgress({ label: t("Odyo a"), value: 0 });
             media.audioPath = await uploadResumable({
               bucket: "audio",
               path: `${artistId}/${crypto.randomUUID()}.${ext}`,
               file: newAudio,
               contentType: AUDIO_TYPES[ext],
               accessToken: session.access_token,
-              onProgress: (v) => setProgress({ label: "Odyo a", value: v * 100 }),
+              onProgress: (v) => setProgress({ label: t("Odyo a"), value: v * 100 }),
             });
             media.durationSeconds = newDuration;
             uploaded.push({ bucket: "audio", path: media.audioPath });
@@ -205,7 +207,7 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
       } catch (err) {
         setProgress(null);
         for (const f of uploaded) await supabase.storage.from(f.bucket).remove([f.path]);
-        return setError(err instanceof Error ? err.message : "Fichye a pa monte. Eseye ankò.");
+        return setError(err instanceof Error ? err.message : t("Fichye a pa monte. Eseye ankò."));
       }
       setProgress(null);
 
@@ -255,38 +257,38 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
               <Link href={`/chante/${s.id}`} className="block truncate font-medium text-white hover:underline">
                 {s.title}
                 {s.archived && (
-                  <span className="ml-2 rounded-full bg-zinc-700 px-2 py-0.5 text-[11px] font-normal text-zinc-300" title="Ekip UpMizik la achive chante sa a: li pa parèt sou sit la">
-                    🗄️ Achive
+                  <span className="ml-2 rounded-full bg-zinc-700 px-2 py-0.5 text-[11px] font-normal text-zinc-300" title={t("Ekip UpMizik la achive chante sa a: li pa parèt sou sit la")}>
+                    {t("Achive")}
                   </span>
                 )}
               </Link>
               <p className="truncate text-xs text-zinc-500">
-                {s.genre ?? "San jan"} · {formatDuration(s.durationSeconds)} ·{" "}
+                {s.genre ?? t("San jan")} · {formatDuration(s.durationSeconds)} ·{" "}
                 {new Date(s.createdAt).toLocaleDateString("fr-HT", { day: "numeric", month: "short", year: "numeric" })}
               </p>
             </div>
             <div className="hidden w-16 text-right sm:block">
               <p className="font-semibold tabular-nums text-white">{s.plays.toLocaleString("fr-HT")}</p>
-              <p className="text-xs text-zinc-500">ekout</p>
+              <p className="text-xs text-zinc-500">{t("ekout")}</p>
             </div>
             <div className="hidden w-16 text-right sm:block">
               <p className="font-semibold tabular-nums text-white">{s.comments.toLocaleString("fr-HT")}</p>
-              <p className="text-xs text-zinc-500">kòmantè</p>
+              <p className="text-xs text-zinc-500">{t("kòmantè")}</p>
             </div>
             <div className="flex gap-1">
               <button
                 onClick={() => openEdit(s)}
                 className="rounded-lg px-3 py-2 text-sm text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
-                aria-label={`Modifye ${s.title}`}
+                aria-label={t("Modifye {title}", { title: s.title })}
               >
-                ✏️ <span className="hidden md:inline">Modifye</span>
+                ✏️ <span className="hidden md:inline">{t("Modifye")}</span>
               </button>
               <button
                 onClick={() => setDeleting(s)}
                 className="rounded-lg px-3 py-2 text-sm text-zinc-300 transition hover:bg-red-950/60 hover:text-red-300"
-                aria-label={`Efase ${s.title}`}
+                aria-label={t("Efase {title}", { title: s.title })}
               >
-                🗑️ <span className="hidden md:inline">Efase</span>
+                🗑️ <span className="hidden md:inline">{t("Efase")}</span>
               </button>
             </div>
           </li>
@@ -295,7 +297,7 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
 
       {editing && (
         <Modal onClose={close}>
-          <h3 className="text-lg font-bold text-white">Modifye chante a</h3>
+          <h3 className="text-lg font-bold text-white">{t("Modifye chante a")}</h3>
           <form onSubmit={handleEdit} className="mt-5 space-y-4">
             {/* ===== FICHYE YO: afich + odyo ===== */}
             <div className="grid grid-cols-2 gap-3">
@@ -309,13 +311,13 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
                     <span className="flex h-full items-center justify-center text-4xl">🎵</span>
                   )}
                   {newCover && (
-                    <span className="absolute left-2 top-2 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-black uppercase text-zinc-950">Nouvo ✓</span>
+                    <span className="absolute left-2 top-2 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-black uppercase text-zinc-950">{t("Nouvo")}</span>
                   )}
                 </div>
                 <label
                   className={`mt-2 flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] px-2 py-2 text-xs font-semibold text-white ring-1 ring-white/10 transition hover:bg-white/10 ${pending ? "pointer-events-none opacity-50" : ""}`}
                 >
-                  🖼️ {newCover ? "Chwazi yon lòt" : "Chanje afich la"}
+                  🖼️ {newCover ? t("Chwazi yon lòt") : t("Chanje afich la")}
                   <input
                     type="file"
                     accept=".jpg,.jpeg,.png,.webp"
@@ -328,7 +330,7 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
                 </label>
                 {newCover && (
                   <button type="button" onClick={() => setNewCover(null)} className="mt-1 w-full text-center text-[11px] text-zinc-500 hover:text-white">
-                    Kenbe ansyen an
+                    {t("Kenbe ansyen an")}
                   </button>
                 )}
               </div>
@@ -341,12 +343,12 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
                     <>
                       <span className="mt-2 w-full truncate text-xs font-bold text-white">{newAudio.name}</span>
                       <span className="text-[11px] text-emerald-300">
-                        Nouvo ✓ · {formatDuration(newDuration)} · {(newAudio.size / 1024 / 1024).toFixed(1)} MB
+                        {t("Nouvo")} · {formatDuration(newDuration)} · {(newAudio.size / 1024 / 1024).toFixed(1)} MB
                       </span>
                     </>
                   ) : (
                     <>
-                      <span className="mt-2 text-xs font-bold text-white">Odyo aktyèl la</span>
+                      <span className="mt-2 text-xs font-bold text-white">{t("Odyo aktyèl la")}</span>
                       <span className="text-[11px] text-zinc-400">{formatDuration(editing.durationSeconds)}</span>
                     </>
                   )}
@@ -354,7 +356,7 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
                 <label
                   className={`mt-2 flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] px-2 py-2 text-xs font-semibold text-white ring-1 ring-white/10 transition hover:bg-white/10 ${pending ? "pointer-events-none opacity-50" : ""}`}
                 >
-                  🎧 {newAudio ? "Chwazi yon lòt" : "Chanje odyo a"}
+                  🎧 {newAudio ? t("Chwazi yon lòt") : t("Chanje odyo a")}
                   <input
                     type="file"
                     accept=".mp3,.m4a,.wav,.ogg,.flac"
@@ -374,7 +376,7 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
                     }}
                     className="mt-1 w-full text-center text-[11px] text-zinc-500 hover:text-white"
                   >
-                    Kenbe ansyen an
+                    {t("Kenbe ansyen an")}
                   </button>
                 )}
               </div>
@@ -382,7 +384,7 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
             {progress && (
               <div className="rounded-xl bg-zinc-950 p-3">
                 <p className="text-xs text-zinc-300">
-                  ⬆️ {progress.label} ap monte… {Math.round(progress.value)}%
+                  {t("{label} ap monte… {n}%", { label: progress.label, n: Math.round(progress.value) })}
                 </p>
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-800">
                   <div className="h-full rounded-full bg-citron-400 transition-[width]" style={{ width: `${progress.value}%` }} />
@@ -390,14 +392,14 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
               </div>
             )}
 
-            <Field label="Tit">
+            <Field label={t("Tit")}>
               <input name="title" defaultValue={editing.title} required maxLength={200} className={inputClass} />
             </Field>
-            <Field label="Jan mizik">
-              <GenreSelect defaultValue={editing.genre} emptyLabel="San jan" />
+            <Field label={t("Jan mizik")}>
+              <GenreSelect defaultValue={editing.genre} emptyLabel={t("San jan")} />
             </Field>
-            <Field label="▶ Lyen YouTube (opsyonèl)">
-              <input name="youtube_url" defaultValue={editing.youtubeUrl ?? ""} placeholder="Lyen videyo klip la" className={inputClass} />
+            <Field label={t("Lyen YouTube (opsyonèl)")}>
+              <input name="youtube_url" defaultValue={editing.youtubeUrl ?? ""} placeholder={t("Lyen videyo klip la")} className={inputClass} />
             </Field>
             <FeatNamesInput value={featNames} onChange={setFeatNames} disabled={pending} />
             {priceLoaded && <SalePriceInput value={price} onChange={setPrice} disabled={pending} />}
@@ -408,19 +410,19 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
                 <SplitsEditor splits={splits} onChange={setSplits} disabled={pending} reserved={featuringTotal(featuring)} max={maxSplits(pro)} />
               </>
             ) : (
-              <p className="rounded-xl border border-zinc-800 p-4 text-sm text-zinc-500">Ap chaje featuring ak pataj royalties yo...</p>
+              <p className="rounded-xl border border-zinc-800 p-4 text-sm text-zinc-500">{t("Ap chaje featuring ak pataj royalties yo...")}</p>
             )}
             <FormMessage error={error} />
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={close} className="rounded-lg px-4 py-2.5 text-zinc-300 hover:text-white">
-                Anile
+                {t("Anile")}
               </button>
               <button
                 type="submit"
                 disabled={pending || !splits || !featuring || sharesOver}
                 className="rounded-lg btn-primary px-4 py-2.5 font-semibold disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {pending ? "Ap sove..." : sharesOver ? "⛔ Depase 100%" : "Sove"}
+                {pending ? t("Ap sove...") : sharesOver ? t("Depase 100%") : t("Sove")}
               </button>
             </div>
           </form>
@@ -431,7 +433,7 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
       {cropFile && (
         <ImageCropper
           file={cropFile}
-          options={{ aspect: 1, outputWidth: 1000, title: "✂️ Koupe nouvo afich la" }}
+          options={{ aspect: 1, outputWidth: 1000, title: t("Koupe nouvo afich la") }}
           onDone={(f) => {
             setNewCover(f);
             setCropFile(null);
@@ -445,21 +447,21 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
           <p className="text-4xl">🗑️</p>
           <h3 className="mt-3 text-lg font-bold text-white">Efase &laquo; {deleting.title} &raquo;?</h3>
           <p className="mt-2 text-sm text-zinc-400">
-            Chante a ak fichye li yo ap efase nèt. Ou p ap ka retounen sou desizyon sa a.
+            {t("Chante a ak fichye li yo ap efase nèt. Ou p ap ka retounen sou desizyon sa a.")}
           </p>
           <div className="mt-4">
             <FormMessage error={error} />
           </div>
           <div className="mt-4 flex justify-end gap-2">
             <button type="button" onClick={close} className="rounded-lg px-4 py-2.5 text-zinc-300 hover:text-white">
-              Anile
+              {t("Anile")}
             </button>
             <button
               onClick={handleDelete}
               disabled={pending}
               className="rounded-lg bg-red-600 px-4 py-2.5 font-semibold text-white transition hover:bg-red-500 disabled:opacity-60"
             >
-              {pending ? "Ap efase..." : "Wi, efase l"}
+              {pending ? t("Ap efase...") : t("Wi, efase l")}
             </button>
           </div>
         </Modal>

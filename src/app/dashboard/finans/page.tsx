@@ -18,8 +18,12 @@ import { PinForm } from "@/components/finance/PinForm";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getSettings } from "@/lib/settings-server";
 import { monthlyFeeHtg } from "@/lib/settings";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Revni & Finans | UpMizik" };
+export function generateMetadata(): Metadata {
+  const t = getT();
+  return { title: `${t("Revni & Finans")} | UpMizik` };
+}
 
 // Kado fanatik yo voye sou mizik la ak kredi (my_song_gifts)
 type GiftRow = {
@@ -94,6 +98,7 @@ function Panel({ title, subtitle, children }: { title: string; subtitle?: string
 }
 
 export default async function FinancePage() {
+  const t = getT();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
@@ -132,14 +137,14 @@ export default async function FinancePage() {
     disabledReason = balance.eligibleFrom
       ? `Ou ka kòmanse mande retrè apati ${formatDate(balance.eligibleFrom)} (${PAYOUT_WAIT_MONTHS} mwa apre kont ou apwouve). Lajan ou ap kontinye ogmante jiska lè sa a.`
       : `Ou ka mande retrè ${PAYOUT_WAIT_MONTHS} mwa apre kont ou apwouve.`;
-  else if (!hasPin) disabledReason = "Kreye PIN retrè ou anba a anvan ou mande yon retrè.";
+  else if (!hasPin) disabledReason = t("Kreye PIN retrè ou anba a anvan ou mande yon retrè.");
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <DashboardTabs />
 
-      <h1 className="text-3xl font-extrabold tracking-tight text-white">💰 Revni & Finans</h1>
-      <p className="mt-1 text-zinc-400">Swiv lajan fanatik ou yo voye ba ou, epi retire l sou MonCash oswa NatCash.</p>
+      <h1 className="text-3xl font-extrabold tracking-tight text-white">{t("Revni & Finans")}</h1>
+      <p className="mt-1 text-zinc-400">{t("Swiv lajan fanatik ou yo voye ba ou, epi retire l sou MonCash oswa NatCash.")}</p>
 
       {/* ===== RÈG YO ===== */}
       <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5">
@@ -158,51 +163,51 @@ export default async function FinancePage() {
           </span>
         </div>
         <ul className="mt-4 grid gap-2 text-sm text-zinc-400 sm:grid-cols-2">
-          <li>💝 Chak don valide: {ARTIST_SHARE_PERCENT}% pataje ant ou menm ak moun ou bay royalties sou chante a.</li>
+          <li>{t("Chak don valide: {n}% pataje ant ou menm ak moun ou bay royalties sou chante a.", { n: ARTIST_SHARE_PERCENT })}</li>
           {settings.monthlyFeeUsd > 0 && (
             <li>
-              📅 Chak mwa ou touche: {formatUSD(settings.monthlyFeeUsd)} ({formatHTG(monthlyFeeHtg(settings))}) frè platfòm. Mwa ou pa touche, ou pa peye anyen.
+              {t("Chak mwa ou touche: {usd} ({htg}) frè platfòm. Mwa ou pa touche, ou pa peye anyen.", { usd: formatUSD(settings.monthlyFeeUsd), htg: formatHTG(monthlyFeeHtg(settings)) })}
             </li>
           )}
-          <li>🗓️ Lajan yon mwa vin disponib depi mwa a fini.</li>
-          <li>⏳ Premye retrè posib {PAYOUT_WAIT_MONTHS} mwa apre kont ou apwouve. Apre sa, nenpòt ki lè.</li>
+          <li>{t("Lajan yon mwa vin disponib depi mwa a fini.")}</li>
+          <li>{t("Premye retrè posib {n} mwa apre kont ou apwouve. Apre sa, nenpòt ki lè.", { n: PAYOUT_WAIT_MONTHS })}</li>
         </ul>
       </section>
 
       {/* ===== BALANS ===== */}
       <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <MoneyCard label="💵 Balans disponib" value={balance.availableHtg} hint="Sa ou ka retire kounye a" highlight />
-        <MoneyCard label="🗓️ Mwa sa a" value={balance.currentMonthHtg} hint="Ap disponib depi mwa a fini" />
-        <MoneyCard label="📈 Total touche" value={balance.earnedHtg} hint={`${balance.donationCount} don valide (pa w apre splits)`} />
+        <MoneyCard label={t("Balans disponib")} value={balance.availableHtg} hint={t("Sa ou ka retire kounye a")} highlight />
+        <MoneyCard label={t("Mwa sa a")} value={balance.currentMonthHtg} hint={t("Ap disponib depi mwa a fini")} />
+        <MoneyCard label={t("Total touche")} value={balance.earnedHtg} hint={t("{n} don valide (pa w apre splits)", { n: balance.donationCount })} />
         {(settings.monthlyFeeUsd > 0 || balance.feesHtg > 0) && (
-          <MoneyCard label="📅 Frè mansyèl yo" value={balance.feesHtg} hint={`${formatUSD(settings.monthlyFeeUsd)} pou chak mwa ou te touche`} />
+          <MoneyCard label={t("Frè mansyèl yo")} value={balance.feesHtg} hint={t("{usd} pou chak mwa ou te touche", { usd: formatUSD(settings.monthlyFeeUsd) })} />
         )}
-        <MoneyCard label="✅ Deja peye" value={balance.paidHtg} />
-        <MoneyCard label="⏳ Retrè an atant" value={balance.pendingHtg} />
+        <MoneyCard label={t("Deja peye")} value={balance.paidHtg} />
+        <MoneyCard label={t("Retrè an atant")} value={balance.pendingHtg} />
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="space-y-6">
           {/* ===== PIN ===== */}
-          <Panel title="🔐 PIN retrè" subtitle="Ou bezwen l pou konfime chak retrè.">
+          <Panel title={t("PIN retrè")} subtitle={t("Ou bezwen l pou konfime chak retrè.")}>
             {priv?.pin_locked_until && new Date(priv.pin_locked_until) > new Date() && (
               <p className="mb-4 rounded-lg border border-red-900 bg-red-950/50 px-4 py-3 text-sm text-red-300">
-                Twòp move PIN. Retrè yo bloke jiska {new Date(priv.pin_locked_until).toLocaleTimeString("fr-HT", { hour: "2-digit", minute: "2-digit", timeZone: "America/Port-au-Prince" })}.
+                {t("Twòp move PIN. Retrè yo bloke jiska {time}.", { time: new Date(priv.pin_locked_until).toLocaleTimeString("fr-HT", { hour: "2-digit", minute: "2-digit", timeZone: "America/Port-au-Prince" }) })}
               </p>
             )}
             <PinForm hasPin={hasPin} />
           </Panel>
 
           {/* ===== FÒM RETRÈ ===== */}
-          <Panel title="Mande yon retrè" subtitle="Lajan an ap voye sou nimewo MonCash oswa NatCash ou.">
+          <Panel title={t("Mande yon retrè")} subtitle={t("Lajan an ap voye sou nimewo MonCash oswa NatCash ou.")}>
             <PayoutForm availableHtg={balance.availableHtg} disabledReason={disabledReason} defaultPhone={priv?.phone} />
           </Panel>
         </div>
 
         {/* ===== ISTWA RETRÈ ===== */}
-        <Panel title="Demann retrè ou yo">
+        <Panel title={t("Demann retrè ou yo")}>
           {payouts.length === 0 ? (
-            <p className="py-8 text-center text-sm text-zinc-500">Ou poko mande okenn retrè.</p>
+            <p className="py-8 text-center text-sm text-zinc-500">{t("Ou poko mande okenn retrè.")}</p>
           ) : (
             <ul className="divide-y divide-zinc-800">
               {payouts.map((p) => (
@@ -225,23 +230,23 @@ export default async function FinancePage() {
 
       {/* ===== ISTWA DON ===== */}
       <div className="mt-6 space-y-6">
-        <Panel title="Istwa don ou resevwa" subtitle="Sèlman don ekip UpMizik la deja valide.">
+        <Panel title={t("Istwa don ou resevwa")} subtitle={t("Sèlman don ekip UpMizik la deja valide.")}>
           {donations.length === 0 ? (
             <div className="py-10 text-center">
               <p className="text-4xl">💝</p>
-              <p className="mt-3 text-sm text-zinc-400">Ou poko resevwa don. Pataje mizik ou pou fanatik ou yo ka sipòte w!</p>
+              <p className="mt-3 text-sm text-zinc-400">{t("Ou poko resevwa don. Pataje mizik ou pou fanatik ou yo ka sipòte w!")}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-sm">
                 <thead className="text-xs uppercase tracking-wider text-zinc-500">
                   <tr className="border-b border-zinc-800">
-                    <th className="py-2 pr-3 font-medium">Dat</th>
-                    <th className="py-2 pr-3 font-medium">Donatè</th>
-                    <th className="py-2 pr-3 font-medium">Chante</th>
-                    <th className="py-2 pr-3 text-right font-medium">Montan</th>
-                    <th className="py-2 pr-3 text-right font-medium">Kolaboratè</th>
-                    <th className="py-2 text-right font-medium">Pa w</th>
+                    <th className="py-2 pr-3 font-medium">{t("Dat")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("Donatè")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("Chante")}</th>
+                    <th className="py-2 pr-3 text-right font-medium">{t("Montan")}</th>
+                    <th className="py-2 pr-3 text-right font-medium">{t("Kolaboratè")}</th>
+                    <th className="py-2 text-right font-medium">{t("Pa w")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/70">
@@ -249,7 +254,7 @@ export default async function FinancePage() {
                     <tr key={d.id} className="align-top">
                       <td className="py-3 pr-3 text-zinc-400">{formatDate(d.received_at)}</td>
                       <td className="py-3 pr-3">
-                        <p className="text-white">{d.donor_name ?? "Anonim"}</p>
+                        <p className="text-white">{d.donor_name ?? t("Anonim")}</p>
                         {d.message && <p className="mt-0.5 max-w-xs text-xs italic text-zinc-500">« {d.message} »</p>}
                       </td>
                       <td className="py-3 pr-3 text-zinc-300">{d.song_title ?? "—"}</td>
@@ -270,17 +275,17 @@ export default async function FinancePage() {
         </Panel>
 
         {sales.length > 0 && (
-          <Panel title="🛒 Mizik ou vann" subtitle="Fanatik yo achte yo ak kredi. Pa w la deja nan balans ou.">
+          <Panel title={t("Mizik ou vann")} subtitle={t("Fanatik yo achte yo ak kredi. Pa w la deja nan balans ou.")}>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-sm">
                 <thead className="text-xs uppercase tracking-wider text-zinc-500">
                   <tr className="border-b border-zinc-800">
-                    <th className="py-2 pr-3 font-medium">Dat</th>
-                    <th className="py-2 pr-3 font-medium">Achtè</th>
+                    <th className="py-2 pr-3 font-medium">{t("Dat")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("Achtè")}</th>
                     <th className="py-2 pr-3 font-medium">Mizik</th>
-                    <th className="py-2 pr-3 text-right font-medium">Pri</th>
-                    <th className="py-2 pr-3 text-right font-medium">Kolaboratè</th>
-                    <th className="py-2 text-right font-medium">Pa w</th>
+                    <th className="py-2 pr-3 text-right font-medium">{t("Pri")}</th>
+                    <th className="py-2 pr-3 text-right font-medium">{t("Kolaboratè")}</th>
+                    <th className="py-2 text-right font-medium">{t("Pa w")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/70">
@@ -289,11 +294,11 @@ export default async function FinancePage() {
                       <td className="py-3 pr-3 text-zinc-400">{formatDate(s.sold_at)}</td>
                       <td className="py-3 pr-3 text-white">{s.buyer_name}</td>
                       <td className="py-3 pr-3 text-zinc-300">
-                        {s.is_release ? "💿 " : "🎵 "}
+                        
                         {s.item_title}
                       </td>
                       <td className="py-3 pr-3 text-right tabular-nums text-zinc-300">
-                        🪙 {s.credits.toLocaleString("fr-HT")}
+                        {t("{n} kredi", { n: s.credits.toLocaleString("fr-HT") })}
                         <span className="block text-xs text-zinc-500">{formatHTG(Number(s.amount_htg))}</span>
                       </td>
                       <td className="py-3 pr-3 text-right tabular-nums text-zinc-400">
@@ -308,23 +313,23 @@ export default async function FinancePage() {
           </Panel>
         )}
 
-        <Panel title="🎁 Kado sou mizik ou" subtitle="Fanatik yo voye yo ak kredi pandan y ap koute. Pa w la deja nan balans ou.">
+        <Panel title={t("Kado sou mizik ou")} subtitle={t("Fanatik yo voye yo ak kredi pandan y ap koute. Pa w la deja nan balans ou.")}>
           {gifts.length === 0 ? (
             <div className="py-10 text-center">
               <p className="text-4xl">🎁</p>
-              <p className="mt-3 text-sm text-zinc-400">Ou poko resevwa kado sou mizik ou. Fanatik ki konekte yo ka voye 🌹 🦁 👑 💎 sou chak chante.</p>
+              <p className="mt-3 text-sm text-zinc-400">{t("Ou poko resevwa kado sou mizik ou. Fanatik ki konekte yo ka voye sou chak chante.")}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-sm">
                 <thead className="text-xs uppercase tracking-wider text-zinc-500">
                   <tr className="border-b border-zinc-800">
-                    <th className="py-2 pr-3 font-medium">Dat</th>
-                    <th className="py-2 pr-3 font-medium">Fanatik</th>
-                    <th className="py-2 pr-3 font-medium">Chante</th>
-                    <th className="py-2 pr-3 text-right font-medium">Kado</th>
-                    <th className="py-2 pr-3 text-right font-medium">Kolaboratè</th>
-                    <th className="py-2 text-right font-medium">Pa w</th>
+                    <th className="py-2 pr-3 font-medium">{t("Dat")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("Fanatik")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("Chante")}</th>
+                    <th className="py-2 pr-3 text-right font-medium">{t("Kado")}</th>
+                    <th className="py-2 pr-3 text-right font-medium">{t("Kolaboratè")}</th>
+                    <th className="py-2 text-right font-medium">{t("Pa w")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/70">
@@ -335,7 +340,7 @@ export default async function FinancePage() {
                         <p className="text-white">{g.sender_name}</p>
                         {g.message && <p className="mt-0.5 max-w-xs text-xs italic text-zinc-500">« {g.message} »</p>}
                       </td>
-                      <td className="py-3 pr-3 text-zinc-300">{g.song_title ?? "Pwofil ou"}</td>
+                      <td className="py-3 pr-3 text-zinc-300">{g.song_title ?? t("Pwofil ou")}</td>
                       <td className="py-3 pr-3 text-right tabular-nums text-zinc-300">
                         {g.gift_label} x{g.quantity}
                         <span className="block text-xs text-zinc-500">{formatHTG(Number(g.amount_htg))}</span>

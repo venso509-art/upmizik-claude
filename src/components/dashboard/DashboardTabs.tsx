@@ -1,16 +1,18 @@
 import { NavTabs } from "@/components/NavTabs";
+import { getT } from "@/lib/i18n/server";
 
 export function DashboardTabs() {
+  const t = getT();
   return (
     <div className="mb-8">
       <NavTabs
         tabs={[
-          { href: "/dashboard", label: "📊 Apèsi" },
-          { href: "/dashboard/estatistik", label: "📈 Estatistik" },
-          { href: "/dashboard/revni", label: "💵 Revni mwen" },
-          { href: "/dashboard/finans", label: "💰 Revni & Finans" },
-          { href: "/dashboard/revni-live", label: "🔴 Revni live" },
-          { href: "/dashboard/plan", label: "⭐ Plan mwen" },
+          { href: "/dashboard", label: t("Apèsi") },
+          { href: "/dashboard/estatistik", label: t("Estatistik") },
+          { href: "/dashboard/revni", label: t("Revni mwen") },
+          { href: "/dashboard/finans", label: t("Revni & Finans") },
+          { href: "/dashboard/revni-live", label: t("Revni live") },
+          { href: "/dashboard/plan", label: t("Plan mwen") },
         ]}
       />
     </div>

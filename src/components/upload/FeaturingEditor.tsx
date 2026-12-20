@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { VerifiedCorner } from "@/components/VerifiedCorner";
+import { useT } from "@/components/LangProvider";
 
 export type Featuring = { artistId: string; name: string; avatarUrl: string | null; verified: boolean; percentage: number };
 type Found = { id: string; display_name: string; avatar_url: string | null; is_verified: boolean };
@@ -43,6 +44,7 @@ export function FeaturingEditor({
   otherTotal: number;
   disabled?: boolean;
 }) {
+  const { t } = useT();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Found[]>([]);
   const [searching, setSearching] = useState(false);
@@ -95,8 +97,8 @@ export function FeaturingEditor({
     <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-semibold text-white">🎤 Featuring</p>
-          <p className="text-xs text-zinc-500">Lòt atis UpMizik ki chante avè w. Pousantaj la opsyonèl: si w pa mete youn, ou kenbe tout.</p>
+          <p className="font-semibold text-white">{t("Featuring")}</p>
+          <p className="text-xs text-zinc-500">{t("Lòt atis UpMizik ki chante avè w. Pousantaj la opsyonèl: si w pa mete youn, ou kenbe tout.")}</p>
         </div>
         <span className="shrink-0 rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">
           {value.length}/{MAX_FEATURING}
@@ -114,15 +116,15 @@ export function FeaturingEditor({
             }}
             onFocus={() => setOpen(true)}
             disabled={disabled}
-            placeholder="🔍 Tape non yon atis (egz: Venso)…"
+            placeholder={t("Tape non yon atis (egz: Venso)…")}
             className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-fuchsia-500"
           />
           {open && query.trim() && (
             <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950 p-1 shadow-2xl">
               {searching && results.length === 0 ? (
-                <li className="px-3 py-2 text-sm text-zinc-500">Ap chache…</li>
+                <li className="px-3 py-2 text-sm text-zinc-500">{t("Ap chache…")}</li>
               ) : results.length === 0 ? (
-                <li className="px-3 py-2 text-sm text-zinc-500">Pa gen atis UpMizik ki rele konsa.</li>
+                <li className="px-3 py-2 text-sm text-zinc-500">{t("Pa gen atis UpMizik ki rele konsa.")}</li>
               ) : (
                 results.map((a) => (
                   <li key={a.id}>
@@ -136,7 +138,7 @@ export function FeaturingEditor({
                         {a.display_name}
                         {a.is_verified && <VerifiedBadge />}
                       </span>
-                      <span className="text-xs font-semibold text-citron-300">+ Ajoute</span>
+                      <span className="text-xs font-semibold text-citron-300">{t("+ Ajoute")}</span>
                     </button>
                   </li>
                 ))
@@ -163,7 +165,7 @@ export function FeaturingEditor({
                   onChange={(e) => setPercentage(i, e.target.value)}
                   disabled={disabled}
                   placeholder="0"
-                  aria-label={`Pousantaj ${f.name}`}
+                  aria-label={t("Pousantaj {name}", { name: f.name })}
                   className="w-12 bg-transparent py-1.5 text-right text-sm font-semibold text-white outline-none"
                 />
                 <span className="text-sm text-zinc-400">%</span>
@@ -173,10 +175,10 @@ export function FeaturingEditor({
                 onClick={() => onChange(value.filter((_, j) => j !== i))}
                 disabled={disabled}
                 className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/40 bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-300 transition hover:bg-red-500/20 hover:text-red-200"
-                aria-label={`Retire ${f.name}`}
-                title={`Retire ${f.name}`}
+                aria-label={t("Retire {name}", { name: f.name })}
+                title={t("Retire {name}", { name: f.name })}
               >
-                ✕ <span className="hidden sm:inline">Retire</span>
+                ✕ <span className="hidden sm:inline">{t("Retire")}</span>
               </button>
             </li>
           ))}
@@ -193,7 +195,7 @@ export function FeaturingEditor({
         <div className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs">
           <span className={over ? "font-semibold text-red-400" : "text-zinc-300"}>
             <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-citron-400" />
-            {over ? "Total la depase 100%!" : (
+            {over ? t("Total la depase 100%!") : (
               <>
                 Rete pou ou: <span className="font-bold text-citron-300">{remaining}%</span>
               </>
@@ -201,17 +203,17 @@ export function FeaturingEditor({
           </span>
           <span className="text-zinc-400">
             <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-fuchsia-500" />
-            Featuring: {featTotal}%
+            {t("Featuring: {n}%", { n: featTotal })}
           </span>
           {otherTotal > 0 && (
             <span className="text-zinc-400">
               <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-violet-400/70" />
-              Kolaboratè: {otherTotal}%
+              {t("Kolaboratè: {n}%", { n: otherTotal })}
             </span>
           )}
         </div>
         <p className="mt-2 text-[11px] text-zinc-500">
-          Pousantaj yo se sou 85% &quot;pa atis yo&quot; a. Chak moun peye 15% UpMizik sou pa li, ak $0.99 frè lojistik nan mwa li touche.
+          {t("Pousantaj yo se sou 85% « pa atis yo » a. Chak moun peye 15% UpMizik sou pa li.")}
         </p>
       </div>
     </div>

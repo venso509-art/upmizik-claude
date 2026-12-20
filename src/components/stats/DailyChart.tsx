@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/components/LangProvider";
 
 export type DayPoint = { day: string; realPlays: number; starts: number };
 
@@ -19,6 +20,7 @@ function fmtDay(iso: string, opts: Intl.DateTimeFormatOptions) {
 
 // Graf kolòn: ekout reyèl chak jou (yon sèl seri, kidonk pa gen lejand: tit la nonmen l)
 export function DailyChart({ data }: { data: DayPoint[] }) {
+  const { t } = useT();
   const [hover, setHover] = useState<number | null>(null);
   const max = niceMax(Math.max(...data.map((d) => d.realPlays), 0));
   const total = data.reduce((s, d) => s + d.realPlays, 0);
@@ -29,8 +31,8 @@ export function DailyChart({ data }: { data: DayPoint[] }) {
     return (
       <div className="flex h-56 flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 text-center">
         <p className="text-3xl">📊</p>
-        <p className="mt-2 text-sm text-zinc-400">Poko gen ekout nan peryòd sa a.</p>
-        <p className="text-xs text-zinc-500">Graf la ap ranpli piti piti chak jou.</p>
+        <p className="mt-2 text-sm text-zinc-400">{t("Poko gen ekout nan peryòd sa a.")}</p>
+        <p className="text-xs text-zinc-500">{t("Graf la ap ranpli piti piti chak jou.")}</p>
       </div>
     );
   }
@@ -59,7 +61,7 @@ export function DailyChart({ data }: { data: DayPoint[] }) {
                 onMouseEnter={() => setHover(i)}
                 onFocus={() => setHover(i)}
                 tabIndex={0}
-                aria-label={`${fmtDay(d.day, { day: "numeric", month: "long" })}: ${d.realPlays} ekout reyèl`}
+                aria-label={`${fmtDay(d.day, { day: "numeric", month: "long" })}: ${t("{n} ekout reyèl", { n: d.realPlays })}`}
               >
                 <div
                   className={`w-full max-w-6 rounded-t transition-colors ${hover === i ? "bg-fuchsia-300" : "bg-fuchsia-500"}`}
@@ -78,9 +80,9 @@ export function DailyChart({ data }: { data: DayPoint[] }) {
               <p className="font-semibold text-white">{fmtDay(h.day, { weekday: "long", day: "numeric", month: "long" })}</p>
               <p className="mt-1 text-zinc-300">
                 <span className="mr-1.5 inline-block h-2 w-2 rounded-sm bg-fuchsia-500" />
-                {h.realPlays.toLocaleString("fr-HT")} ekout reyèl
+                {t("{n} ekout reyèl", { n: h.realPlays.toLocaleString("fr-HT") })}
               </p>
-              <p className="text-zinc-400">{h.starts.toLocaleString("fr-HT")} kòmansman</p>
+              <p className="text-zinc-400">{t("{n} kòmansman", { n: h.starts.toLocaleString("fr-HT") })}</p>
             </div>
           )}
         </div>

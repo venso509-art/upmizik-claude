@@ -5,8 +5,12 @@ import { createClient } from "@/lib/supabase/server";
 import { DashboardTabs } from "@/components/dashboard/DashboardTabs";
 import { formatHTG } from "@/lib/donations";
 import { ARTIST_SHARE_PERCENT } from "@/lib/finance";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Revni mwen | UpMizik" };
+export function generateMetadata(): Metadata {
+  const t = getT();
+  return { title: `${t("Revni mwen")} | UpMizik` };
+}
 export const dynamic = "force-dynamic";
 
 type Row = {
@@ -35,6 +39,7 @@ function Tile({ icon, label, value, hint }: { icon: string; label: string; value
 }
 
 export default async function MyRevenuePage() {
+  const t = getT();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
@@ -69,18 +74,18 @@ export default async function MyRevenuePage() {
               </Link>
               <span className="shrink-0 rounded-full bg-citron-400 px-2.5 py-0.5 text-xs font-bold text-zinc-950">{r.my_percentage}%</span>
             </div>
-            {!r.is_owner && <p className="text-xs text-zinc-500">🎤 Chante {r.owner_name}</p>}
+            {!r.is_owner && <p className="text-xs text-zinc-500">{t("Chante {name}", { name: r.owner_name })}</p>}
             <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
               <div>
-                <dt className="text-[11px] text-zinc-500">🎧 Koute</dt>
+                <dt className="text-[11px] text-zinc-500">{t("Koute")}</dt>
                 <dd className="font-semibold text-white">{r.plays.toLocaleString("fr-HT")}</dd>
               </div>
               <div>
-                <dt className="text-[11px] text-zinc-500">💝 Total don</dt>
+                <dt className="text-[11px] text-zinc-500">{t("Total don")}</dt>
                 <dd className="font-semibold text-white">{formatHTG(r.total_htg)}</dd>
               </div>
               <div>
-                <dt className="text-[11px] text-zinc-500">💵 Pa m</dt>
+                <dt className="text-[11px] text-zinc-500">{t("Pa m")}</dt>
                 <dd className="font-bold text-citron-300">{formatHTG(r.my_htg)}</dd>
               </div>
             </dl>
@@ -91,12 +96,12 @@ export default async function MyRevenuePage() {
         <table className="w-full text-left text-sm">
           <thead className="bg-zinc-900/80 text-xs uppercase tracking-wider text-zinc-500">
             <tr>
-              <th className="px-4 py-3">Chante</th>
-              <th className="px-4 py-3 text-right">🎧 Koute</th>
-              <th className="px-4 py-3 text-right">💝 Don</th>
-              <th className="px-4 py-3 text-right">Total rapòte</th>
-              <th className="px-4 py-3 text-right">Pousantaj mwen</th>
-              <th className="px-4 py-3 text-right">💵 Pa m</th>
+              <th className="px-4 py-3">{t("Chante")}</th>
+              <th className="px-4 py-3 text-right">{t("Koute")}</th>
+              <th className="px-4 py-3 text-right">{t("Don")}</th>
+              <th className="px-4 py-3 text-right">{t("Total rapòte")}</th>
+              <th className="px-4 py-3 text-right">{t("Pousantaj mwen")}</th>
+              <th className="px-4 py-3 text-right">{t("Pa m")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-800/70">
@@ -106,7 +111,7 @@ export default async function MyRevenuePage() {
                   <Link href={`/chante/${r.song_id}`} className="font-semibold text-white hover:underline">
                     {r.title}
                   </Link>
-                  {!r.is_owner && <span className="block text-xs text-zinc-500">🎤 Chante {r.owner_name}</span>}
+                  {!r.is_owner && <span className="block text-xs text-zinc-500">{t("Chante {name}", { name: r.owner_name })}</span>}
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums text-zinc-300">{r.plays.toLocaleString("fr-HT")}</td>
                 <td className="px-4 py-3 text-right tabular-nums text-zinc-300">{r.donations_count}</td>
@@ -127,29 +132,29 @@ export default async function MyRevenuePage() {
     <div className="mx-auto max-w-6xl px-4 py-10">
       <DashboardTabs />
 
-      <h1 className="text-3xl font-extrabold tracking-tight text-white">💵 Revni mwen</h1>
-      <p className="mt-1 text-zinc-400">Konbyen chak chante rapòte, ak konbyen ki pou ou, dapre pousantaj ou.</p>
+      <h1 className="text-3xl font-extrabold tracking-tight text-white">{t("Revni mwen")}</h1>
+      <p className="mt-1 text-zinc-400">{t("Konbyen chak chante rapòte, ak konbyen ki pou ou, dapre pousantaj ou.")}</p>
 
       {error ? (
         <p className="mt-8 rounded-2xl border border-red-500/30 bg-red-500/10 p-5 text-sm text-red-300">Revni yo pa chaje: {error.message}</p>
       ) : rows.length === 0 ? (
         <div className="mt-10 rounded-2xl border border-dashed border-zinc-800 px-6 py-16 text-center">
           <p className="text-4xl">🎵</p>
-          <p className="mt-3 font-semibold text-white">Ou poko gen chante</p>
-          <p className="mt-1 text-sm text-zinc-400">Pibliye yon chante, oswa yon lòt atis ka mete w nan featuring.</p>
+          <p className="mt-3 font-semibold text-white">{t("Ou poko gen chante")}</p>
+          <p className="mt-1 text-sm text-zinc-400">{t("Pibliye yon chante, oswa yon lòt atis ka mete w nan featuring.")}</p>
         </div>
       ) : (
         <>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <Tile icon="💵" label="Total pa m" value={formatHTG(myTotal)} hint="Apre 15% UpMizik, avan frè $0.99 pa mwa" />
-            <Tile icon="💝" label="Total chante m yo rapòte" value={formatHTG(songsTotal)} />
-            <Tile icon="🎤" label="Chante" value={`${owned.length} pa m · ${featured.length} featuring`} />
+            <Tile icon="💵" label={t("Total pa m")} value={formatHTG(myTotal)} hint={t("Apre 15% UpMizik")} />
+            <Tile icon="💝" label={t("Total chante m yo rapòte")} value={formatHTG(songsTotal)} />
+            <Tile icon="🎤" label={t("Chante")} value={t("{own} pa m · {feat} featuring", { own: owned.length, feat: featured.length })} />
           </div>
           <p className="mt-3 text-xs text-zinc-500">
-            &quot;Pa m&quot; = pousantaj ou sou {ARTIST_SHARE_PERCENT}% pa atis yo. Frè lojistik $0.99 la retire sou balans ou nan mwa ou touche yo (gade 💰 Revni &amp; Finans).
+            {t("« Pa m » = pousantaj ou sou {n}% pa atis yo.", { n: ARTIST_SHARE_PERCENT })}
           </p>
-          {owned.length > 0 && table(owned, "🎵 Chante ou posede", "Pousantaj ou = sa ki rete apre featuring ak kolaboratè yo.")}
-          {featured.length > 0 && table(featured, "🎤 Chante kote w nan featuring", "Lòt atis mete w sou chante yo, ak pousantaj sa a.")}
+          {owned.length > 0 && table(owned, t("Chante ou posede"), t("Pousantaj ou = sa ki rete apre featuring ak kolaboratè yo."))}
+          {featured.length > 0 && table(featured, t("Chante kote w nan featuring"), t("Lòt atis mete w sou chante yo, ak pousantaj sa a."))}
         </>
       )}
     </div>

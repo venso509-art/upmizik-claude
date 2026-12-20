@@ -17,6 +17,7 @@ import { normalizeUrl } from "@/lib/links";
 import { splitsTotal, validateSplits, type Split } from "@/lib/splits";
 import { maxAudioBytes, maxSplits } from "@/lib/pro";
 import { ImageCropper } from "@/components/media/ImageCropper";
+import { useT } from "@/components/LangProvider";
 
 // 💿 Pibliye yon pwojè konplè (Album, EP, Mixtape, Demo) yon sèl kou:
 // yon sèl pochèt pou tout pwojè a, epi yon kaz pou chak chante (tit, odyo, featuring, royalties).
@@ -70,6 +71,7 @@ function formatMB(bytes: number) {
 }
 
 export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro?: boolean }) {
+  const { t: tr } = useT();
   const maxAudio = maxAudioBytes(pro);
   const router = useRouter();
   const [kind, setKind] = useState<ReleaseKind>("album");
@@ -304,7 +306,7 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
             </Link>
           )}
           <Link href="/dashboard" className="rounded-lg border border-zinc-700 px-4 py-2.5 text-zinc-200 hover:border-zinc-500">
-            Dashboard mwen
+            {tr("Dashboard mwen")}
           </Link>
         </div>
       </div>
@@ -318,7 +320,7 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
       {coverToCrop && (
         <ImageCropper
           file={coverToCrop}
-          options={{ aspect: 1, outputWidth: 1000, title: `✂️ Santre pochèt ${label.label} a` }}
+          options={{ aspect: 1, outputWidth: 1000, title: tr("Santre pochèt {kind} a", { kind: label.label }) }}
           onCancel={() => setCoverToCrop(null)}
           onDone={(f) => {
             setCover(f);
@@ -354,12 +356,12 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
         >
           {coverPreview ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={coverPreview} alt="Apèsi pochèt" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={coverPreview} alt={tr("Apèsi pochèt")} className="absolute inset-0 h-full w-full object-cover" />
           ) : (
             <>
               <span className="text-3xl">🖼️</span>
               <span className="mt-1 px-2 text-xs text-zinc-400">Pochèt {label.label} a</span>
-              <span className="px-2 text-[10px] text-zinc-500">Li parèt sou tout chante yo</span>
+              <span className="px-2 text-[10px] text-zinc-500">{tr("Li parèt sou tout chante yo")}</span>
             </>
           )}
           <input
@@ -374,17 +376,17 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
         </label>
 
         <div className="space-y-4">
-          <Field label={`Non ${label.label} a`}>
+          <Field label={tr("Non {kind} a", { kind: label.label })}>
             <input
               value={projectTitle}
               onChange={(e) => setProjectTitle(e.target.value)}
               disabled={locked}
               maxLength={120}
-              placeholder="Egz: Lakay Mwen"
+              placeholder={tr("Egz: Lakay Mwen")}
               className={inputClass}
             />
           </Field>
-          <Field label="Jan mizik (pou tout chante yo)">
+          <Field label={tr("Jan mizik (pou tout chante yo)")}>
             <GenreSelect disabled={locked} />
           </Field>
         </div>
@@ -397,15 +399,15 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
           onChange={setProjectPrice}
           disabled={locked}
           max={MAX_RELEASE_PRICE}
-          title={`💰 Vann tout ${label.label} a`}
-          hint="Yon sèl pri pou tout chante yo ansanm. Koute a rete gratis; moun ki achte a ka telechaje tout chante yo."
+          title={tr("Vann tout {kind} a", { kind: label.label })}
+          hint={tr("Yon sèl pri pou tout chante yo ansanm. Koute a rete gratis; moun ki achte a ka telechaje tout chante yo.")}
         />
         {projectPrice !== "" && (
           <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
             <input type="checkbox" checked={sellTracks} disabled={locked} onChange={(e) => setSellTracks(e.target.checked)} className="mt-1 h-5 w-5 accent-[#FFD700]" />
             <span>
-              <span className="block font-semibold text-white">Moun ka achte chante yo youn pa youn tou</span>
-              <span className="block text-xs text-zinc-500">Si w retire l, se tout pwojè a sèlman moun ka achte.</span>
+              <span className="block font-semibold text-white">{tr("Moun ka achte chante yo youn pa youn tou")}</span>
+              <span className="block text-xs text-zinc-500">{tr("Si w retire l, se tout pwojè a sèlman moun ka achte.")}</span>
             </span>
           </label>
         )}
@@ -414,8 +416,8 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
             value={trackPrice}
             onChange={setTrackPrice}
             disabled={busy}
-            title="💿 Vann chak chante youn pa youn"
-            hint="Pri pou chak chante (ou ka chanje pri yon chante nan ▸ opsyon li). Koute a rete gratis."
+            title={tr("Vann chak chante youn pa youn")}
+            hint={tr("Pri pou chak chante (ou ka chanje pri yon chante nan ▸ opsyon li). Koute a rete gratis.")}
           />
         )}
       </div>
@@ -423,10 +425,10 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
       {/* Chante yo */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold text-white">
-          🎶 Chante yo <span className="text-sm font-normal text-zinc-500">({tracks.length}/{MAX_TRACKS})</span>
+          {tr("Chante yo")} <span className="text-sm font-normal text-zinc-500">({tracks.length}/{MAX_TRACKS})</span>
         </p>
         <label className={`cursor-pointer rounded-full border border-fuchsia-500/50 px-3 py-1.5 text-xs font-semibold text-fuchsia-300 hover:bg-fuchsia-500/10 ${busy ? "pointer-events-none opacity-50" : ""}`}>
-          📂 Chwazi plizyè odyo yon sèl kou
+          {tr("Chwazi plizyè odyo yon sèl kou")}
           <input
             type="file"
             multiple
@@ -461,16 +463,16 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
                   onChange={(e) => patch(t.key, { title: e.target.value })}
                   disabled={off}
                   maxLength={200}
-                  placeholder={`Tit chante #${i + 1}`}
-                  aria-label={`Tit chante #${i + 1}`}
+                  placeholder={tr("Tit chante #{n}", { n: i + 1 })}
+                  aria-label={tr("Tit chante #{n}", { n: i + 1 })}
                   className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-fuchsia-500 disabled:opacity-70"
                 />
                 {!off && (
                   <span className="flex shrink-0 gap-1">
-                    <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="rounded-md px-1.5 py-1 text-zinc-400 hover:bg-zinc-800 disabled:opacity-30" aria-label="Monte l">
+                    <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="rounded-md px-1.5 py-1 text-zinc-400 hover:bg-zinc-800 disabled:opacity-30" aria-label={tr("Monte l")}>
                       ↑
                     </button>
-                    <button type="button" onClick={() => move(i, 1)} disabled={i === tracks.length - 1} className="rounded-md px-1.5 py-1 text-zinc-400 hover:bg-zinc-800 disabled:opacity-30" aria-label="Desann li">
+                    <button type="button" onClick={() => move(i, 1)} disabled={i === tracks.length - 1} className="rounded-md px-1.5 py-1 text-zinc-400 hover:bg-zinc-800 disabled:opacity-30" aria-label={tr("Desann li")}>
                       ↓
                     </button>
                     <button
@@ -478,7 +480,7 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
                       onClick={() => setTracks((list) => list.filter((x) => x.key !== t.key))}
                       disabled={tracks.length === 1}
                       className="rounded-md px-1.5 py-1 text-zinc-400 hover:bg-red-500/20 hover:text-red-300 disabled:opacity-30"
-                      aria-label="Retire chante sa a"
+                      aria-label={tr("Retire chante sa a")}
                     >
                       ✕
                     </button>
@@ -511,7 +513,7 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
                   <div className="h-full rounded-full bg-gradient-to-r from-fuchsia-500 to-citron-400 transition-all" style={{ width: `${t.progress * 100}%` }} />
                 </div>
               )}
-              {t.status === "error" && <p className="mt-2 text-xs text-red-300">⚠️ {t.error}</p>}
+              {t.status === "error" && <p className="mt-2 text-xs text-red-300">{t.error}</p>}
 
               {!done && (
                 <>
@@ -521,13 +523,13 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
                     onClick={() => patch(t.key, { open: !t.open })}
                     className="mt-2 text-xs font-semibold text-zinc-400 hover:text-white"
                   >
-                    {t.open ? "▾" : "▸"} Feat, royalties, YouTube
+                    {t.open ? "▾" : "▸"} {tr("Feat, royalties, YouTube")}
                     {(t.featNames.length > 0 || t.featuring.length > 0 || t.splits.length > 0 || t.youtube) && (
                       <span className="ml-1 text-citron-300">
                         ({[
                           (t.featNames.length || t.featuring.length) && `${t.featNames.length + t.featuring.length} feat`,
                           t.splits.length && `${t.splits.length} kolaboratè`,
-                          t.youtube && "YouTube",
+                          t.youtube && tr("YouTube"),
                         ]
                           .filter(Boolean)
                           .join(" · ")})
@@ -540,13 +542,13 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
                         value={t.youtube}
                         onChange={(e) => patch(t.key, { youtube: e.target.value })}
                         disabled={busy}
-                        placeholder="▶ Lyen YouTube (opsyonèl)"
+                        placeholder={tr("Lyen YouTube (opsyonèl)")}
                         className={inputClass}
                       />
                       <FeatNamesInput value={t.featNames} onChange={(v) => patch(t.key, { featNames: v })} disabled={busy} />
                       {sellTracks && trackPrice !== "" && (
                         <label className="flex items-center gap-2 text-sm text-zinc-400">
-                          🛒 Pri chante sa a
+                          {tr("Pri chante sa a")}
                           <input
                             inputMode="numeric"
                             value={t.price}
@@ -555,12 +557,12 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
                             placeholder={trackPrice}
                             className="w-24 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-base text-white outline-none focus:border-[#FFD700]"
                           />
-                          kredi
+                          {tr("kredi")}
                         </label>
                       )}
                       <FeaturingEditor value={t.featuring} onChange={(v) => patch(t.key, { featuring: v })} otherTotal={splitsTotal(t.splits)} disabled={busy} />
                       <SplitsEditor splits={t.splits} onChange={(v) => patch(t.key, { splits: v })} disabled={busy} reserved={featuringTotal(t.featuring)} max={maxSplits(pro)} />
-                      {shares > 100 && <p className="text-xs text-red-300">⛔ Total pousantaj yo depase 100%.</p>}
+                      {shares > 100 && <p className="text-xs text-red-300">{tr("Total pousantaj yo depase 100%.")}</p>}
                     </div>
                   )}
                 </>
@@ -577,18 +579,18 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
           onClick={() => setTracks((list) => [...list, newTrack()])}
           className="w-full rounded-xl border border-dashed border-zinc-700 py-3 text-sm font-semibold text-zinc-300 hover:border-citron-400 hover:text-white disabled:opacity-50"
         >
-          ➕ Ajoute yon lòt chante
+          {tr("Ajoute yon lòt chante")}
         </button>
       )}
 
       {busy && (
         <p className="rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-xs text-zinc-400">
-          ⏳ {doneCount}/{tracks.length} chante monte. Pa fèmen paj la. Si koneksyon an koupe, upload la ap kontinye poukont li lè l tounen.
+          {tr("{done}/{total} chante monte. Pa fèmen paj la. Si koneksyon an koupe, upload la ap kontinye poukont li lè l tounen.", { done: doneCount, total: tracks.length })}
         </p>
       )}
       {finished && !busy && failed > 0 && (
         <p className="rounded-xl border border-red-500/40 bg-red-500/5 p-3 text-sm text-red-200">
-          {doneCount} chante pibliye, {failed} pa pase. Tcheke chante ki an wouj yo, epi peze bouton an ankò: se sèlman yo k ap remonte.
+          {tr("{done} chante pibliye, {failed} pa pase. Tcheke chante ki an wouj yo, epi peze bouton an ankò: se sèlman yo k ap remonte.", { done: doneCount, failed })}
         </p>
       )}
 
@@ -599,7 +601,7 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
         disabled={busy}
         className="w-full rounded-lg btn-primary px-4 py-3 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {busy ? "Upload ap fèt..." : started ? "🔁 Re-eseye chante ki pa pase yo" : `Pibliye ${label.label} a`}
+        {busy ? tr("Upload ap fèt...") : started ? tr("Re-eseye chante ki pa pase yo") : `Pibliye ${label.label} a`}
       </button>
     </form>
   );

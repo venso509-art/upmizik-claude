@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { UploadForm } from "@/components/upload/UploadForm";
 import { ProjectUploadForm } from "@/components/upload/ProjectUploadForm";
+import { useT } from "@/components/LangProvider";
 
 // /upload: yon chante pou kont li, oswa yon pwojè konplè (Album, EP, Mixtape, Demo) yon sèl kou
 export function UploadTabs({ userId, pro, initial }: { userId: string; pro: boolean; initial: "single" | "project" }) {
+  const { t } = useT();
   const [mode, setMode] = useState(initial);
   const tab = (m: typeof mode, icon: string, title: string, hint: string) => (
     <button
@@ -22,8 +24,8 @@ export function UploadTabs({ userId, pro, initial }: { userId: string; pro: bool
   return (
     <div className="space-y-5">
       <div className="flex gap-2 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-1.5">
-        {tab("single", "🎵", "Yon chante", "Single, oswa ajoute nan yon pwojè")}
-        {tab("project", "💿", "Pwojè konplè", "Album, EP, Mixtape, Demo")}
+        {tab("single", "🎵", t("Yon chante"), t("Single, oswa ajoute nan yon pwojè"))}
+        {tab("project", "💿", t("Pwojè konplè"), t("Album, EP, Mixtape, Demo"))}
       </div>
       {mode === "single" ? <UploadForm userId={userId} pro={pro} /> : <ProjectUploadForm userId={userId} pro={pro} />}
     </div>

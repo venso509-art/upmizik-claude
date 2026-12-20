@@ -22,14 +22,19 @@ import { BoostBox, type BoostHistoryItem } from "@/components/boost/BoostBox";
 import { isBoostActive, type BoostPlan, type BoostStatus, type BoostType } from "@/lib/boost";
 import type { ReleaseKind } from "@/lib/releases";
 import { ProFreeBoost } from "@/components/boost/ProFreeBoost";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Dashboard | UpMizik" };
+export function generateMetadata(): Metadata {
+  const t = getT();
+  return { title: `${t("Dashboard")} | UpMizik` };
+}
 
 function greeting() {
+  const t = getT();
   const hour = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "America/Port-au-Prince" }));
-  if (hour < 12) return "Bonjou";
-  if (hour < 18) return "Bon apremidi";
-  return "Bonswa";
+  if (hour < 12) return t("Bonjou");
+  if (hour < 18) return t("Bon apremidi");
+  return t("Bonswa");
 }
 
 function Panel({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
@@ -43,6 +48,7 @@ function Panel({ title, subtitle, children }: { title: string; subtitle?: string
 }
 
 export default async function DashboardPage() {
+  const t = getT();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
@@ -50,11 +56,11 @@ export default async function DashboardPage() {
   const { data: profile } = await supabase.from("profiles").select("display_name, role, status, is_verified, avatar_url").eq("id", user.id).single();
   if (profile?.role !== "artist") {
     return (
-      <AuthCard title="Dashboard la se pou atis" subtitle="Kont ou se yon kont koutè.">
+      <AuthCard title={t("Dashboard la se pou atis")} subtitle={t("Kont ou se yon kont koutè.")}>
         <p className="text-zinc-300">
-          Se sèlman atis ki gen yon dashboard. Ou ka kontinye koute tout chante yo sou{" "}
+          {t("Se sèlman atis ki gen yon dashboard. Ou ka kontinye koute tout chante yo sou")}{" "}
           <Link href="/" className="text-fuchsia-400 hover:text-fuchsia-300">
-            paj akèy la
+            {t("paj akèy la")}
           </Link>
           .
         </p>
@@ -66,22 +72,22 @@ export default async function DashboardPage() {
   if (profile.status !== "approved") {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <h1 className="text-3xl font-extrabold tracking-tight text-white">🎤 Espas atis</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-white">{t("Espas atis")}</h1>
         {profile.status === "pending" && (
           <div className="mt-5 flex items-center gap-4 rounded-2xl border border-citron-400/40 bg-citron-400/10 p-5">
             <span className="text-3xl" aria-hidden>
               ⏳
             </span>
             <div>
-              <p className="text-lg font-bold text-citron-300">Kont ou ap tann validasyon admin</p>
-              <p className="text-sm text-zinc-300">Ou p ap ka pibliye mizik toutotan ekip UpMizik la pa apwouve kont ou.</p>
+              <p className="text-lg font-bold text-citron-300">{t("Kont ou ap tann validasyon admin")}</p>
+              <p className="text-sm text-zinc-300">{t("Ou p ap ka pibliye mizik toutotan ekip UpMizik la pa apwouve kont ou.")}</p>
             </div>
           </div>
         )}
         <p className="mt-4 text-zinc-400">
-          Bonjou {profile.display_name}! Espas atis ou ap louvri depi ekip UpMizik la valide kont ou. Pandan tan sa a, ou ka koute mizik sou{" "}
+          {t("Bonjou {name}! Espas atis ou ap louvri depi ekip UpMizik la valide kont ou. Pandan tan sa a, ou ka koute mizik sou", { name: profile.display_name })}{" "}
           <Link href="/" className="text-fuchsia-400 hover:text-fuchsia-300">
-            paj akèy la
+            {t("paj akèy la")}
           </Link>
           .
         </p>
@@ -165,7 +171,7 @@ export default async function DashboardPage() {
     id: b.id,
     type: b.boost_type,
     targetId: b.target_id,
-    targetLabel: b.boost_type === "profil" ? "Pwofil mwen" : `« ${songTitle.get(b.target_id) ?? "Chante"} »`,
+    targetLabel: b.boost_type === "profil" ? t("Pwofil mwen") : `« ${songTitle.get(b.target_id) ?? "Chante"} »`,
     amount: b.amount,
     days: b.duration_days,
     status: b.status,
@@ -229,7 +235,7 @@ export default async function DashboardPage() {
   // Grafik 2: chante pa jan mizik
   const byGenre = new Map<string, { count: number; plays: number }>();
   for (const s of songs) {
-    const g = s.genre ?? "San jan";
+    const g = s.genre ?? t("San jan");
     const cur = byGenre.get(g) ?? { count: 0, plays: 0 };
     byGenre.set(g, { count: cur.count + 1, plays: cur.plays + s.play_count });
   }
@@ -307,31 +313,31 @@ export default async function DashboardPage() {
 
       {songs.length === 0 ? (
         <section className="mt-6 rounded-2xl border border-dashed border-zinc-800 px-6 py-20 text-center">
-          <p className="text-5xl">🎶</p>
-          <h2 className="mt-4 text-xl font-bold text-white">Ou poko pibliye okenn chante</h2>
-          <p className="mt-2 text-zinc-400">Upload premye chante w la, e estatistik ou yo ap parèt isit la.</p>
+          <p className="text-5xl text-zinc-600">♪</p>
+          <h2 className="mt-4 text-xl font-bold text-white">{t("Ou poko pibliye okenn chante")}</h2>
+          <p className="mt-2 text-zinc-400">{t("Upload premye chante w la, e estatistik ou yo ap parèt isit la.")}</p>
           <Link
             href="/upload"
             className="mt-6 inline-block rounded-full btn-primary px-6 py-3 font-semibold"
           >
-            + Pibliye premye chante w
+            {t("+ Pibliye premye chante w")}
           </Link>
         </section>
       ) : (
         <>
           {/* ===== ESTATISTIK ===== */}
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <Panel title="Ekout pa chante" subtitle={songs.length > 8 ? "8 chante ki gen plis ekout yo" : "Tout chante ou yo"}>
-              <BarChart data={playsBySong} unit="ekout" />
+            <Panel title={t("Ekout pa chante")} subtitle={songs.length > 8 ? t("8 chante ki gen plis ekout yo") : t("Tout chante ou yo")}>
+              <BarChart data={playsBySong} unit={t("ekout")} />
             </Panel>
-            <Panel title="Chante pa jan mizik" subtitle="Konbyen chante ou genyen nan chak jan">
-              <BarChart data={songsByGenre} unit="chante" />
+            <Panel title={t("Chante pa jan mizik")} subtitle={t("Konbyen chante ou genyen nan chak jan")}>
+              <BarChart data={songsByGenre} unit={t("chante")} />
             </Panel>
           </div>
 
           {/* ===== CHANTE YO ===== */}
           <div id="chante" className="mt-6 scroll-mt-24">
-            <Panel title="Chante ou yo" subtitle={`${songs.length} chante sou platfòm lan`}>
+            <Panel title={t("Chante ou yo")} subtitle={t("{n} chante sou platfòm lan", { n: songs.length })}>
               <SongManager songs={managed} artistId={user.id} pro={isProArtist} />
             </Panel>
           </div>

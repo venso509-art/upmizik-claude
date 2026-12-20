@@ -12,6 +12,7 @@ import { StatusAudience, type StatusStat } from "@/components/status/StatusAudie
 import { statusFontClass } from "@/lib/statusFonts";
 import { timeAgo } from "@/lib/posts";
 import { QUICK_REACTIONS, STATUS_SECONDS, loadArtistStatuses, markSeen, statusMediaUrl, type ArtistStatus } from "@/lib/statuses";
+import { useT } from "@/components/LangProvider";
 
 export type StatusArtist = { id: string; name: string; avatarUrl: string | null; verified?: boolean };
 
@@ -30,6 +31,7 @@ function viewerSession() {
 // Ekran stati a (plen ekran, tankou WhatsApp): ba pwogrè anlè, tape adwat/agoch pou chanje, kenbe pou pran poz.
 // Anba a: like ❤️, repons rapid (emoji) ak yon ti mesaj ki ale bay atis la sèlman.
 export function StatusViewer({ artist, onClose }: { artist: StatusArtist; onClose: () => void }) {
+  const { t } = useT();
   const { isPlaying, toggle } = usePlayer();
   const router = useRouter();
   const pathname = usePathname();
@@ -48,7 +50,7 @@ export function StatusViewer({ artist, onClose }: { artist: StatusArtist; onClos
   const swipeY = useRef<number | null>(null);
   const mediaRef = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const pausedMusic = useRef(false);
-  const pressedAt = useRef(0); // pou fè diferans ant yon ti tape ak "kenbe pou poz"
+  const pressedAt = useRef(0); // pou fè diferans ant yon ti tape ak t("kenbe pou poz")
   const supabase = useRef(createClient()).current;
   const paused = held || typing || showAudience;
 
@@ -186,10 +188,10 @@ export function StatusViewer({ artist, onClose }: { artist: StatusArtist; onClos
     const text = body.trim();
     if (!current || !userId || !text) return;
     const { error } = await supabase.from("status_replies").insert({ status_id: current.id, user_id: userId, body: text.slice(0, 300) });
-    if (error) return flash(error.message.includes("Twòp") ? "Twòp repons. Tann yon ti moman." : "Repons lan pa pase. Eseye ankò.");
+    if (error) return flash(error.message.includes("Twòp") ? t("Twòp repons. Tann yon ti moman.") : t("Repons lan pa pase. Eseye ankò."));
     setReply("");
     setTyping(false);
-    flash(`✓ Voye bay ${artist.name}`);
+    flash(t("Voye bay {name}", { name: artist.name }));
   }
 
   const url = current ? statusMediaUrl(supabase, current.media_path) : null;
@@ -200,7 +202,7 @@ export function StatusViewer({ artist, onClose }: { artist: StatusArtist; onClos
 
   return (
     <Portal>
-      <div className="force-dark fixed inset-0 z-[90] flex items-center justify-center bg-black sm:bg-black/90" role="dialog" aria-modal="true" aria-label={`Stati ${artist.name}`}>
+      <div className="force-dark fixed inset-0 z-[90] flex items-center justify-center bg-black sm:bg-black/90" role="dialog" aria-modal="true" aria-label={t("Stati {name}", { name: artist.name })}>
         <div
           className="relative flex h-full w-full max-w-md flex-col overflow-hidden bg-zinc-950 sm:h-[92vh] sm:rounded-3xl"
           style={current?.kind === "text" ? { background: current.bg ?? "#0A5C36" } : undefined}
@@ -216,7 +218,7 @@ export function StatusViewer({ artist, onClose }: { artist: StatusArtist; onClos
 
           {/* Tèt: atis la */}
           <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-3 bg-gradient-to-b from-black/60 to-transparent px-3 pb-6 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
-            <Link href={`/atis/${artist.id}`} onClick={goToProfile} className="flex min-w-0 flex-1 items-center gap-3" title={`Wè pwofil ${artist.name}`}>
+            <Link href={`/atis/${artist.id}`} onClick={goToProfile} className="flex min-w-0 flex-1 items-center gap-3" title={t("Wè pwofil {name}", { name: artist.name })}>
               <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-zinc-800 ring-2 ring-white/70">
                 {artist.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -238,12 +240,12 @@ export function StatusViewer({ artist, onClose }: { artist: StatusArtist; onClos
                 type="button"
                 onClick={() => setMuted((m) => !m)}
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-white"
-                aria-label={muted ? "Mete son an" : "Koupe son an"}
+                aria-label={muted ? t("Mete son an") : t("Koupe son an")}
               >
                 {muted ? "🔇" : "🔊"}
               </button>
             )}
-            <button type="button" onClick={close} className="flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-lg text-white" aria-label="Fèmen">
+            <button type="button" onClick={close} className="flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-lg text-white" aria-label={t("Fèmen")}>
               ✕
             </button>
           </div>
@@ -251,9 +253,9 @@ export function StatusViewer({ artist, onClose }: { artist: StatusArtist; onClos
           {/* Kontni an */}
           <div className="relative flex flex-1 items-center justify-center">
             {!statuses ? (
-              <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-label="Ap chaje" />
+              <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-label={t("Ap chaje")} />
             ) : !current ? (
-              <p className="px-8 text-center text-white/80">Pa gen stati ankò. Stati yo disparèt apre 24 è.</p>
+              <p className="px-8 text-center text-white/80">{t("Pa gen stati ankò. Stati yo disparèt apre 24 è.")}</p>
             ) : current.kind === "text" ? (
               <p className={`whitespace-pre-line break-words px-8 text-center text-3xl leading-snug text-white ${statusFontClass(current.overlay?.font)}`}>{current.body}</p>
             ) : current.kind === "image" || current.kind === "video" ? (
@@ -299,7 +301,7 @@ export function StatusViewer({ artist, onClose }: { artist: StatusArtist; onClos
                   onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime / (e.currentTarget.duration || 1))}
                   onEnded={next}
                 />
-                <p className="text-sm text-white/70">{paused ? "⏸ An poz" : "🔊 Mesaj odyo"}</p>
+                <p className="text-sm text-white/70">{paused ? t("An poz") : t("Mesaj odyo")}</p>
               </div>
             )}
 
@@ -311,7 +313,7 @@ export function StatusViewer({ artist, onClose }: { artist: StatusArtist; onClos
                     key={side}
                     type="button"
                     className={`h-full ${side === "prev" ? "w-1/3" : "w-2/3"}`}
-                    aria-label={side === "prev" ? "Stati anvan" : "Pwochen stati"}
+                    aria-label={side === "prev" ? t("Stati anvan") : t("Pwochen stati")}
                     onClick={() => Date.now() - pressedAt.current < 300 && (side === "prev" ? prev() : next())}
                     onPointerDown={() => {
                       pressedAt.current = Date.now();
@@ -345,7 +347,7 @@ export function StatusViewer({ artist, onClose }: { artist: StatusArtist; onClos
                     swipeY.current = null;
                   }}
                   className="group mx-auto flex flex-col items-center gap-1.5 text-white"
-                  aria-label="Wè kiyès ki gade stati a"
+                  aria-label={t("Wè kiyès ki gade stati a")}
                 >
                   <span className="text-lg leading-none text-white/80 transition group-hover:-translate-y-0.5 motion-safe:animate-bounce">⌃</span>
                   <span className="flex items-center gap-3 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/15 backdrop-blur-md">
@@ -368,7 +370,7 @@ export function StatusViewer({ artist, onClose }: { artist: StatusArtist; onClos
                   }}
                   className="block text-center text-sm font-semibold text-citron-300"
                 >
-                  Konekte pou w like epi reponn ✨
+                  {t("Konekte pou w like epi reponn")}
                 </Link>
               ) : userId ? (
                 <>
@@ -380,7 +382,7 @@ export function StatusViewer({ artist, onClose }: { artist: StatusArtist; onClos
                         type="button"
                         onClick={() => void sendReply(r)}
                         className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-xl transition hover:scale-110 hover:bg-white/20 active:scale-90"
-                        aria-label={`Reponn ak ${r}`}
+                        aria-label={t("Reponn ak {r}", { r })}
                       >
                         {r}
                       </button>
@@ -398,11 +400,11 @@ export function StatusViewer({ artist, onClose }: { artist: StatusArtist; onClos
                       onChange={(e) => setReply(e.target.value.slice(0, 300))}
                       onFocus={() => setTyping(true)}
                       onBlur={() => !reply && setTyping(false)}
-                      placeholder={`Reponn ${artist.name}…`}
+                      placeholder={t("Reponn {name}…", { name: artist.name })}
                       className="min-w-0 flex-1 rounded-full border border-white/25 bg-black/40 px-4 py-2.5 text-sm text-white placeholder:text-white/60 outline-none focus:border-citron-400"
                     />
                     {reply.trim() ? (
-                      <button type="submit" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-citron-400 text-zinc-950" aria-label="Voye">
+                      <button type="submit" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-citron-400 text-zinc-950" aria-label={t("Voye")}>
                         ➤
                       </button>
                     ) : (
@@ -410,7 +412,7 @@ export function StatusViewer({ artist, onClose }: { artist: StatusArtist; onClos
                         type="button"
                         onClick={() => void toggleLike()}
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl transition active:scale-90 ${liked.has(current.id) ? "bg-rose-500/20" : "bg-white/10"}`}
-                        aria-label={liked.has(current.id) ? "Retire like la" : "Like stati a"}
+                        aria-label={liked.has(current.id) ? t("Retire like la") : t("Like stati a")}
                         aria-pressed={liked.has(current.id)}
                       >
                         {liked.has(current.id) ? "❤️" : "🤍"}

@@ -7,8 +7,13 @@ import { DailyChart } from "@/components/stats/DailyChart";
 import { RangeFilter } from "@/components/stats/RangeFilter";
 import { RankList } from "@/components/stats/RankList";
 import { AdvancedStats, AdvancedStatsLocked } from "@/components/stats/AdvancedStats";
+import { getT } from "@/lib/i18n/server";
+import { Rich } from "@/components/Rich";
 
-export const metadata: Metadata = { title: "Estatistik | UpMizik" };
+export function generateMetadata(): Metadata {
+  const t = getT();
+  return { title: `${t("Estatistik")} | UpMizik` };
+}
 
 function Metric({ icon, label, value, hint }: { icon: string; label: string; value: string; hint?: string }) {
   return (
@@ -23,6 +28,7 @@ function Metric({ icon, label, value, hint }: { icon: string; label: string; val
 }
 
 export default async function ArtistStatsPage({ searchParams }: { searchParams: { jou?: string } }) {
+  const t = getT();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
@@ -48,48 +54,48 @@ export default async function ArtistStatsPage({ searchParams }: { searchParams: 
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">📈 Estatistik avanse</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white">{t("Estatistik avanse")}</h1>
           <p className="mt-1 text-zinc-400">Kijan mizik ou ap mache nan dènye {days} jou yo.</p>
         </div>
         <RangeFilter basePath="/dashboard/estatistik" current={days} />
       </div>
 
       <section className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Metric icon="▶" label="Ekout reyèl" value={daily.realPlays.toLocaleString("fr-HT")} hint="1 pa moun (kont oswa vizitè), pa mizik" />
-        <Metric icon="👆" label="Kòmansman" value={daily.starts.toLocaleString("fr-HT")} hint="Fwa moun peze ▶" />
+        <Metric icon="▶" label={t("Ekout reyèl")} value={daily.realPlays.toLocaleString("fr-HT")} hint={t("1 pa moun (kont oswa vizitè), pa mizik")} />
+        <Metric icon="👆" label={t("Kòmansman")} value={daily.starts.toLocaleString("fr-HT")} hint={t("Fwa moun peze")} />
         <Metric
           icon="✅"
-          label="Pousantaj reyèl"
+          label={t("Pousantaj reyèl")}
           value={daily.realRate === null ? "—" : `${daily.realRate}%`}
-          hint="Moun ki rete koute apre 5 segonn"
+          hint={t("Moun ki rete koute apre 5 segonn")}
         />
         <Metric
           icon="🔥"
-          label="Pi bon jou"
+          label={t("Pi bon jou")}
           value={best && best.realPlays > 0 ? best.realPlays.toLocaleString("fr-HT") : "—"}
           hint={
             best && best.realPlays > 0
               ? new Date(`${best.day}T12:00:00`).toLocaleDateString("fr-HT", { weekday: "long", day: "numeric", month: "long" })
-              : "Poko gen ekout"
+              : t("Poko gen ekout")
           }
         />
       </section>
 
       <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
-        <h2 className="text-lg font-bold text-white">Ekout reyèl chak jou</h2>
-        <p className="mt-0.5 text-sm text-zinc-500">Pase sourit la sou yon jou pou w wè detay.</p>
+        <h2 className="text-lg font-bold text-white">{t("Ekout reyèl chak jou")}</h2>
+        <p className="mt-0.5 text-sm text-zinc-500">{t("Pase sourit la sou yon jou pou w wè detay.")}</p>
         <div className="mt-6">
           <DailyChart data={daily.points} />
         </div>
       </section>
 
       <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
-        <h2 className="text-lg font-bold text-white">🎵 Mizik ou ki pi mache</h2>
-        <p className="mt-0.5 text-sm text-zinc-500">Dapre ekout reyèl, dènye {days} jou</p>
+        <h2 className="text-lg font-bold text-white">{t("Mizik ou ki pi mache")}</h2>
+        <p className="mt-0.5 text-sm text-zinc-500">{t("Dapre ekout reyèl, dènye {n} jou", { n: days })}</p>
         <div className="mt-6">
           <RankList
-            unit="ekout"
-            empty="Poko gen ekout nan peryòd sa a. Pataje mizik ou pou fanatik ou yo ka koute l!"
+            unit={t("ekout")}
+            empty={t("Poko gen ekout nan peryòd sa a. Pataje mizik ou pou fanatik ou yo ka koute l!")}
             items={topSongs.map((s) => {
               const rate = Number(s.starts) > 0 ? Math.round((Number(s.real_plays) / Number(s.starts)) * 100) : 0;
               return {
@@ -97,7 +103,7 @@ export default async function ArtistStatsPage({ searchParams }: { searchParams: 
                 href: `/chante/${s.song_id}`,
                 title: s.title,
                 value: Number(s.real_plays),
-                secondary: `${Number(s.starts).toLocaleString("fr-HT")} kòmansman · ${rate}% reyèl`,
+                secondary: t("{n} kòmansman · {rate}% reyèl", { n: Number(s.starts).toLocaleString("fr-HT"), rate }),
               };
             })}
           />
@@ -107,8 +113,8 @@ export default async function ArtistStatsPage({ searchParams }: { searchParams: 
       {proAnalytics === true ? <AdvancedStats supabase={supabase} /> : <AdvancedStatsLocked />}
 
       <p className="mt-6 text-xs text-zinc-500">
-        ℹ️ Yon <span className="text-zinc-300">ekout reyèl</span> se lè yon moun ki konekte koute yon mizik omwen 5 segonn. Chak moun konte yon sèl fwa pa mizik, menm si l koute l plizyè fwa. Se sa ki konte nan total ekout ou.
-        Estatistik pa jou yo kòmanse depi jou sistèm sa a te aktive: ekout ki te fèt anvan yo konte nan total la, men yo pa nan graf la.
+        <Rich text={t("Yon <b>ekout reyèl</b> se lè yon moun ki konekte koute yon mizik omwen 5 segonn. Chak moun konte yon sèl fwa pa mizik, menm si l koute l plizyè fwa. Se sa ki konte nan total ekout ou.")} />{" "}
+        {t("Estatistik pa jou yo kòmanse depi jou sistèm sa a te aktive: ekout ki te fèt anvan yo konte nan total la, men yo pa nan graf la.")}
       </p>
     </div>
   );

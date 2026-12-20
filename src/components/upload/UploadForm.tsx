@@ -24,6 +24,7 @@ import { normalizeUrl } from "@/lib/links";
 import { splitsTotal, validateSplits, type Split } from "@/lib/splits";
 import { maxAudioBytes, maxSplits } from "@/lib/pro";
 import { ImageCropper } from "@/components/media/ImageCropper";
+import { useT } from "@/components/LangProvider";
 
 type Status = "idle" | "uploading" | "done";
 
@@ -49,6 +50,7 @@ function ProgressBar({ label, value }: { label: string; value: number }) {
 }
 
 export function UploadForm({ userId, pro = false }: { userId: string; pro?: boolean }) {
+  const { t } = useT();
   const maxAudio = maxAudioBytes(pro);
   const router = useRouter();
   const [audio, setAudio] = useState<File | null>(null);
@@ -240,10 +242,10 @@ export function UploadForm({ userId, pro = false }: { userId: string; pro?: bool
     return (
       <div className="space-y-6 text-center">
         <p className="text-5xl">🎉</p>
-        <FormMessage message="Chante w la pibliye! Li parèt sou paj akèy la kounye a." />
+        <FormMessage message={t("Chante w la pibliye! Li parèt sou paj akèy la kounye a.")} />
         <div className="flex justify-center gap-3">
           <Link href="/" className="rounded-lg btn-primary px-4 py-2.5 font-semibold">
-            Wè l sou paj akèy la
+            {t("Wè l sou paj akèy la")}
           </Link>
           <button
             onClick={() => {
@@ -258,7 +260,7 @@ export function UploadForm({ userId, pro = false }: { userId: string; pro?: bool
             }}
             className="rounded-lg border border-zinc-700 px-4 py-2.5 text-zinc-200 hover:border-zinc-500"
           >
-            Upload yon lòt
+            {t("Upload yon lòt")}
           </button>
         </div>
       </div>
@@ -272,7 +274,7 @@ export function UploadForm({ userId, pro = false }: { userId: string; pro?: bool
       {coverToCrop && (
         <ImageCropper
           file={coverToCrop}
-          options={{ aspect: 1, outputWidth: 1000, title: "✂️ Santre kouvèti chante a" }}
+          options={{ aspect: 1, outputWidth: 1000, title: t("Santre kouvèti chante a") }}
           onCancel={() => setCoverToCrop(null)}
           onDone={(f) => {
             setCover(f);
@@ -280,11 +282,11 @@ export function UploadForm({ userId, pro = false }: { userId: string; pro?: bool
           }}
         />
       )}
-      <Field label="Tit chante a">
-        <input name="title" required maxLength={200} disabled={busy} placeholder="Egz: Lanmou Lakay" className={inputClass} />
+      <Field label={t("Tit chante a")}>
+        <input name="title" required maxLength={200} disabled={busy} placeholder={t("Egz: Lanmou Lakay")} className={inputClass} />
       </Field>
 
-      <Field label="Jan mizik">
+      <Field label={t("Jan mizik")}>
         <GenreSelect disabled={busy} />
       </Field>
 
@@ -293,11 +295,11 @@ export function UploadForm({ userId, pro = false }: { userId: string; pro?: bool
         <label className={`relative flex aspect-square cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-zinc-700 bg-zinc-900 text-center transition hover:border-fuchsia-500 ${busy ? "pointer-events-none opacity-60" : ""}`}>
           {coverPreview ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={coverPreview} alt="Apèsi kouvèti" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={coverPreview} alt={t("Apèsi kouvèti")} className="absolute inset-0 h-full w-full object-cover" />
           ) : (
             <>
               <span className="text-3xl">🖼️</span>
-              <span className="mt-1 px-2 text-xs text-zinc-400">Imaj kouvèti (opsyonèl)</span>
+              <span className="mt-1 px-2 text-xs text-zinc-400">{t("Imaj kouvèti (opsyonèl)")}</span>
             </>
           )}
           <input
@@ -321,7 +323,7 @@ export function UploadForm({ userId, pro = false }: { userId: string; pro?: bool
             </>
           ) : (
             <>
-              <span className="mt-2 font-medium text-white">Chwazi fichye odyo a</span>
+              <span className="mt-2 font-medium text-white">{t("Chwazi fichye odyo a")}</span>
               <span className="text-xs text-zinc-400">MP3, M4A, WAV, OGG, FLAC · Maks {pro ? "100" : "50"} MB</span>
             </>
           )}
@@ -331,16 +333,16 @@ export function UploadForm({ userId, pro = false }: { userId: string; pro?: bool
 
       {busy && (
         <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-          {cover && <ProgressBar label="Imaj kouvèti" value={coverProgress} />}
-          <ProgressBar label="Fichye odyo" value={audioProgress} />
+          {cover && <ProgressBar label={t("Imaj kouvèti")} value={coverProgress} />}
+          <ProgressBar label={t("Fichye odyo")} value={audioProgress} />
           <p className="text-xs text-zinc-500">
-            Pa fèmen paj la. Si koneksyon an koupe, upload la ap kontinye poukont li lè l tounen.
+            {t("Pa fèmen paj la. Si koneksyon an koupe, upload la ap kontinye poukont li lè l tounen.")}
           </p>
         </div>
       )}
 
-      <Field label="▶ Lyen YouTube (opsyonèl)">
-        <input name="youtube_url" disabled={busy} placeholder="Egz: lyen videyo klip la sou YouTube" className={inputClass} />
+      <Field label={t("Lyen YouTube (opsyonèl)")}>
+        <input name="youtube_url" disabled={busy} placeholder={t("Egz: lyen videyo klip la sou YouTube")} className={inputClass} />
       </Field>
 
       <FeatNamesInput value={featNames} onChange={setFeatNames} disabled={busy} />
@@ -360,7 +362,7 @@ export function UploadForm({ userId, pro = false }: { userId: string; pro?: bool
         disabled={busy || sharesOver}
         className="w-full rounded-lg btn-primary px-4 py-3 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {busy ? "Upload ap fèt..." : sharesOver ? "⛔ Total pousantaj yo depase 100%" : "Pibliye chante a"}
+        {busy ? t("Upload ap fèt...") : sharesOver ? t("Total pousantaj yo depase 100%") : t("Pibliye chante a")}
       </button>
     </form>
   );

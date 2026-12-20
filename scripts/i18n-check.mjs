@@ -44,7 +44,7 @@ for (const m of frSrc.matchAll(/^\s*("(?:[^"\\]|\\.)*"|[\p{L}_$][\p{L}\p{N}_$]*)
 const used = new Map(); // tèks -> premye fichye
 for (const file of walk(SRC)) {
   const s = readFileSync(file, "utf8");
-  for (const m of s.matchAll(/\btk?\(\s*(["'])/g)) {
+  for (const m of s.matchAll(/\b(?:tk?|tr)\(\s*(["'])/g)) {
     const r = readString(s, m.index + m[0].length - 1);
     if (r && !used.has(r.value)) used.set(r.value, file);
   }

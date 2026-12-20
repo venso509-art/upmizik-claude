@@ -6,6 +6,7 @@ import { requestPayout } from "@/app/dashboard/finans/actions";
 import { DONATION_METHODS, formatHTG, type DonationMethod } from "@/lib/donations";
 import { MIN_PAYOUT_HTG } from "@/lib/finance";
 import { Field, FormMessage, SubmitButton, inputClass } from "@/components/auth/ui";
+import { useT } from "@/components/LangProvider";
 
 export function PayoutForm({
   availableHtg,
@@ -16,6 +17,7 @@ export function PayoutForm({
   disabledReason?: string;
   defaultPhone?: string | null;
 }) {
+  const { t } = useT();
   const [state, formAction] = useFormState(requestPayout, undefined);
   const [method, setMethod] = useState<DonationMethod>("moncash");
   const [amount, setAmount] = useState("");
@@ -52,11 +54,11 @@ export function PayoutForm({
         ))}
       </div>
 
-      <Field label={`Nimewo ${DONATION_METHODS[method].label} ou`}>
-        <input name="phone" type="tel" required defaultValue={defaultPhone ?? ""} placeholder="Egz: 3412 3456" className={inputClass} />
+      <Field label={t("Nimewo {method} ou", { method: DONATION_METHODS[method].label })}>
+        <input name="phone" type="tel" required defaultValue={defaultPhone ?? ""} placeholder={t("Egz: 3412 3456")} className={inputClass} />
       </Field>
 
-      <Field label="Montan (goud)">
+      <Field label={t("Montan (goud)")}>
         <div className="flex gap-2">
           <input
             name="amount"
@@ -72,12 +74,12 @@ export function PayoutForm({
             onClick={() => setAmount(String(Math.floor(availableHtg * 100) / 100))}
             className="whitespace-nowrap rounded-lg border border-zinc-700 px-3 text-sm text-zinc-300 transition hover:border-zinc-500 hover:text-white"
           >
-            Retire tout
+            {t("Retire tout")}
           </button>
         </div>
       </Field>
 
-      <Field label="🔐 PIN retrè ou">
+      <Field label={t("PIN retrè ou")}>
         <input name="pin" type="password" inputMode="numeric" autoComplete="off" required pattern="\d{4,6}" maxLength={6} placeholder="••••" className={`${inputClass} tracking-[0.5em]`} />
       </Field>
 
@@ -87,10 +89,10 @@ export function PayoutForm({
 
       {tooLow || tooHigh ? (
         <button type="button" disabled className="w-full cursor-not-allowed rounded-lg bg-zinc-800 px-4 py-3 font-semibold text-zinc-500">
-          Mande retrè a
+          {t("Mande retrè a")}
         </button>
       ) : (
-        <SubmitButton>Mande retrè a</SubmitButton>
+        <SubmitButton>{t("Mande retrè a")}</SubmitButton>
       )}
     </form>
   );
