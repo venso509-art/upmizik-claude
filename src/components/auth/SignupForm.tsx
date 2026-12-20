@@ -124,6 +124,13 @@ export function SignupForm({ quotes, initialPlan = "listener", referral = "" }: 
         <FormMessage error={localError ?? state?.error} />
         <SubmitButton>{isArtist ? t("Kontinye →") : t("Kreye kont mwen")}</SubmitButton>
 
+        <p className="text-center text-xs text-zinc-500">
+          {t("Lè w kreye yon kont, ou dakò ak")}{" "}
+          <Link href="/kondisyon" className="underline hover:text-zinc-300">{t("Kondisyon itilizasyon")}</Link>{" "}
+          {t("ak")}{" "}
+          <Link href="/konfidansyalite" className="underline hover:text-zinc-300">{t("Règ konfidansyalite")}</Link>.
+        </p>
+
         <p className="text-center text-sm text-zinc-400">
           Ou gen yon kont deja?{" "}
           <Link href="/konekte" className="font-medium text-fuchsia-400 hover:text-fuchsia-300">

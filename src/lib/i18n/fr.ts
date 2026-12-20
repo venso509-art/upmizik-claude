@@ -1854,4 +1854,10 @@ export const FR: Record<string, string> = {
   "Kontinye ak Google": "Continuer avec Google",
   "oswa ak imèl ou": "ou avec votre e-mail",
   "Rekòmande": "Recommandé",
+  "Lè w kreye yon kont, ou dakò ak": "En créant un compte, vous acceptez les",
+  "Kondisyon itilizasyon": "Conditions d'utilisation",
+  "ak": "et la",
+  "Règ konfidansyalite": "Politique de confidentialité",
+  "Konfidansyalite": "Confidentialité",
+  "Kondisyon": "Conditions",
 };
