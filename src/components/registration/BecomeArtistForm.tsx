@@ -60,7 +60,7 @@ export function BecomeArtistForm({ name, location, referral = "" }: { name: stri
         {/* Pseudo manm afilye ki envite l la (lyen ?ref= la ranpli l otomatikman) */}
         <ReferralField initial={referral} />
         <p className="text-xs text-zinc-500">
-          Etap apre a: règ atis yo, epi frè enskripsyon an ({formatUSD(settings.registrationFeeUsd)}) sou MonCash oswa NatCash.
+          Etap apre a: règ atis yo, epi plan Starter la ({formatUSD(settings.registrationFeeUsd)} / ane) sou MonCash oswa NatCash.
         </p>
         <FormMessage error={error} />
         <SubmitButton>Kontinye →</SubmitButton>

@@ -28,7 +28,7 @@ export async function RegistrationPanel({ userId }: { userId: string }) {
         <div>
           <p className="font-bold text-amber-200">Kont ou ap tann validasyon admin</p>
           <p className="mt-1 text-sm text-amber-200/80">
-            Pou aktive kont atis ou epi kòmanse pibliye mizik, peye frè enskripsyon an epi voye prèv la. Ekip UpMizik la ap
+            Pou aktive kont atis ou epi kòmanse pibliye mizik, peye plan Starter la (premye ane) epi voye prèv la. Ekip UpMizik la ap
             verifye l rapid.
           </p>
         </div>

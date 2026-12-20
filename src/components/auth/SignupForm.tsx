@@ -79,7 +79,7 @@ export function SignupForm({ initialRole = "listener", referral = "" }: { initia
                 <span className="block text-xs text-zinc-400">{t(r.hint)}</span>
                 {r.value === "artist" && (
                   <span className="mt-1.5 block text-[11px] font-medium text-fuchsia-300">
-                    Frè enskripsyon: {formatUSD(settings.registrationFeeUsd)}
+                    Atis Starter: {formatUSD(settings.registrationFeeUsd)} / ane
                   </span>
                 )}
               </label>

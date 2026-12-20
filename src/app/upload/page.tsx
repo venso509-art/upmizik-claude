@@ -40,6 +40,19 @@ export default async function UploadPage({ searchParams }: { searchParams: { mod
     );
   }
 
+  // Plan atis la (Starter oswa Pro) dwe aktif pou pibliye
+  const { data: canUpload } = await supabase.rpc("can_upload_tracks", { p_user: user.id });
+  if (canUpload === false) {
+    return (
+      <AuthCard title="Plan atis ou fini" subtitle="Renouvle plan ou pou w ka pibliye nouvo mizik.">
+        <p className="text-zinc-300">Mizik ou deja pibliye yo rete sou UpMizik. Pou w mete nouvo chante, chwazi Atis Starter oswa Atis Pro.</p>
+        <Link href="/plan" className="btn-primary mt-6 inline-block rounded-full px-6 py-3">
+          Wè plan yo
+        </Link>
+      </AuthCard>
+    );
+  }
+
   // Atis Pro: fichye pi gwo ak plis kolaboratè (false si migration Pro a poko kouri)
   const { data: pro } = await supabase.rpc("is_pro", { p_user: user.id });
 

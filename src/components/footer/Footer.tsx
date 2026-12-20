@@ -109,6 +109,7 @@ export async function Footer() {
             accent="bg-fuchsia-500"
             links={[
               { href: "/enskri?wol=atis", label: t("Enskri kòm atis"), icon: <LineIcon name="star" /> },
+              { href: "/plan", label: t("Plan ak pri"), icon: <LineIcon name="coin" /> },
               { href: "/dashboard", label: t("Espas atis"), icon: <LineIcon name="grid" /> },
               { href: "/upload", label: t("Pibliye yon chante"), icon: <LineIcon name="upload" /> },
               { href: "/live/nouvo", label: t("Fè yon live"), icon: <LineIcon name="live" /> },

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ProfileForm, type EditableProfile } from "@/components/profile/ProfileForm";
-import { ProUpgrade } from "@/components/pro/ProUpgrade";
 import { FeaturedSongPicker } from "@/components/pro/FeaturedSongPicker";
 import { isPro } from "@/lib/pro";
 import { InstallAppButton } from "@/components/InstallAppPrompt";
@@ -39,10 +38,6 @@ export default async function ProfilePage() {
     : { data: null };
   const showPro = !!proRow && proRow.status === "approved";
   const pro = showPro && isPro(proRow.pro_until);
-  // Yon demann Pro k ap tann validasyon admin?
-  const { count: pendingPro } = showPro
-    ? await supabase.from("pro_requests").select("id", { count: "exact", head: true }).eq("artist_id", user.id).eq("status", "pending")
-    : { count: 0 };
   const { data: mySongs } = pro
     ? await supabase.from("songs").select("id, title").eq("artist_id", user.id).is("archived_at", null).order("created_at", { ascending: false })
     : { data: null };
@@ -62,7 +57,13 @@ export default async function ProfilePage() {
       </div>
       {showPro && (
         <div className="mb-8 space-y-3">
-          <ProUpgrade proUntil={proRow.pro_until} pending={(pendingPro ?? 0) > 0} />
+          <Link href="/dashboard/plan" className="flex items-center justify-between gap-4 rounded-xl bg-zinc-900 p-4 transition hover:bg-zinc-800">
+            <span className="min-w-0">
+              <span className="block font-semibold text-white">{pro ? "Plan: Atis Pro" : "Plan atis ou"}</span>
+              <span className="block text-sm text-zinc-400">Wè dat li fini, pwolonje l, oswa pase Pro.</span>
+            </span>
+            <span className="shrink-0 rounded-full bg-citron-400 px-4 py-1.5 text-sm font-semibold text-zinc-950">Plan mwen</span>
+          </Link>
           {pro && <FeaturedSongPicker songs={mySongs ?? []} current={proRow.featured_song_id} />}
         </div>
       )}

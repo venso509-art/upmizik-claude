@@ -159,9 +159,11 @@ export default async function FinancePage() {
         </div>
         <ul className="mt-4 grid gap-2 text-sm text-zinc-400 sm:grid-cols-2">
           <li>💝 Chak don valide: {ARTIST_SHARE_PERCENT}% pataje ant ou menm ak moun ou bay royalties sou chante a.</li>
-          <li>
-            📅 Chak mwa ou touche: {formatUSD(settings.monthlyFeeUsd)} ({formatHTG(monthlyFeeHtg(settings))}) frè platfòm. Mwa ou pa touche, ou pa peye anyen.
-          </li>
+          {settings.monthlyFeeUsd > 0 && (
+            <li>
+              📅 Chak mwa ou touche: {formatUSD(settings.monthlyFeeUsd)} ({formatHTG(monthlyFeeHtg(settings))}) frè platfòm. Mwa ou pa touche, ou pa peye anyen.
+            </li>
+          )}
           <li>🗓️ Lajan yon mwa vin disponib depi mwa a fini.</li>
           <li>⏳ Premye retrè posib {PAYOUT_WAIT_MONTHS} mwa apre kont ou apwouve. Apre sa, nenpòt ki lè.</li>
         </ul>
@@ -172,7 +174,9 @@ export default async function FinancePage() {
         <MoneyCard label="💵 Balans disponib" value={balance.availableHtg} hint="Sa ou ka retire kounye a" highlight />
         <MoneyCard label="🗓️ Mwa sa a" value={balance.currentMonthHtg} hint="Ap disponib depi mwa a fini" />
         <MoneyCard label="📈 Total touche" value={balance.earnedHtg} hint={`${balance.donationCount} don valide (pa w apre splits)`} />
-        <MoneyCard label="📅 Frè mansyèl yo" value={balance.feesHtg} hint={`${formatUSD(settings.monthlyFeeUsd)} pou chak mwa ou te touche`} />
+        {(settings.monthlyFeeUsd > 0 || balance.feesHtg > 0) && (
+          <MoneyCard label="📅 Frè mansyèl yo" value={balance.feesHtg} hint={`${formatUSD(settings.monthlyFeeUsd)} pou chak mwa ou te touche`} />
+        )}
         <MoneyCard label="✅ Deja peye" value={balance.paidHtg} />
         <MoneyCard label="⏳ Retrè an atant" value={balance.pendingHtg} />
       </section>

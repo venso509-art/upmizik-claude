@@ -59,7 +59,7 @@ export async function Header() {
     ...(isArtist ? [{ href: "/dashboard", label: t("Dashboard"), icon: "grid" as const, hint: t("Statistik, revni") }] : []),
     ...(contestOn ? [{ href: "/konkou", label: t("Konkou Nwèl"), icon: "gift" as const, hint: t("Vote pou lekòl ou") }] : []),
     { href: "/live", label: t("Live yo"), icon: "live" as const, hint: t("An dirèk kounye a"), tone: "live" as const },
-    ...(isArtist ? [{ href: "/live/nouvo", label: t("Fè yon live"), icon: "mic" as const, hint: t("Atis Pro") }] : []),
+    ...(isArtist ? [{ href: "/live/nouvo", label: t("Fè yon live"), icon: "mic" as const, hint: t("Pou atis Pro") }] : []),
     { href: "/mesaj", label: t("Mesaj"), icon: "bell" as const, hint: t("Notifikasyon"), badge: unread ? String(unread > 99 ? "99+" : unread) : undefined },
     isArtist && user
       ? { href: `/atis/${user.id}`, label: t("Paj atis mwen"), icon: "user" as const, hint: t("Pwofil piblik") }

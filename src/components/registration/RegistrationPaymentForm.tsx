@@ -82,7 +82,7 @@ export function RegistrationPaymentForm({ userId }: { userId: string }) {
     <div className="space-y-5">
       {/* Montan an */}
       <div className="rounded-2xl bg-zinc-950 p-5 text-center">
-        <p className="text-sm text-zinc-400">Frè enskripsyon atis (yon sèl fwa)</p>
+        <p className="text-sm text-zinc-400">Atis Starter: premye ane (12 mwa)</p>
         <p className="mt-1 text-4xl font-extrabold text-white">{formatUSD(settings.registrationFeeUsd)}</p>
         <p className="mt-1 text-lg font-semibold text-fuchsia-300">= {formatHTG(feeHtg)}</p>
       </div>

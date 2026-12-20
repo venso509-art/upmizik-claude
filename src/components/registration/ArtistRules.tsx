@@ -34,9 +34,11 @@ export function ArtistRules() {
       </Block>
 
       <Block icon="📅" title="Frè ak retrè">
-        <p>
-          Chak mwa ou touche: {formatUSD(settings.monthlyFeeUsd)} frè platfòm. Mwa ou pa touche anyen, ou pa peye anyen.
-        </p>
+        {settings.monthlyFeeUsd > 0 && (
+          <p>
+            Chak mwa ou touche: {formatUSD(settings.monthlyFeeUsd)} frè platfòm. Mwa ou pa touche anyen, ou pa peye anyen.
+          </p>
+        )}
         <p>Lajan yon mwa vin disponib depi mwa a fini.</p>
         <p>
           Premye retrè: {PAYOUT_WAIT_MONTHS} mwa apre kont ou apwouve. Apre sa, nenpòt ki lè (minimòm {formatHTG(MIN_PAYOUT_HTG)}), sou

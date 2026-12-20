@@ -1,13 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
 import { NavTabs } from "@/components/NavTabs";
 
-async function countPending(table: "donations" | "payouts" | "artist_registrations" | "pro_requests" | "password_resets" | "credit_purchases" | "boost_purchases" | "members") {
+async function countPending(table: "donations" | "payouts" | "artist_registrations" | "pro_requests" | "subscriptions" | "password_resets" | "credit_purchases" | "boost_purchases" | "members") {
   const { count } = await createClient().from(table).select("id", { count: "exact", head: true }).eq("status", "pending");
   return count ?? 0;
 }
 
 export async function AdminTabs() {
-  const [registrations, donations, payouts, pro, resets, credits, boosts, members] = await Promise.all([
+  const [registrations, donations, payouts, pro, resets, credits, boosts, members, subs] = await Promise.all([
     countPending("artist_registrations"),
     countPending("donations"),
     countPending("payouts"),
@@ -16,6 +16,7 @@ export async function AdminTabs() {
     countPending("credit_purchases"),
     countPending("boost_purchases"),
     countPending("members"),
+    countPending("subscriptions"),
   ]);
   return (
     <div className="mb-8">
@@ -30,6 +31,7 @@ export async function AdminTabs() {
           { href: "/admin/kont", label: "💼 Kont atis" },
           { href: "/admin/relve", label: "🗂️ Relve mwa" },
           { href: "/admin/peman", label: "💳 Peman" },
+          { href: "/admin/abonman", label: "💳 Abònman", badge: subs },
           { href: "/admin/pro", label: "⭐ Pro", badge: pro },
           { href: "/admin/kredi", label: "🪙 Kredi", badge: credits },
           { href: "/admin/boost", label: "🔥 Demann Boost", badge: boosts },

@@ -133,7 +133,7 @@ export function ArtistSignupModal({ info, onClose, upgrade = false }: { info: Fo
                 disabled={!accepted}
                 className="w-full rounded-xl btn-primary px-4 py-3 font-semibold transition disabled:opacity-40"
               >
-                Kontinye: peye frè enskripsyon an
+                Kontinye: peye plan Starter la
               </button>
             </div>
           )}
@@ -142,7 +142,7 @@ export function ArtistSignupModal({ info, onClose, upgrade = false }: { info: Fo
           {step === "payment" && (
             <div className="space-y-5">
               <div className="rounded-2xl bg-zinc-950 p-5 text-center">
-                <p className="text-sm text-zinc-400">Frè enskripsyon atis (yon sèl fwa)</p>
+                <p className="text-sm text-zinc-400">Atis Starter: premye ane (12 mwa)</p>
                 <p className="mt-1 text-4xl font-extrabold text-white">{formatUSD(settings.registrationFeeUsd)}</p>
                 <p className="mt-1 text-lg font-semibold text-fuchsia-300">= {formatHTG(feeHtg)}</p>
               </div>
