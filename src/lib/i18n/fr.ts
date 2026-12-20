@@ -891,4 +891,6 @@ export const FR: Record<string, string> = {
   "Chante sa a pa egziste oswa se pa pa w": "Ce titre n'existe pas ou ne vous appartient pas",
   "1 Boost 24 è gratis chak mwa": "1 Boost gratuit de 24 h chaque mois",
   "Boost 24 è gratis chak mwa": "Boost gratuit de 24 h par mois",
+  "Starter, Pro, badj": "Starter, Pro, badge",
+  "Koutè, Starter, Pro": "Auditeur, Starter, Pro",
 };

@@ -65,6 +65,9 @@ export async function Header() {
       ? { href: `/atis/${user.id}`, label: t("Paj atis mwen"), icon: "user" as const, hint: t("Pwofil piblik") }
       : { href: "/pwofil", label: t("Pwofil mwen"), icon: "user" as const, hint: t("Foto, non") },
     { href: "/kredi", label: t("Kredi mwen"), icon: "coin" as const, hint: t("Pou voye kado") },
+    isArtist
+      ? { href: "/dashboard/plan", label: t("Plan mwen"), icon: "star" as const, hint: t("Starter, Pro, badj") }
+      : { href: "/plan", label: t("Plan ak pri"), icon: "star" as const, hint: t("Koutè, Starter, Pro") },
     { href: "/telechaje", label: t("Mizik offline"), icon: "download" as const, hint: t("San entènèt") },
     { href: "/sosyal", label: t("Sosyal"), icon: "chat" as const, hint: t("Nouvèl atis yo") },
     member?.status === "approved"
@@ -84,6 +87,7 @@ export async function Header() {
         ...(contestOn ? [{ href: "/konkou", label: t("Konkou Nwèl"), icon: "gift" as const, hint: t("Vote pou lekòl ou") }] : []),
         { href: "/live", label: t("Live"), icon: "live", hint: t("An dirèk kounye a"), tone: "live" },
         { href: "/telechaje", label: t("Mizik offline"), icon: "download", hint: t("San entènèt") },
+        { href: "/plan", label: t("Plan ak pri"), icon: "star", hint: t("Koutè, Starter, Pro") },
       ],
     },
     ...(user
@@ -94,6 +98,7 @@ export async function Header() {
               ...(canUpload ? [{ href: "/upload", label: t("Pibliye yon chante"), icon: "upload" as const, hint: t("Nouvo mizik"), tone: "primary" as const }] : []),
               ...(!isArtist ? [{ href: "/vin-atis", label: t("Vin atis"), icon: "sparkle" as const, hint: t("Pibliye mizik ou"), tone: "primary" as const }] : []),
               ...(isArtist ? [{ href: "/dashboard", label: t("Espas atis"), icon: "grid" as const, hint: t("Statistik, revni") }] : []),
+              ...(isArtist ? [{ href: "/dashboard/plan", label: t("Plan mwen"), icon: "star" as const, hint: t("Starter, Pro, badj") }] : []),
               { href: "/mesaj", label: t("Mesaj"), icon: "bell" as const, hint: t("Notifikasyon"), badge: unread ? String(unread > 99 ? "99+" : unread) : undefined },
               member?.status === "approved"
                 ? { href: "/manm/dashboard", label: t("Espas manm"), icon: "star" as const, hint: t("Pseudo, kòb") }
