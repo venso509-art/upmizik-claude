@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { MIN_PAYOUT_HTG } from "@/lib/finance";
+import { parseUsdToMicro } from "@/lib/money";
 
 export type FormState = { error?: string; message?: string } | undefined;
 
@@ -46,4 +47,33 @@ export async function setWithdrawalPin(_prev: FormState, formData: FormData): Pr
 
   revalidatePath("/dashboard/finans");
   return { message: "PIN retrè ou sove! 🔐" };
+}
+
+// USD withdrawal (payouts phase 5b). The database checks the PIN, the 3-month rule,
+// the USD minimum, the available balance and the pause switch; it returns { ok, error }.
+export async function requestWithdrawal(_prev: FormState, formData: FormData): Promise<FormState> {
+  const method = formData.get("method") === "natcash" ? "natcash" : "moncash";
+  const phone = String(formData.get("phone") ?? "").trim();
+  const amountMicro = parseUsdToMicro(String(formData.get("amount") ?? ""));
+  const pin = String(formData.get("pin") ?? "").trim();
+
+  if (phone.replace(/\D/g, "").length < 8) return { error: "Mete yon nimewo telefòn valid." };
+  if (amountMicro === null || amountMicro <= 0) return { error: "Tape montan an an dola, egz: 25 oswa 25.50." };
+  if (amountMicro % 10_000 !== 0) return { error: "Montan an ka gen 2 chif apre vigil pi plis." };
+  if (!/^\d{4,6}$/.test(pin)) return { error: "Mete PIN retrè ou (4 a 6 chif)." };
+
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc("request_withdrawal", {
+    p_amount_micro: amountMicro,
+    p_method: method,
+    p_phone: phone,
+    p_pin: pin,
+  });
+  if (error) return { error: error.message };
+  const result = data as { ok: boolean; error?: string };
+  if (!result.ok) return { error: result.error ?? "Demann lan echwe." };
+
+  revalidatePath("/dashboard", "layout");
+  revalidatePath("/admin", "layout");
+  return { message: "Demann retrè a voye! Ekip UpMizik la ap trete l byento." };
 }

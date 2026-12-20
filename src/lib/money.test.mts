@@ -1,7 +1,7 @@
 // Run with: node --test src/lib/money.test.mts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatMicroUSD } from "./money.ts";
+import { formatMicroUSD, microToUsdInput, parseUsdToMicro } from "./money.ts";
 
 test("one stream at USD 3.20 / 1000 shows $0.0032", () => {
   assert.equal(formatMicroUSD(3200), "$0.0032");
@@ -36,4 +36,32 @@ test("bigint and string inputs (Postgres bigint comes back as a string)", () => 
 
 test("negative amounts (reversals)", () => {
   assert.equal(formatMicroUSD(-3200), "-$0.0032");
+});
+
+test("parseUsdToMicro reads admin input exactly", () => {
+  assert.equal(parseUsdToMicro("3.20"), 3_200_000);
+  assert.equal(parseUsdToMicro("100"), 100_000_000);
+  assert.equal(parseUsdToMicro("$1,250.5"), 1_250_500_000);
+  assert.equal(parseUsdToMicro("0.000001"), 1);
+  assert.equal(parseUsdToMicro(" 20 "), 20_000_000);
+  assert.equal(parseUsdToMicro("0.1"), 100_000); // no float drift
+});
+
+test("parseUsdToMicro rejects bad input", () => {
+  assert.equal(parseUsdToMicro(""), null);
+  assert.equal(parseUsdToMicro("-5"), null);
+  assert.equal(parseUsdToMicro("abc"), null);
+  assert.equal(parseUsdToMicro("1.0000001"), null);
+  assert.equal(parseUsdToMicro("1e3"), null);
+  // a French decimal comma must never turn 25,50 into 2550
+  assert.equal(parseUsdToMicro("25,50"), null);
+  assert.equal(parseUsdToMicro("1,25"), null);
+  assert.equal(parseUsdToMicro("12,5000"), null);
+});
+
+test("microToUsdInput round-trips", () => {
+  assert.equal(microToUsdInput(3_200_000), "3.2");
+  assert.equal(microToUsdInput(20_000_000), "20");
+  assert.equal(microToUsdInput("1"), "0.000001");
+  assert.equal(parseUsdToMicro(microToUsdInput(123_456_789)), 123_456_789);
 });

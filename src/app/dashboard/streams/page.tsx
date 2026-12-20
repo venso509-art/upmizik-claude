@@ -5,9 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { DashboardTabs } from "@/components/dashboard/DashboardTabs";
 import { AutoRefresh } from "@/components/dashboard/AutoRefresh";
 import { formatMicroUSD } from "@/lib/money";
-import { MIN_PAYOUT_HTG, toBalance, type BalanceRow } from "@/lib/finance";
+import { WithdrawForm } from "@/components/finance/WithdrawForm";
 import { getLang, getT } from "@/lib/i18n/server";
-import { locale } from "@/lib/i18n/core";
+import { locale, tk } from "@/lib/i18n/core";
 
 export const dynamic = "force-dynamic";
 
@@ -63,6 +63,35 @@ type Dashboard = {
   daily: { day: string; valid: number; plays: number }[];
   tracks: Track[];
   history: HistoryRow[];
+};
+
+type WithdrawalStatus = "pending" | "approved" | "paid" | "rejected" | "failed";
+type WithdrawalRow = {
+  id: string;
+  amount_micro: number;
+  method: "moncash" | "natcash";
+  status: WithdrawalStatus;
+  htg_per_usd: number | null;
+  amount_htg: number | null;
+  reference: string | null;
+  admin_note: string | null;
+  requested_at: string;
+  closed_at: string | null;
+};
+
+const WITHDRAWAL_LABEL: Record<WithdrawalStatus, string> = {
+  pending: tk("Ap tann"),
+  approved: tk("Apwouve, ap peye"),
+  paid: tk("Peye"),
+  rejected: tk("Rejte"),
+  failed: tk("Pa pase"),
+};
+const WITHDRAWAL_STYLE: Record<WithdrawalStatus, string> = {
+  pending: "text-amber-200 ring-amber-500/40",
+  approved: "text-sky-200 ring-sky-500/40",
+  paid: "text-emerald-200 ring-emerald-500/40",
+  rejected: "text-red-200 ring-red-500/40",
+  failed: "text-red-200 ring-red-500/40",
 };
 
 const EMPTY_BALANCE: Balance = {
@@ -122,10 +151,16 @@ export default async function ArtistStreamsPage() {
   const { data: profile } = await supabase.from("profiles").select("role, status").eq("id", user.id).single();
   if (profile?.role !== "artist" || profile.status !== "approved") redirect("/dashboard");
 
-  const [{ data, error }, legacyRes] = await Promise.all([
+  const [{ data, error }, privRes, withdrawalsRes] = await Promise.all([
     supabase.rpc("my_stream_dashboard", { p_days: 30 }),
-    // Withdrawals still go through the old HTG flow on /dashboard/finans until phase 5
-    supabase.rpc("artist_balance", { p_artist_id: user.id }),
+    supabase.rpc("my_private_info"),
+    supabase
+      .from("withdrawals")
+      .select("id, amount_micro, method, status, htg_per_usd, amount_htg, reference, admin_note, requested_at, closed_at")
+      .eq("artist_id", user.id)
+      .order("requested_at", { ascending: false })
+      .limit(10)
+      .returns<WithdrawalRow[]>(),
   ]);
   if (error || !data) {
     return (
@@ -145,9 +180,11 @@ export default async function ArtistStreamsPage() {
   const progress = Math.max(0, Math.min(100, (available / min) * 100));
   const eligibleFrom = d.eligible_from ? new Date(d.eligible_from) : null;
   const tooEarly = !eligibleFrom || eligibleFrom.getTime() > Date.now();
-  const legacyAvailableHtg = toBalance((legacyRes.data as BalanceRow[] | null)?.[0]).availableHtg;
-  const legacyOk = legacyAvailableHtg >= MIN_PAYOUT_HTG;
-  const canWithdraw = !d.settings.payouts_paused && !tooEarly && available >= min && legacyOk;
+  const priv = ((privRes.data as { phone: string | null; has_pin: boolean }[] | null) ?? [])[0];
+  const hasPin = Boolean(priv?.has_pin);
+  const withdrawals = withdrawalsRes.data ?? [];
+  const openWithdrawal = withdrawals.find((w) => w.status === "pending" || w.status === "approved");
+  const canWithdraw = !d.settings.payouts_paused && !tooEarly && available >= min && hasPin && !openWithdrawal;
   // Same amount artist_balance_usd holds back: this month's credits + closed-month streams not yet confirmed
   const held =
     Number(b.this_month_micro) + Math.max(0, Number(b.streams_pending_close_micro) - Number(b.streams_month_micro));
@@ -162,7 +199,8 @@ export default async function ArtistStreamsPage() {
       ? t("Premye retrè ou posib apati {date}.", { date: eligibleFrom.toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric" }) })
       : t("Kont ou dwe apwouve anvan ou ka retire lajan.");
   else if (available < min) withdrawNote = t("Rete {x} pou w ka mande yon retrè.", { x: formatMicroUSD(min - available) });
-  else if (!legacyOk) withdrawNote = t("Lajan streams yo poko ka retire. Retrè yo fèt sou paj Finans lan pou kounye a.");
+  else if (openWithdrawal) withdrawNote = t("Ou gen yon retrè k ap tann. Ou ka mande yon lòt lè li fini.");
+  else if (!hasPin) withdrawNote = t("Kreye PIN retrè ou sou paj Revni & Finans anvan.");
   else withdrawNote = t("Ou ka mande yon retrè kounye a.");
 
   return (
@@ -182,10 +220,14 @@ export default async function ArtistStreamsPage() {
             <p className="text-sm text-zinc-400">{t("Disponib pou retire")}</p>
             <p className="mt-1 text-4xl font-extrabold tabular-nums text-citron-300">{formatMicroUSD(available)}</p>
           </div>
-          {canWithdraw ? (
-            <Link href="/dashboard/finans" className="rounded-xl bg-citron-400 px-5 py-3 text-sm font-bold text-zinc-950 transition hover:bg-citron-300">
-              {t("Mande yon retrè")}
+          {!canWithdraw && !hasPin && !d.settings.payouts_paused && !tooEarly && available >= min ? (
+            <Link href="/dashboard/finans" className="rounded-xl border border-citron-400/60 px-5 py-3 text-sm font-bold text-citron-300 transition hover:bg-citron-400/10">
+              {t("Kreye PIN retrè a")}
             </Link>
+          ) : canWithdraw ? (
+            <a href="#retre" className="rounded-xl bg-citron-400 px-5 py-3 text-sm font-bold text-zinc-950 transition hover:bg-citron-300">
+              {t("Mande yon retrè")}
+            </a>
           ) : (
             <span aria-disabled className="cursor-not-allowed rounded-xl border border-zinc-700 px-5 py-3 text-sm font-bold text-zinc-500">
               {t("Mande yon retrè")}
@@ -218,6 +260,50 @@ export default async function ArtistStreamsPage() {
           </div>
         </dl>
       </section>
+
+      {canWithdraw && (
+        <section id="retre" className="mt-4 scroll-mt-24 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+          <h2 className="text-lg font-bold text-white">{t("Mande yon retrè")}</h2>
+          <div className="mt-5 max-w-md">
+            <WithdrawForm availableMicro={available} minMicro={min} defaultPhone={priv?.phone} />
+          </div>
+        </section>
+      )}
+
+      {withdrawals.length > 0 && (
+        <section className="mt-4 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+          <h2 className="text-lg font-bold text-white">{t("Retrè mwen yo")}</h2>
+          <ul className="mt-4 divide-y divide-zinc-800/70 text-sm">
+            {withdrawals.map((w) => (
+              <li key={w.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                <span className="text-zinc-400">
+                  {new Date(w.requested_at).toLocaleDateString(loc, { day: "numeric", month: "short", year: "numeric", timeZone: "America/Port-au-Prince" })}
+                  {" · "}
+                  {w.method === "moncash" ? "MonCash" : "NatCash"}
+                </span>
+                <span className="font-semibold tabular-nums text-white">
+                  {formatMicroUSD(w.amount_micro)}
+                  {w.amount_htg != null && (
+                    <span className="ml-2 text-xs font-normal text-zinc-500">
+                      {Number(w.amount_htg).toLocaleString(loc)} HTG ({t("to {r}", { r: Number(w.htg_per_usd).toLocaleString(loc) })})
+                    </span>
+                  )}
+                </span>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs ring-1 ${WITHDRAWAL_STYLE[w.status]}`}>
+                  {t(WITHDRAWAL_LABEL[w.status])}
+                </span>
+                {(w.admin_note || w.reference) && (
+                  <span className="w-full text-xs text-zinc-500">
+                    {w.reference && `${t("Referans")}: ${w.reference}`}
+                    {w.reference && w.admin_note && " · "}
+                    {w.admin_note}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile

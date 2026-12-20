@@ -37,3 +37,29 @@ export function formatMicroUSD(micro: number | bigint | string | null | undefine
   }
   return neg ? `-${out}` : out;
 }
+
+// Parse what an admin types ("3.20", "100", "1,250.5", "$20") into micro-dollars,
+// with string math only (no float). Returns null when the text is not a valid,
+// non-negative amount with at most 6 decimals.
+// A comma is accepted only as a thousands separator in its strict form ("1,250.50");
+// anything else with a comma ("25,50") is refused, never silently dropped.
+export function parseUsdToMicro(text: string): number | null {
+  let clean = text.trim().replace(/^\$/, "");
+  if (clean.includes(",")) {
+    if (!/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(clean)) return null;
+    clean = clean.replace(/,/g, "");
+  }
+  const m = /^(\d{1,9})(?:\.(\d{0,6}))?$/.exec(clean);
+  if (!m) return null;
+  const whole = BigInt(m[1]);
+  const frac = BigInt((m[2] ?? "").padEnd(6, "0"));
+  return Number(whole * MILLION + frac);
+}
+
+// Plain decimal string of a micro-dollar amount for form fields: 3200000 -> "3.2", 20000000 -> "20"
+export function microToUsdInput(micro: number | bigint | string): string {
+  const n = BigInt(micro);
+  const whole = n / MILLION;
+  const frac = (n % MILLION).toString().padStart(6, "0").replace(/0+$/, "");
+  return frac ? `${whole}.${frac}` : whole.toString();
+}

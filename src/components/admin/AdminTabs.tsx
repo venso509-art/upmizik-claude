@@ -25,6 +25,7 @@ export async function AdminTabs() {
           { href: "/admin", label: "🛡️ Apèsi" },
           { href: "/admin/rapo", label: "📈 Rapò" },
           { href: "/admin/streams", label: "Streams" },
+          { href: "/admin/finans", label: "Finans" },
           { href: "/admin/mizik", label: "🎵 Mizik" },
           { href: "/admin/enskripsyon", label: "🎤 Enskripsyon", badge: registrations },
           { href: "/admin/don", label: "💝 Don", badge: donations },

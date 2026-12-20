@@ -5,6 +5,7 @@ import { isAdmin } from "@/lib/admin";
 import { AdminTabs } from "@/components/admin/AdminTabs";
 import { formatMicroUSD } from "@/lib/money";
 import { ConfirmCloseButton } from "@/components/admin/ConfirmCloseButton";
+import { FlaggedReview, type FlaggedRow } from "@/components/admin/FlaggedReview";
 
 export const metadata: Metadata = { title: "Admin: Streams | UpMizik" };
 export const dynamic = "force-dynamic";
@@ -43,23 +44,7 @@ function isLate(month: string) {
   return Date.now() >= deadline;
 }
 
-type Flagged = {
-  id: string;
-  validated_at: string;
-  song_title: string;
-  artist_name: string;
-  listener_name: string;
-  flags: string[];
-};
 
-const FLAG_LABEL: Record<string, string> = {
-  listener_volume: "Twòp streams jodi a (40+)",
-  shared_ip: "Plizyè kont sou menm IP",
-  burst: "Rafal sou menm aparèy",
-  loop: "Kòmanse/kanpe plizyè fwa",
-  bot_timing: "Ritm robo",
-  song_spike: "Chante a monte twò vit",
-};
 
 const fmtInt = (n: number) => Number(n ?? 0).toLocaleString("fr-HT");
 const dayLabel = (iso: string, opts: Intl.DateTimeFormatOptions) =>
@@ -93,7 +78,7 @@ export default async function AdminStreamsPage() {
 
   const [overviewRes, flaggedRes] = await Promise.all([
     supabase.rpc("admin_stream_overview", { p_days: 30 }),
-    supabase.rpc("admin_streams_under_review", { p_limit: 100 }),
+    supabase.rpc("admin_streams_under_review", { p_limit: 300 }),
   ]);
   const closesRes = await supabase.rpc("admin_stream_closes", { p_limit: 12 });
   const closes = (closesRes.data ?? null) as Closes | null;
@@ -112,7 +97,7 @@ export default async function AdminStreamsPage() {
   }
 
   const o = overviewRes.data as Overview;
-  const flagged = (flaggedRes.data ?? []) as Flagged[];
+  const flagged = (flaggedRes.data ?? []) as FlaggedRow[];
   const budget = BigInt(o.settings.budget_micro ?? 0);
   const owedMonth = BigInt(o.month.owed_micro ?? 0);
   // Percent of budget used, computed in integers (no float money math)
@@ -307,47 +292,9 @@ export default async function AdminStreamsPage() {
 
         <Panel
           title="Streams an revizyon"
-          subtitle="Streams sistèm nan jwenn sispèk. Yo pa touche lajan toutotan yon admin pa valide yo (bouton yo ap vini nan faz 5)."
+          subtitle="Streams sistèm nan jwenn sispèk. Yo pa touche lajan toutotan finance admin nan pa valide yo. Apre 30 jou san revizyon, yo rejte otomatik."
         >
-          {flagged.length === 0 ? (
-            <p className="py-4 text-center text-sm text-zinc-500">Pa gen stream an revizyon.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="text-xs uppercase tracking-wider text-zinc-500">
-                  <tr className="border-b border-zinc-800">
-                    <th className="py-2 pr-3 font-medium">Lè</th>
-                    <th className="py-2 pr-3 font-medium">Chante</th>
-                    <th className="py-2 pr-3 font-medium">Koutè</th>
-                    <th className="py-2 font-medium">Rezon</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-800/70">
-                  {flagged.map((f) => (
-                    <tr key={f.id}>
-                      <td className="whitespace-nowrap py-2.5 pr-3 text-zinc-400">
-                        {new Date(f.validated_at).toLocaleString("fr-HT", { dateStyle: "short", timeStyle: "short", timeZone: "America/Port-au-Prince" })}
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        <span className="block font-semibold text-white">{f.song_title}</span>
-                        <span className="text-xs text-zinc-500">{f.artist_name}</span>
-                      </td>
-                      <td className="py-2.5 pr-3 text-zinc-300">{f.listener_name}</td>
-                      <td className="py-2.5">
-                        <div className="flex flex-wrap gap-1.5">
-                          {f.flags.map((fl) => (
-                            <span key={fl} className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-200 ring-1 ring-amber-500/30">
-                              {FLAG_LABEL[fl] ?? fl}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <FlaggedReview rows={flagged} canReview={closes?.can_confirm ?? false} />
         </Panel>
       </div>
     </div>

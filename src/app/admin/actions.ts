@@ -108,3 +108,85 @@ export async function confirmStreamClose(month: string): Promise<{ error?: strin
   revalidatePath("/admin/streams");
   return { ok: true };
 }
+
+// ---------- Payouts phase 5a: settings and stream review (finance admin; the DB checks the role + 2FA) ----------
+export type PayoutSettingsInput = {
+  ratePer1000Micro: number; // USD per 1000 streams, in micro-dollars
+  minSeconds: number;
+  perDay: number;
+  minWithdrawalMicro: number;
+  budgetMicro: number;
+  paused: boolean;
+};
+
+function financeError(error: { code?: string; message: string }): string {
+  if (error.code === "42501") return "Se sèlman finance admin (ak 2FA) ki ka fè sa.";
+  if (error.code === "23514") return "Youn nan valè yo pa nan limit yo aksepte.";
+  return error.message;
+}
+
+export async function updatePayoutSettings(input: PayoutSettingsInput): Promise<{ error?: string; ok?: boolean }> {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
+  const ints = [input.ratePer1000Micro, input.minSeconds, input.perDay, input.minWithdrawalMicro, input.budgetMicro];
+  if (ints.some((n) => !Number.isSafeInteger(n) || n < 0)) return { error: "Youn nan valè yo pa bon." };
+  if (input.ratePer1000Micro % 1000 !== 0) return { error: "Tarif la ka gen 3 chif apre vigil pi plis." };
+  const { error } = await supabase.rpc("admin_update_payout_settings", {
+    p_changes: {
+      rate_micro: input.ratePer1000Micro / 1000,
+      stream_min_seconds: input.minSeconds,
+      streams_per_listener_day: input.perDay,
+      min_withdrawal_micro: input.minWithdrawalMicro,
+      monthly_stream_budget_micro: input.budgetMicro,
+      payouts_paused: input.paused,
+    },
+  });
+  if (error) return { error: error.message.includes("Invalid rate") ? "Tarif la pa bon (0 a $100 pou 1000)." : financeError(error) };
+  revalidatePath("/admin/finans");
+  revalidatePath("/admin/streams");
+  return { ok: true };
+}
+
+export async function reviewStreams(ids: string[], action: "approve" | "reject", note?: string): Promise<{ error?: string; count?: number }> {
+  if (ids.length === 0 || ids.length > 500) return { error: "Chwazi ant 1 ak 500 streams." };
+  if (action !== "approve" && action !== "reject") return { error: "Aksyon an pa bon." };
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
+  const { data, error } = await supabase.rpc("admin_review_streams", { p_ids: ids, p_action: action, p_note: note ?? null });
+  if (error) return { error: financeError(error) };
+  revalidatePath("/admin/streams");
+  return { count: Number(data ?? 0) };
+}
+
+// ---------- Payouts phase 5b: USD withdrawal queue (finance admin; the DB checks role + 2FA) ----------
+export async function withdrawalAction(
+  id: string,
+  action: "approve" | "reject" | "fail" | "pay",
+  opts: { note?: string; htgPerUsd?: number; reference?: string } = {},
+): Promise<{ error?: string; ok?: boolean }> {
+  if (!["approve", "reject", "fail", "pay"].includes(action)) return { error: "Aksyon an pa bon." };
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
+  const { error } = await supabase.rpc("admin_withdrawal_action", {
+    p_id: id,
+    p_action: action,
+    p_note: opts.note ?? null,
+    p_htg_per_usd: opts.htgPerUsd ?? null,
+    p_reference: opts.reference ?? null,
+  });
+  if (error) {
+    const m = error.message;
+    if (m.includes("paused")) return { error: "Retrè yo sispann (Finans > Paramèt). Relanse yo anvan w peye." };
+    if (m.includes("reason")) return { error: "Ekri yon rezon." };
+    if (m.includes("HTG rate")) return { error: "To HTG a pa bon (ant 50 ak 500)." };
+    if (m.includes("reference")) return { error: "Mete referans tranzaksyon an." };
+    if (m.includes("Approve the withdrawal")) return { error: "Apwouve retrè a anvan w peye l." };
+    if (m.includes("account was deleted")) return { error: "Kont atis la efase: rejte retrè a pito." };
+    return { error: financeError(error) };
+  }
+  revalidatePath("/admin/finans");
+  return { ok: true };
+}
