@@ -38,8 +38,8 @@ export default function DevQuotesPage({ searchParams }: { searchParams: { s?: st
           songs={12}
           comments={86}
           followers={searchParams.pro === "1" ? 340 : null}
-          availableHtg={7250}
-          monthHtg={1450}
+          availableMicro={50000000}
+          monthMicro={10000000}
           daily={daily}
           memberCode="MELODI2026"
           shareText="Sipòte m sou UpMizik"

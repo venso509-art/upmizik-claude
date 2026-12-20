@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { DONATION_METHODS, formatHTG, formatUSD, type DonationMethod } from "@/lib/donations";
@@ -13,12 +14,12 @@ import {
   type PayoutStatus,
 } from "@/lib/finance";
 import { DashboardTabs } from "@/components/dashboard/DashboardTabs";
-import { PayoutForm } from "@/components/finance/PayoutForm";
 import { PinForm } from "@/components/finance/PinForm";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getSettings } from "@/lib/settings-server";
 import { monthlyFeeHtg } from "@/lib/settings";
 import { getT } from "@/lib/i18n/server";
+import { formatMicroUSD } from "@/lib/money";
 
 export function generateMetadata(): Metadata {
   const t = getT();
@@ -77,11 +78,11 @@ type PayoutRow = {
 
 type PrivateInfo = { phone: string | null; has_pin: boolean; pin_locked_until: string | null };
 
-function MoneyCard({ label, value, hint, highlight }: { label: string; value: number; hint?: string; highlight?: boolean }) {
+function MoneyCard({ label, value, text, hint, highlight }: { label: string; value: number; text?: string; hint?: string; highlight?: boolean }) {
   return (
     <div className={`rounded-2xl border p-5 ${highlight ? "border-fuchsia-500/40 bg-gradient-to-br from-fuchsia-900/40 to-violet-950/40" : "border-zinc-800 bg-zinc-900/60"}`}>
       <p className="text-sm text-zinc-400">{label}</p>
-      <p className={`mt-2 font-extrabold tracking-tight text-white ${highlight ? "text-4xl" : "text-2xl"}`}>{formatHTG(value)}</p>
+      <p className={`mt-2 font-extrabold tracking-tight text-white ${highlight ? "text-4xl" : "text-2xl"}`}>{text ?? formatHTG(value)}</p>
       {hint && <p className="mt-1 text-xs text-zinc-500">{hint}</p>}
     </div>
   );
@@ -107,8 +108,9 @@ export default async function FinancePage() {
   // Espas atis la (finans enkli) louvri sèlman apre admin nan valide kont lan
   if (profile?.role !== "artist" || profile.status !== "approved") redirect("/dashboard");
 
-  const [balanceRes, donationsRes, payoutsRes, privateRes, settings] = await Promise.all([
+  const [balanceRes, usdRes, donationsRes, payoutsRes, privateRes, settings] = await Promise.all([
     supabase.rpc("artist_balance", { p_artist_id: user.id }),
+    supabase.rpc("artist_balance_usd", { p_artist_id: user.id }),
     supabase.rpc("my_donations"),
     supabase
       .from("payouts")
@@ -125,6 +127,8 @@ export default async function FinancePage() {
   const sales = ((await supabase.rpc("my_music_sales")).data ?? []) as SaleRow[];
 
   const balance = toBalance((balanceRes.data as BalanceRow[] | null)?.[0]);
+  // Withdrawals are in USD now: available, paid and pending come from the USD ledger
+  const usd = ((usdRes.data as { available_micro: number; paid_out_micro: number; pending_withdrawal_micro: number }[] | null) ?? [])[0];
   const donations = (donationsRes.data ?? []) as DonationRow[];
   const payouts = payoutsRes.data ?? [];
   const priv = ((privateRes.data as PrivateInfo[] | null) ?? [])[0];
@@ -176,14 +180,14 @@ export default async function FinancePage() {
 
       {/* ===== BALANS ===== */}
       <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <MoneyCard label={t("Balans disponib")} value={balance.availableHtg} hint={t("Sa ou ka retire kounye a")} highlight />
+        <MoneyCard label={t("Balans disponib")} value={0} text={formatMicroUSD(usd?.available_micro ?? 0)} hint={t("Sa ou ka retire kounye a")} highlight />
         <MoneyCard label={t("Mwa sa a")} value={balance.currentMonthHtg} hint={t("Ap disponib depi mwa a fini")} />
         <MoneyCard label={t("Total touche")} value={balance.earnedHtg} hint={t("{n} don valide (pa w apre splits)", { n: balance.donationCount })} />
         {(settings.monthlyFeeUsd > 0 || balance.feesHtg > 0) && (
           <MoneyCard label={t("Frè mansyèl yo")} value={balance.feesHtg} hint={t("{usd} pou chak mwa ou te touche", { usd: formatUSD(settings.monthlyFeeUsd) })} />
         )}
-        <MoneyCard label={t("Deja peye")} value={balance.paidHtg} />
-        <MoneyCard label={t("Retrè an atant")} value={balance.pendingHtg} />
+        <MoneyCard label={t("Deja peye")} value={0} text={formatMicroUSD(usd?.paid_out_micro ?? 0)} />
+        <MoneyCard label={t("Retrè an atant")} value={0} text={formatMicroUSD(usd?.pending_withdrawal_micro ?? 0)} />
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -200,7 +204,14 @@ export default async function FinancePage() {
 
           {/* ===== FÒM RETRÈ ===== */}
           <Panel title={t("Mande yon retrè")} subtitle={t("Lajan an ap voye sou nimewo MonCash oswa NatCash ou.")}>
-            <PayoutForm availableHtg={balance.availableHtg} disabledReason={disabledReason} defaultPhone={priv?.phone} />
+            {/* Withdrawals moved to USD (payouts phase 5b) */}
+            <div className="rounded-xl border border-citron-400/30 bg-citron-400/5 p-5 text-sm text-zinc-300">
+              <p>{t("Retrè yo fèt an USD kounye a. Mande retrè ou sou paj Streams ak lajan an.")}</p>
+              {disabledReason && <p className="mt-2 text-xs text-zinc-500">{disabledReason}</p>}
+              <Link href="/dashboard/streams#retre" className="mt-4 inline-block rounded-lg bg-citron-400 px-4 py-2 text-sm font-bold text-zinc-950 transition hover:bg-citron-300">
+                {t("Streams ak lajan")}
+              </Link>
+            </div>
           </Panel>
         </div>
 

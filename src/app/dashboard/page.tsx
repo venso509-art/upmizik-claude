@@ -8,7 +8,6 @@ import { AccountStatusNotice } from "@/components/AccountStatusNotice";
 import { DashboardTabs } from "@/components/dashboard/DashboardTabs";
 import { RegistrationPanel } from "@/components/registration/RegistrationPanel";
 import { LevelsCard } from "@/components/dashboard/LevelsCard";
-import { toBalance, type BalanceRow } from "@/lib/finance";
 import { BarChart, type BarDatum } from "@/components/dashboard/BarChart";
 import { SongManager, type ManagedSong } from "@/components/dashboard/SongManager";
 import { PostComposer, type MyPost } from "@/components/social/PostComposer";
@@ -125,7 +124,7 @@ export default async function DashboardPage() {
 
   const [extras, balanceRes, { data: myPosts }] = await Promise.all([
     getSongExtras(supabase, songs.map((s) => s.id), user.id),
-    supabase.rpc("artist_balance", { p_artist_id: user.id }),
+    supabase.rpc("artist_balance_usd", { p_artist_id: user.id }),
     // 10 dènye pòs atis la (si migration Sosyal la poko kouri, lis la vid)
     supabase
       .from("posts")
@@ -135,7 +134,7 @@ export default async function DashboardPage() {
       .limit(10)
       .returns<MyPost[]>(),
   ]);
-  const balance = toBalance((balanceRes.data as BalanceRow[] | null)?.[0]);
+  const usd = ((balanceRes.data as { available_micro: number; this_month_micro: number }[] | null) ?? [])[0];
 
   // Boost: plan yo, boost aktif yo, ak istwa demann yo (vid si migration boost la poko kouri)
   const [{ data: boostPlans }, { data: boostSongs }, { data: boostProfile }, { data: boostRows }] = await Promise.all([
@@ -259,8 +258,8 @@ export default async function DashboardPage() {
         songs={songs.length}
         comments={totalComments}
         followers={isProArtist ? Number(followerCount ?? 0) : null}
-        availableHtg={balance.availableHtg}
-        monthHtg={balance.currentMonthHtg}
+        availableMicro={Number(usd?.available_micro ?? 0)}
+        monthMicro={Number(usd?.this_month_micro ?? 0)}
         daily={daily30}
         memberCode={memberRow?.status === "approved" ? (memberRow.pseudo_referral ?? null) : null}
         shareText={donateShareText(profile.display_name, true)}

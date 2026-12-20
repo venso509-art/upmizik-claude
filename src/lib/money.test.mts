@@ -53,6 +53,10 @@ test("parseUsdToMicro rejects bad input", () => {
   assert.equal(parseUsdToMicro("abc"), null);
   assert.equal(parseUsdToMicro("1.0000001"), null);
   assert.equal(parseUsdToMicro("1e3"), null);
+  // a French decimal comma must never turn 25,50 into 2550
+  assert.equal(parseUsdToMicro("25,50"), null);
+  assert.equal(parseUsdToMicro("1,25"), null);
+  assert.equal(parseUsdToMicro("12,5000"), null);
 });
 
 test("microToUsdInput round-trips", () => {

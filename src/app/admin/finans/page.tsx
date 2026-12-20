@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/admin";
 import { AdminTabs } from "@/components/admin/AdminTabs";
 import { PayoutSettingsForm } from "@/components/admin/PayoutSettingsForm";
+import { WithdrawalQueue, type WithdrawalAdminRow } from "@/components/admin/WithdrawalQueue";
 import { formatMicroUSD, microToUsdInput } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Admin: Finans | UpMizik" };
@@ -17,6 +18,11 @@ const ACTION_LABEL: Record<string, string> = {
   "streams.rejected": "Streams rejte",
   "streams.review_expired": "Streams rejte otomatik (30 jou)",
   "stream_close.confirmed": "Mwa konfime",
+  "withdrawal.requested": "Demann retrè",
+  "withdrawal.approved": "Retrè apwouve",
+  "withdrawal.rejected": "Retrè rejte",
+  "withdrawal.failed": "Retrè pa pase",
+  "withdrawal.paid": "Retrè peye",
 };
 
 const SETTING_LABEL: Record<string, string> = {
@@ -47,6 +53,13 @@ function describe(row: AuditRow): string {
     return parts.join(" · ");
   }
   if (row.action.startsWith("streams.")) return `${d.count ?? 0} stream${d.note ? ` · "${d.note}"` : ""}`;
+  if (row.action.startsWith("withdrawal."))
+    return [
+      formatMicroUSD(Number(d.amount_micro ?? 0)),
+      d.amount_htg ? `${d.amount_htg} HTG a ${d.htg_per_usd}` : "",
+      d.reference ? `ref ${d.reference}` : "",
+      d.note ? `"${d.note}"` : "",
+    ].filter(Boolean).join(" · ");
   if (row.action === "stream_close.confirmed")
     return `${String(d.month ?? "").slice(0, 7)} · dwe ${formatMicroUSD(Number(d.owed_micro ?? 0))} · peye ${formatMicroUSD(Number(d.paid_micro ?? 0))}`;
   return "";
@@ -68,6 +81,9 @@ export default async function AdminFinancePage() {
     supabase.rpc("is_finance_admin"),
     supabase.rpc("admin_finance_audit", { p_limit: 100 }),
   ]);
+  const withdrawalsRes = await supabase.rpc("admin_withdrawals", { p_limit: 100 });
+  const withdrawals = (withdrawalsRes.data ?? []) as WithdrawalAdminRow[];
+  const openCount = withdrawals.filter((w) => w.status === "pending" || w.status === "approved").length;
 
   const s = settingsRes.data;
   const canEdit = roleRes.data === true;
@@ -80,6 +96,22 @@ export default async function AdminFinancePage() {
       <p className="mt-1 text-zinc-400">Paramèt lajan streams yo ak retrè yo. Chak chanjman anrejistre nan jounal la.</p>
 
       <section className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+        <h2 className="text-lg font-bold text-white">Retrè USD {openCount > 0 && <span className="text-citron-300">({openCount} louvri)</span>}</h2>
+        <p className="mt-0.5 text-sm text-zinc-500">
+          Apwouve demann lan, voye lajan an sou MonCash/NatCash, epi make l peye ak to HTG jou a ak referans lan. Si w rejte oswa si l pa pase, lajan an retounen sou balans atis la.
+        </p>
+        <div className="mt-5">
+          {withdrawalsRes.error ? (
+            <p className="text-sm text-red-300">
+              {withdrawalsRes.error.message.includes("admin_withdrawals") ? "Fonksyon an poko pare (migration 033)." : withdrawalsRes.error.message}
+            </p>
+          ) : (
+            <WithdrawalQueue rows={withdrawals} canAct={canEdit} />
+          )}
+        </div>
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
         <h2 className="text-lg font-bold text-white">Paramèt</h2>
         <div className="mt-5">
           {!s ? (

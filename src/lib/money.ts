@@ -41,8 +41,14 @@ export function formatMicroUSD(micro: number | bigint | string | null | undefine
 // Parse what an admin types ("3.20", "100", "1,250.5", "$20") into micro-dollars,
 // with string math only (no float). Returns null when the text is not a valid,
 // non-negative amount with at most 6 decimals.
+// A comma is accepted only as a thousands separator in its strict form ("1,250.50");
+// anything else with a comma ("25,50") is refused, never silently dropped.
 export function parseUsdToMicro(text: string): number | null {
-  const clean = text.trim().replace(/^\$/, "").replace(/,/g, "");
+  let clean = text.trim().replace(/^\$/, "");
+  if (clean.includes(",")) {
+    if (!/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(clean)) return null;
+    clean = clean.replace(/,/g, "");
+  }
   const m = /^(\d{1,9})(?:\.(\d{0,6}))?$/.exec(clean);
   if (!m) return null;
   const whole = BigInt(m[1]);

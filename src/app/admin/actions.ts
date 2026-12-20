@@ -159,3 +159,34 @@ export async function reviewStreams(ids: string[], action: "approve" | "reject",
   revalidatePath("/admin/streams");
   return { count: Number(data ?? 0) };
 }
+
+// ---------- Payouts phase 5b: USD withdrawal queue (finance admin; the DB checks role + 2FA) ----------
+export async function withdrawalAction(
+  id: string,
+  action: "approve" | "reject" | "fail" | "pay",
+  opts: { note?: string; htgPerUsd?: number; reference?: string } = {},
+): Promise<{ error?: string; ok?: boolean }> {
+  if (!["approve", "reject", "fail", "pay"].includes(action)) return { error: "Aksyon an pa bon." };
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
+  const { error } = await supabase.rpc("admin_withdrawal_action", {
+    p_id: id,
+    p_action: action,
+    p_note: opts.note ?? null,
+    p_htg_per_usd: opts.htgPerUsd ?? null,
+    p_reference: opts.reference ?? null,
+  });
+  if (error) {
+    const m = error.message;
+    if (m.includes("paused")) return { error: "Retrè yo sispann (Finans > Paramèt). Relanse yo anvan w peye." };
+    if (m.includes("reason")) return { error: "Ekri yon rezon." };
+    if (m.includes("HTG rate")) return { error: "To HTG a pa bon (ant 50 ak 500)." };
+    if (m.includes("reference")) return { error: "Mete referans tranzaksyon an." };
+    if (m.includes("Approve the withdrawal")) return { error: "Apwouve retrè a anvan w peye l." };
+    if (m.includes("account was deleted")) return { error: "Kont atis la efase: rejte retrè a pito." };
+    return { error: financeError(error) };
+  }
+  revalidatePath("/admin/finans");
+  return { ok: true };
+}

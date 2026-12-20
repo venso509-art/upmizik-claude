@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { shareLink } from "@/lib/share";
-import { formatHTG } from "@/lib/donations";
+import { formatMicroUSD } from "@/lib/money";
 import { PLAY_LEVELS, formatPlays, progressFor } from "@/lib/levels";
 import { useT } from "@/components/LangProvider";
 
@@ -20,8 +20,8 @@ type Props = {
   songs: number;
   comments: number;
   followers: number | null; // null = pa Pro (pa gen bouton Abone)
-  availableHtg: number;
-  monthHtg: number; // revni mwa sa a (ap vin disponib apre mwa a fini)
+  availableMicro: number; // USD balance available to withdraw (ledger, micro-dollars)
+  monthMicro: number; // this month's earnings, available once the month is over
   daily: { day: string; plays: number }[]; // 30 dènye jou yo
   memberCode: string | null;
   shareText: string;
@@ -327,12 +327,12 @@ export function ArtistCockpit(p: Props) {
             </span>
           </div>
           <p className="relative mt-5 text-4xl font-black tracking-tight tabular-nums sm:text-5xl">
-            <CountUp value={p.availableHtg} format={(n) => formatHTG(Math.round(n))} />
+            <CountUp value={p.availableMicro} format={(n) => formatMicroUSD(Math.round(n))} />
           </p>
           <div className="relative mt-5 flex items-end justify-between gap-3">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider opacity-60">{t("Mwa sa a")}</p>
-              <p className="font-black tabular-nums">{formatHTG(p.monthHtg)}</p>
+              <p className="font-black tabular-nums">{formatMicroUSD(p.monthMicro)}</p>
             </div>
             <span className="rounded-full bg-[#0E0E0E] px-4 py-2 text-sm font-black text-[#FFD700] transition group-hover:scale-105">{t("Mande retrè")}</span>
           </div>
