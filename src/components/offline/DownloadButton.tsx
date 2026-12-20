@@ -6,6 +6,7 @@ import type { Track } from "@/components/player/PlayerProvider";
 import { OFFLINE_EVENT, isSavedOffline, removeOffline, saveOffline } from "@/lib/offline";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/LangProvider";
+import { LineIcon } from "@/components/LineIcon";
 
 type State = "unknown" | "idle" | "saving" | "saved";
 
@@ -66,11 +67,16 @@ export function DownloadButton({
     <button
       type="button"
       onClick={onClick}
-      className={`${className} ${state === "saved" ? "text-emerald-400" : ""}`}
+      className={`${className} ${state === "saved" ? "text-citron-400" : ""}`}
       aria-label={state === "saved" ? t("Retire nan mizik offline") : t("Sove pou koute san entènèt")}
       title={state === "saved" ? t("Sove offline ✓ (klike pou retire l)") : t("Sove pou koute san entènèt")}
     >
-      {state === "saved" ? "✅" : state === "saving" ? "⏳" : "📥"} {(showLabel || state === "saving") && label}
+      {state === "saving" ? (
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+      ) : (
+        <LineIcon name={state === "saved" ? "offlineDone" : "download"} className="h-4 w-4" />
+      )}
+      {(showLabel || state === "saving") && label}
     </button>
   );
 }

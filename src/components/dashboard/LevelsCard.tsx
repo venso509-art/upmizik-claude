@@ -65,21 +65,21 @@ export async function LevelsCard({ artistId, verified }: { artistId: string; ver
           </span>
         ) : (
           <span className="rounded-full bg-zinc-800 px-3 py-1 text-xs text-zinc-400">
-            {plays >= 500 ? "🎯 Ou kalifye pou ✓: ekip la ap evalye kont ou" : "✓ Verifikasyon: rive 500 ekout pou w kalifye"}
+            {plays >= 1000 ? "🎯 Ou kalifye pou ✓: ekip la ap evalye kont ou" : "✓ Verifikasyon: rive 1 000 ekout + stream pou w kalifye"}
           </span>
         )}
       </div>
 
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         <LevelBar title="💝 Nivo don" kind="donations" value={donationsUsd} format={(n) => `$${Math.round(n).toLocaleString("en-US")}`} />
-        <LevelBar title="🎧 Nivo ekout" kind="plays" value={plays} format={formatPlays} />
+        <LevelBar title="🎧 Nivo ekout + stream" kind="plays" value={plays} format={formatPlays} />
       </div>
 
       {/* Plak fizik yo */}
       <div className="mt-5 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5">
         <p className="font-semibold text-amber-200">🏆 Plak fizik UpMizik</p>
         <p className="mt-1 text-xs text-zinc-400">
-          Nou voye yon plak bay atis ki rive {plaqueLevels.map((l) => formatPlays(l.threshold)).join(", ")} ekout, si yo gen omwen $
+          Nou voye yon plak bay atis ki rive {plaqueLevels.map((l) => formatPlays(l.threshold)).join(", ")} ekout + stream, si yo gen omwen $
           {PLAQUE_MIN_DONATIONS_USD} don.
         </p>
         <ul className="mt-4 grid gap-2 sm:grid-cols-3">
@@ -93,7 +93,7 @@ export async function LevelsCard({ artistId, verified }: { artistId: string; ver
                   <Medal icon={l.icon} tier={l.tier} shape={l.shape} size="sm" locked={!reached} />
                   <div>
                     <p className="font-semibold text-white">Plak {l.name}</p>
-                    <p className="text-xs text-zinc-400">{formatPlays(l.threshold)} ekout</p>
+                    <p className="text-xs text-zinc-400">{formatPlays(l.threshold)} ekout + stream</p>
                   </div>
                 </div>
                 <p className="mt-2 text-xs">

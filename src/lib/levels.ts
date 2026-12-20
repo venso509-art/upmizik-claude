@@ -1,4 +1,5 @@
-// ===== Nivo atis yo (dwe matche ak migration 20261103000000_levels_verified_top10.sql) =====
+// ===== Nivo atis yo (dwe matche ak migration 20270101000023_levels_plays_streams.sql) =====
+// Nivo "plays" yo konte ekout + stream (menm chif ak Top 10 la).
 export type LevelKind = "donations" | "plays";
 import type { MedalIcon, MedalShape, MedalTier } from "@/components/badges/Medal";
 
@@ -15,11 +16,11 @@ export const DONATION_LEVELS: Level[] = [
 
 export const PLAY_LEVELS: Level[] = [
   { threshold: 0, name: "Debitan", emoji: "🎵", icon: "music", tier: "emerald" },
-  { threshold: 500, name: "Kalifye pou ✓", emoji: "🎯", icon: "target", tier: "sapphire" },
-  { threshold: 1000, name: "Bwonz", emoji: "🥉", icon: "medal", tier: "bronze", shape: "disc" },
-  { threshold: 3000, name: "Ajan", emoji: "🥈", icon: "medal", tier: "silver", shape: "disc", plaque: true },
-  { threshold: 10000, name: "Lò", emoji: "🥇", icon: "medal", tier: "gold", shape: "disc", plaque: true },
-  { threshold: 100000, name: "Platin", emoji: "💿", icon: "disc", tier: "platinum", shape: "disc", plaque: true },
+  { threshold: 1000, name: "Kalifye pou ✓", emoji: "🎯", icon: "target", tier: "sapphire" },
+  { threshold: 2500, name: "Bwonz", emoji: "🥉", icon: "medal", tier: "bronze", shape: "disc" },
+  { threshold: 10000, name: "Ajan", emoji: "🥈", icon: "medal", tier: "silver", shape: "disc", plaque: true },
+  { threshold: 25000, name: "Lò", emoji: "🥇", icon: "medal", tier: "gold", shape: "disc", plaque: true },
+  { threshold: 250000, name: "Platin", emoji: "💿", icon: "disc", tier: "platinum", shape: "disc", plaque: true },
 ];
 
 // Plak fizik yo mande omwen $100 don tou

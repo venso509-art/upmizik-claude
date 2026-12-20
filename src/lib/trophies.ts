@@ -43,10 +43,10 @@ export const TROPHIES: TrophyDef[] = [
   { id: "songs_12", icon: "layers", tier: "gold", emoji: "📀", name: "Albòm konplè", description: "Pibliye 12 chante", value: (s) => s.songs, goal: 12 },
 
   // 2. Sètifikasyon: yon SÈL chante ki rive yon kantite ekout
-  { id: "cert_silver", icon: "disc", tier: "silver", shape: "disc", emoji: "💿", name: "Disk Ajan", description: "Yon chante sètifye 1 000 ekout", value: (s) => s.best_song_plays, goal: 1000 },
-  { id: "cert_gold", icon: "disc", tier: "gold", shape: "disc", emoji: "📀", name: "Disk Lò", description: "Yon chante sètifye 5 000 ekout", value: (s) => s.best_song_plays, goal: 5000 },
-  { id: "cert_platinum", icon: "disc", tier: "platinum", shape: "disc", emoji: "💿", name: "Disk Platin", description: "Yon chante sètifye 10 000 ekout", value: (s) => s.best_song_plays, goal: 10000 },
-  { id: "cert_diamond", icon: "disc", tier: "diamond", shape: "disc", emoji: "💎", name: "Disk Diaman", description: "Yon chante sètifye 100 000 ekout", value: (s) => s.best_song_plays, goal: 100000 },
+  { id: "cert_silver", icon: "disc", tier: "silver", shape: "disc", emoji: "💿", name: "Disk Ajan", description: "Yon chante rive 2 500 ekout + stream", value: (s) => s.best_song_plays, goal: 2500 },
+  { id: "cert_gold", icon: "disc", tier: "gold", shape: "disc", emoji: "📀", name: "Disk Lò", description: "Yon chante rive 10 000 ekout + stream", value: (s) => s.best_song_plays, goal: 10000 },
+  { id: "cert_platinum", icon: "disc", tier: "platinum", shape: "disc", emoji: "💿", name: "Disk Platin", description: "Yon chante rive 25 000 ekout + stream", value: (s) => s.best_song_plays, goal: 25000 },
+  { id: "cert_diamond", icon: "disc", tier: "diamond", shape: "disc", emoji: "💎", name: "Disk Diaman", description: "Yon chante rive 250 000 ekout + stream", value: (s) => s.best_song_plays, goal: 250000 },
 
   // 3. Fanatik
   { id: "fans_100", icon: "users", tier: "sapphire", emoji: "👥", name: "100 fanatik", description: "100 koutè diferan", value: (s) => s.fans, goal: 100 },

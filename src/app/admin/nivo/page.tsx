@@ -69,9 +69,9 @@ export default async function AdminLevelsPage() {
     plays: Number(r.plays),
   }));
 
-  // Plak pou voye: nivo ekout 3K+ pa voye ankò, pou atis ki gen omwen $100 don
+  // Plak pou voye: nivo Ajan (10K ekout + stream) ak plis, pa voye ankò, pou atis ki gen omwen $100 don
   const plaques: PlaqueItem[] = events
-    .filter((e) => e.kind === "plays" && Number(e.threshold) >= 3000 && !e.plaque_shipped_at)
+    .filter((e) => e.kind === "plays" && Number(e.threshold) >= 10000 && !e.plaque_shipped_at)
     .filter((e) => Number(byId.get(e.artist_id)?.donations_usd ?? 0) >= PLAQUE_MIN_DONATIONS_USD)
     .map((e) => ({
       eventId: e.id,
@@ -93,7 +93,7 @@ export default async function AdminLevelsPage() {
       <p className="mt-1 text-zinc-400">Nivo don ak ekout chak atis, badj ✓, ak plak fizik pou voye.</p>
 
       <div className="mt-8 space-y-6">
-        <Panel title={`🏆 Plak pou voye (${plaques.length})`} subtitle={`Atis ki rive 3K, 10K oswa 100K ekout, ak omwen $${PLAQUE_MIN_DONATIONS_USD} don.`}>
+        <Panel title={`🏆 Plak pou voye (${plaques.length})`} subtitle={`Atis ki rive 10K, 25K oswa 250K ekout + stream, ak omwen $${PLAQUE_MIN_DONATIONS_USD} don.`}>
           <PlaqueQueue items={plaques} />
         </Panel>
 

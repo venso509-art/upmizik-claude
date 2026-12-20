@@ -91,6 +91,13 @@ const PATHS = {
   // Pataje: flèch koube tankou YouTube
   share: <path d="m14 4 7 7.5-7 7.5v-4.2c-5.4 0-8.8 1.6-11.5 5.6.9-5.6 4.3-10.2 11.5-11.2z" />,
   check: <path d="M20 6 9 17l-5-5" />,
+  // Sove offline: flèch anba nan yon wonn ki ranpli (sove deja)
+  offlineDone: (
+    <>
+      <circle cx="12" cy="12" r="9" fill="currentColor" stroke="none" />
+      <path d="M12 7.5v7M8.5 11.5 12 15l3.5-3.5" stroke="#0E0E0E" />
+    </>
+  ),
   more: (
     <>
       <circle cx="5" cy="12" r="1.2" fill="currentColor" />

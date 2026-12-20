@@ -112,9 +112,9 @@ export function PromoSection({ promos }: { promos: Promo[] }) {
       <h2 className="text-2xl font-bold tracking-tight text-white">{t("Atis pou dekouvri")}</h2>
       <p className="mt-1 text-sm text-zinc-400">{t("Chwa ekip UpMizik la")}</p>
 
-      <ul className="-mx-4 mt-6 flex snap-x gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ul className="mt-6 flex snap-x gap-4 overflow-x-auto pb-3 [scrollbar-width:none] lg:flex-wrap lg:justify-center lg:overflow-visible [&::-webkit-scrollbar]:hidden">
         {promos.map((p) => (
-          <li key={p.id} className="w-60 shrink-0 snap-start sm:w-64">
+          <li key={p.id} className="w-60 shrink-0 snap-start sm:w-64 lg:w-[calc((100%-3rem)/4)]">
             <div className="group overflow-hidden rounded-lg bg-zinc-900 transition hover:bg-zinc-800">
               <div className="relative aspect-[9/12] bg-zinc-950">
                 {p.videoUrl ? (
