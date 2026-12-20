@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/admin";
 import { describeAudit, describeUserAgent } from "@/lib/audit";
 import { AdminTabs } from "@/components/admin/AdminTabs";
+import { DeleteAccountButton } from "@/components/admin/DeleteAccountButton";
+import { OrphanFiles } from "@/components/admin/OrphanFiles";
 
 export const metadata: Metadata = { title: "Admin: Sekirite | UpMizik" };
 
@@ -101,6 +103,9 @@ export default async function AdminSecurityPage({ searchParams }: { searchParams
     supabase.from("login_events").select("id", { count: "exact", head: true }).eq("success", false).gte("created_at", since24h),
     supabase.rpc("admin_accounts", { p_limit: 500 }),
   ]);
+  const orphansRes = await supabase.rpc("admin_orphan_files", { p_limit: 1000 });
+  const orphans = (orphansRes.data ?? []) as { bytes: number }[];
+  const orphanBytes = orphans.reduce((s, o) => s + Number(o.bytes ?? 0), 0);
   const accountRows = accountsRes.data;
   const accounts = (accountRows ?? []) as Account[];
   const accountsError = accountsRes.error?.message ?? null;
@@ -165,7 +170,8 @@ export default async function AdminSecurityPage({ searchParams }: { searchParams
                     <th className="py-2 pr-3 font-medium">Imèl</th>
                     <th className="py-2 pr-3 font-medium">Telefòn</th>
                     <th className="py-2 pr-3 font-medium">Enskri</th>
-                    <th className="py-2 font-medium">Dènye koneksyon</th>
+                    <th className="py-2 pr-3 font-medium">Dènye koneksyon</th>
+                    <th className="py-2 font-medium"><span className="sr-only">Aksyon</span></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/70">
@@ -195,13 +201,21 @@ export default async function AdminSecurityPage({ searchParams }: { searchParams
                         )}
                       </td>
                       <td className="whitespace-nowrap py-2.5 pr-3 text-zinc-400">{when(a.created_at)}</td>
-                      <td className="whitespace-nowrap py-2.5 text-zinc-400">{a.last_sign_in_at ? when(a.last_sign_in_at) : "Poko konekte"}</td>
+                      <td className="whitespace-nowrap py-2.5 pr-3 text-zinc-400">{a.last_sign_in_at ? when(a.last_sign_in_at) : "Poko konekte"}</td>
+                      <td className="py-2.5 text-right">
+                        {a.id !== user.id && !adminSet.has(a.id) && <DeleteAccountButton userId={a.id} name={a.display_name} />}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
+        </Panel>
+
+        {/* ===== FICHYE ÒFELEN ===== */}
+        <Panel title="🗂️ Fichye kont ki efase yo" subtitle="Odyo, afich, foto ak stati ki rete nan stockage la apre yon kont te efase. Prèv peman yo pa ladan: yo rete pou kontabilite a.">
+          <OrphanFiles count={orphans.length} bytes={orphanBytes} error={orphansRes.error?.message ?? null} />
         </Panel>
 
         {/* ===== ALÈT ===== */}

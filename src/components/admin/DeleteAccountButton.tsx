@@ -73,6 +73,7 @@ export function DeleteAccountButton({ userId, name }: { userId: string; name: st
               </h2>
               <ul className="mt-3 space-y-1.5 text-sm text-zinc-300">
                 <li>❌ Kont lan efase nèt: pwofil, chante, pòs, stati, kòmantè…</li>
+                <li>🗂️ Fichye li yo (odyo, afich, foto, stati, pyès idantite) efase nan stockage la tou. Prèv peman yo rete.</li>
                 <li>⚠️ Sa pa ka anile. Moun nan ap oblije kreye yon nouvo kont.</li>
                 <li>💰 Si kont lan gen don, revni oswa retrè, sit la ap refize: bloke l pito.</li>
               </ul>

@@ -31,12 +31,61 @@ export async function setPasswordResetStatus(id: string, status: "sent" | "cance
 }
 
 // Siprime yon kont nèt: baz done a verifye SIPRIME + mo sekrè a, epi l refize si kont lan gen lajan anrejistre
-export async function deleteAccount(userId: string, confirm: string, word: string, fakeProofs = false): Promise<{ error?: string; name?: string }> {
+export async function deleteAccount(
+  userId: string,
+  confirm: string,
+  word: string,
+  fakeProofs = false,
+): Promise<{ error?: string; name?: string; filesRemoved?: number; filesFailed?: number }> {
   if (confirm.trim().toUpperCase() !== "SIPRIME") return { error: "Ekri SIPRIME pou konfime." };
   if (!word.trim()) return { error: "Ekri mo sekrè a." };
-  const { data, error } = await createClient().rpc("admin_delete_account", { p_user: userId, p_confirm: confirm, p_word: word, p_fake_proofs: fakeProofs });
+  const supabase = createClient();
+
+  // Lis fichye kont lan AVAN nou siprime l (apre sa, nou pa ka konnen kiyès ki pou li ankò)
+  const { data: files } = await supabase.rpc("admin_account_files", { p_user: userId });
+
+  const { data, error } = await supabase.rpc("admin_delete_account", { p_user: userId, p_confirm: confirm, p_word: word, p_fake_proofs: fakeProofs });
   if (error) return { error: error.message.includes("admin_delete_account") ? "Fonksyon an poko pare (migration)." : error.message };
+
+  // Kont lan efase: kounye a efase fichye li yo nan stockage la
+  const { removed, failed } = await removeStorageFiles(supabase, (files ?? []) as StorageFile[]);
+
   revalidatePath("/admin");
+  revalidatePath("/admin/sekirite");
   revalidatePath("/", "layout");
-  return { name: (data as string | null) ?? undefined };
+  return { name: (data as string | null) ?? undefined, filesRemoved: removed, filesFailed: failed };
+}
+
+type StorageFile = { bucket: string; path: string };
+
+// Efase fichye pa bucket, 100 pa 100
+async function removeStorageFiles(supabase: ReturnType<typeof createClient>, files: StorageFile[]) {
+  const byBucket = new Map<string, string[]>();
+  for (const f of files) byBucket.set(f.bucket, [...(byBucket.get(f.bucket) ?? []), f.path]);
+  let removed = 0;
+  let failed = 0;
+  for (const [bucket, paths] of Array.from(byBucket)) {
+    for (let i = 0; i < paths.length; i += 100) {
+      const chunk = paths.slice(i, i + 100);
+      const { data, error } = await supabase.storage.from(bucket).remove(chunk);
+      if (error) failed += chunk.length;
+      else {
+        removed += data?.length ?? 0;
+        failed += chunk.length - (data?.length ?? 0);
+      }
+    }
+  }
+  return { removed, failed };
+}
+
+// Netwaye fichye kont ki te deja efase yo (fichye òfelen)
+export async function cleanOrphanFiles(): Promise<{ error?: string; removed?: number; failed?: number }> {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
+  const { data, error } = await supabase.rpc("admin_orphan_files", { p_limit: 1000 });
+  if (error) return { error: error.message.includes("admin_orphan_files") ? "Fonksyon an poko pare (migration)." : error.message };
+  const { removed, failed } = await removeStorageFiles(supabase, (data ?? []) as StorageFile[]);
+  revalidatePath("/admin/sekirite");
+  return { removed, failed };
 }
