@@ -92,3 +92,17 @@ export async function deleteBoostPlan(id: string): Promise<BoostResult> {
   revalidatePath("/dashboard");
   return {};
 }
+
+// Avantaj Pro: 1 boost 24 è gratis chak mwa, aktive touswit (baz done a verifye Pro + limit la)
+export async function claimProFreeBoost(type: "mizik" | "profil", targetId: string | null): Promise<BoostResult & { until?: string }> {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Ou dwe konekte." };
+  const { data, error } = await supabase.rpc("claim_pro_free_boost", { p_type: type, p_target: type === "mizik" ? targetId : user.id });
+  if (error) return { error: error.message };
+  revalidatePath("/dashboard");
+  revalidatePath("/");
+  if (type === "mizik" && targetId) revalidatePath(`/chante/${targetId}`);
+  revalidatePath(`/atis/${user.id}`);
+  return { until: data as string };
+}

@@ -21,6 +21,7 @@ import { donateShareText } from "@/lib/shareMessages";
 import { BoostBox, type BoostHistoryItem } from "@/components/boost/BoostBox";
 import { isBoostActive, type BoostPlan, type BoostStatus, type BoostType } from "@/lib/boost";
 import type { ReleaseKind } from "@/lib/releases";
+import { ProFreeBoost } from "@/components/boost/ProFreeBoost";
 
 export const metadata: Metadata = { title: "Dashboard | UpMizik" };
 
@@ -178,6 +179,9 @@ export default async function DashboardPage() {
 
   // Atis Pro: jiska 10 kolaboratè lè l ap modifye yon chante
   const isProArtist = (await supabase.rpc("is_pro", { p_user: user.id })).data === true;
+  // Avantaj Pro: boost 24 è gratis chak mwa (vid si migration 20270101000021 poko kouri)
+  const { data: freeBoostRows } = await supabase.rpc("pro_free_boost_status");
+  const freeBoostRow = (freeBoostRows as { is_pro: boolean; available: boolean; used_at: string | null; next_at: string }[] | null)?.[0];
 
   // Kòkpit la: ekout chak jou (30 jou) + kantite abone (atis Pro)
   const [{ data: dailyRows }, { data: followerCount }] = await Promise.all([
@@ -255,6 +259,14 @@ export default async function DashboardPage() {
         memberCode={memberRow?.status === "approved" ? (memberRow.pseudo_referral ?? null) : null}
         shareText={donateShareText(profile.display_name, true)}
       />
+
+      {/* ===== BOOST GRATIS PRO (1 pa mwa) ===== */}
+      {freeBoostRow && (
+        <ProFreeBoost
+          songs={songs.filter((s) => !s.archived_at).map((s) => ({ id: s.id, title: s.title }))}
+          status={{ isPro: freeBoostRow.is_pro, available: freeBoostRow.available, usedAt: freeBoostRow.used_at, nextAt: freeBoostRow.next_at }}
+        />
+      )}
 
       {/* ===== BOOST (piblisite peye) ===== */}
       {(boostPlans ?? []).length > 0 && (

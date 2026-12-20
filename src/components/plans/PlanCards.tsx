@@ -67,6 +67,7 @@ const COMPARE: { group: string; rows: { label: string; cells: [Cell, Cell, Cell]
       { label: tk("Estatistik ekout, stream ak don"), cells: [false, true, true] },
       { label: tk("Top 10 ak trofe sètifikasyon"), cells: [false, true, true] },
       { label: tk("Achte Boost pou parèt anlè"), cells: [false, true, true] },
+      { label: tk("Boost 24 è gratis chak mwa"), cells: [false, false, "1"] },
       { label: tk("Badj PRO"), cells: [false, false, true] },
       { label: tk("An premye nan lis atis yo"), cells: [false, false, true] },
       { label: tk("Badj verifye"), cells: [false, false, tk("Ak 12 mwa")] },
