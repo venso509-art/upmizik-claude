@@ -78,21 +78,25 @@ export default async function ReleasePage({ params }: Props) {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <section className="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-end sm:text-left">
-        <div className="h-52 w-52 shrink-0 overflow-hidden rounded-2xl shadow-2xl shadow-black/60 ring-1 ring-white/10">
+        <div className="h-56 w-56 shrink-0 overflow-hidden rounded-md shadow-[0_8px_40px_rgba(0,0,0,0.6)]">
           <SafeImage
             src={cover}
             alt={release.title}
             className="h-full w-full object-cover"
             fallback={
-              <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-fuchsia-700 to-violet-900 text-6xl">{label.icon}</span>
+              <span className="flex h-full w-full items-center justify-center bg-zinc-800 text-zinc-500">
+                <svg viewBox="0 0 24 24" className="h-16 w-16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M9 18V5l12-2v13" />
+                  <circle cx="6" cy="18" r="3" />
+                  <circle cx="18" cy="16" r="3" />
+                </svg>
+              </span>
             }
           />
         </div>
         <div className="min-w-0">
-          <p className="text-sm font-semibold uppercase tracking-widest text-citron-300">
-            {label.icon} {label.label}
-          </p>
-          <h1 className="mt-2 break-words text-4xl font-black tracking-tight text-white sm:text-5xl">{release.title}</h1>
+          <p className="text-sm font-medium text-zinc-400">{label.label}</p>
+          <h1 className="mt-2 break-words text-4xl font-bold tracking-tight text-white sm:text-6xl">{release.title}</h1>
           <p className="mt-3 text-sm text-zinc-300">
             <Link href={`/atis/${release.artist_id}`} className="font-semibold text-white hover:underline">
               {artist?.display_name ?? "Atis"}
@@ -100,7 +104,7 @@ export default async function ReleasePage({ params }: Props) {
             </Link>
             {" · "}
             {new Date(release.created_at).getFullYear()} · {tracks.length} chante
-            {totalSeconds > 0 && ` · ${Math.round(totalSeconds / 60)} min`} · 🎧 {totalPlays.toLocaleString("fr-HT")}
+            {totalSeconds > 0 && ` · ${Math.round(totalSeconds / 60)} min`} · {totalPlays.toLocaleString("fr-HT")} ekout
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
             {tracks.length > 0 && <PlayAllButton tracks={tracks} label="Jwe tout" />}
@@ -116,7 +120,7 @@ export default async function ReleasePage({ params }: Props) {
           </div>
           {sale?.sale_price ? (
             <p className="mt-3 text-xs text-zinc-500">
-              {sale.sell_tracks ? "🛒 Ou ka achte tout pwojè a, oswa chak chante youn pa youn sou paj chante a." : "🔒 Pwojè sa a vann an antye sèlman."}
+              {sale.sell_tracks ? "Ou ka achte tout pwojè a, oswa chak chante apa sou paj chante a." : "Pwojè sa a vann an antye sèlman."}
             </p>
           ) : null}
         </div>
@@ -126,8 +130,8 @@ export default async function ReleasePage({ params }: Props) {
         {tracks.length > 0 ? (
           <TrackList tracks={tracks} plays={plays} sales={songSales} loggedIn={!!userId} />
         ) : (
-          <p className="rounded-2xl border border-dashed border-zinc-800 p-10 text-center text-zinc-400">
-            {label.icon} Pa gen chante nan {label.label} sa a pou kounye a.
+          <p className="rounded-xl border border-dashed border-zinc-800 p-10 text-center text-zinc-400">
+            Pa gen chante nan {label.label} sa a pou kounye a.
           </p>
         )}
         {totalSeconds > 0 && <p className="mt-4 text-right text-xs text-zinc-500">Dire total: {formatDuration(totalSeconds)}</p>}

@@ -7,6 +7,7 @@ import { BasketIcon } from "@/components/sales/SaleIcons";
 import { formatDuration } from "@/lib/songs";
 import type { SaleInfo } from "@/lib/sales";
 import { LineIcon } from "@/components/LineIcon";
+import { SongMenu } from "@/components/SongMenu";
 
 // Gwo bouton Jwe / Poz: yon wonn nwa ak vrè ikòn, nan yon pilil jòn
 export function PlayAllButton({ tracks, label = "Jwe tout" }: { tracks: Track[]; label?: string }) {
@@ -55,7 +56,7 @@ export function TrackList({
         const isCurrent = current?.id === t.id;
         const sale = sales?.[t.id];
         return (
-          <li key={t.id} className={`flex items-center gap-2 rounded-lg pr-2 transition ${isCurrent ? "bg-zinc-800/80" : "hover:bg-zinc-900"}`}>
+          <li key={t.id} className={`flex items-center gap-1 rounded-md pr-1 transition ${isCurrent ? "bg-zinc-800/80" : "hover:bg-zinc-900"}`}>
             <button
               type="button"
               onClick={() => playTrack(t, tracks)}
@@ -65,7 +66,7 @@ export function TrackList({
                 {isCurrent && isPlaying ? (
                   <span className="inline-flex h-3 items-end gap-0.5" aria-hidden>
                     {["0s", "0.3s", "0.6s"].map((d) => (
-                      <span key={d} className="h-full w-0.5 origin-bottom animate-equalizer bg-fuchsia-400" style={{ animationDelay: d }} />
+                      <span key={d} className="h-full w-0.5 origin-bottom animate-equalizer bg-citron-400" style={{ animationDelay: d }} />
                     ))}
                   </span>
                 ) : (
@@ -104,12 +105,14 @@ export function TrackList({
                 title="Chante sa a an vant (se ou ki atis la)"
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FFD700]/10 px-2.5 py-1.5 text-xs font-bold text-[#FFE34D] ring-1 ring-[#FFD700]/40"
               >
-                <BasketIcon className="h-3.5 w-3.5" /> 🪙 {sale.price.toLocaleString("fr-HT")}
+                <BasketIcon className="h-3.5 w-3.5" /> {sale.price.toLocaleString("fr-HT")}
                 <span className="hidden font-medium text-[#FFE34D]/70 sm:inline">· an vant</span>
               </span>
             ) : sale && (
               <BuyButton kind="song" size="sm" id={t.id} price={sale.price} title={t.title} artistName={t.artistName} owned={sale.owned} loggedIn={loggedIn} />
             )}
+            {/* ⋯ Pataje, voye kado, kòmante, wè chante a, wè atis la */}
+            <SongMenu song={{ id: t.id, title: t.title, artistId: t.artistId, artistName: t.artistName }} className="shrink-0" />
           </li>
         );
       })}
