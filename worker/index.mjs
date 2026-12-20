@@ -17,7 +17,8 @@ import { createClient } from "./supabase.mjs";
 import { clipPlan, ffmpegArgs, parseBar, storagePath } from "./render.mjs";
 
 const env = (name, fallback) => {
-  const v = process.env[name] ?? fallback;
+  // Trim spaces and surrounding quotes that are easy to paste by mistake in Coolify
+  const v = (process.env[name] ?? fallback)?.trim().replace(/^(["'])(.*)\1$/, "$2");
   if (v === undefined || v === "") throw new Error(`Missing environment variable ${name}`);
   return v;
 };
@@ -139,7 +140,9 @@ async function cleanup() {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
-  log(`share worker started (site ${SITE})`);
+  const email = env("SHARE_WORKER_EMAIL");
+  // Shows which account and project are used without revealing them fully
+  log(`share worker started (site ${SITE}, account ${email.slice(0, 3)}…@${email.split("@")[1] ?? "?"}, project ${new URL(SUPABASE_URL).hostname.split(".")[0].slice(0, 6)}…)`);
   await db.token(); // fail fast on a wrong email/password
   let nextCleanup = Date.now() + 60_000;
 
