@@ -85,7 +85,7 @@ export type StoryMode =
   | "layer"   // transparent overlay for the clip: everything except background and progress fill
   | "end";    // transparent overlay for the last 3 s
 
-// opaque: draw the blurred background behind an "end" card too (previews and the still end card)
+// opaque: draw the blurred background behind a "layer" or "end" card too (the video worker uses this)
 export function storyCard(song: CardSong, mode: StoryMode, progress = 0.42, opaque = false): ReactElement {
   const root = { width: STORY.w, height: STORY.h, display: "flex", position: "relative" as const, fontFamily: "Geist" };
 
@@ -105,7 +105,7 @@ export function storyCard(song: CardSong, mode: StoryMode, progress = 0.42, opaq
   const l = storyLayout(song.title, song.artist);
   const end = song.start + song.length;
   return h("div", { style: root },
-    mode === "still" ? backdrop(song.coverSrc, STORY.w, STORY.h) : null,
+    mode === "still" || opaque ? backdrop(song.coverSrc, STORY.w, STORY.h) : null,
     wordmark(song.logoSrc, l.logo, 52),
     h("div", { style: abs(l.cover) }, coverArt(song.coverSrc, l.cover.w, 44)),
     h("div", { style: abs(l.title.box, { flexDirection: "column" }) },
