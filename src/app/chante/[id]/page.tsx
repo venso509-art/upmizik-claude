@@ -15,6 +15,8 @@ import { LineIcon } from "@/components/LineIcon";
 import { RELEASE_LABELS, type ReleaseKind } from "@/lib/releases";
 import { BuyButton } from "@/components/sales/BuyButton";
 import { getT } from "@/lib/i18n/server";
+import { cardVersion, loadShareSong } from "@/lib/shareCard/server";
+import { shareTitle } from "@/lib/shareCard/text";
 
 type Props = { params: { id: string } };
 
@@ -36,7 +38,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = getT();
   const song = await getSong(params.id);
   if (!song) return { title: `${t("Chante pa jwenn")} | UpMizik` };
-  return { title: `${song.title} – ${toTrack(createClient(), song).artistName} | UpMizik` };
+  const artist = toTrack(createClient(), song).artistName;
+  const title = `${song.title} – ${artist} | UpMizik`;
+  // Link preview image (1200x630) drawn from the cover; ?v= changes when the title/cover changes
+  const share = await loadShareSong(song.id);
+  if (!share) return { title };
+  const image = { url: `/api/share/card/${song.id}?kind=og&v=${cardVersion(share)}`, width: 1200, height: 630, alt: shareTitle(song.title, artist) };
+  const description = t("Koute {title} pa {artist} sou UpMizik.", { title: song.title, artist });
+  return {
+    title,
+    description,
+    alternates: { canonical: `/chante/${song.id}` },
+    openGraph: { type: "music.song", siteName: "UpMizik", title: shareTitle(song.title, artist), description, url: `/chante/${song.id}`, images: [image] },
+    twitter: { card: "summary_large_image", title: shareTitle(song.title, artist), description, images: [image.url] },
+  };
 }
 
 export default async function SongPage({ params }: Props) {

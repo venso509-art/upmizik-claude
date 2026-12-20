@@ -1860,4 +1860,5 @@ export const FR: Record<string, string> = {
   "Règ konfidansyalite": "Politique de confidentialité",
   "Konfidansyalite": "Confidentialité",
   "Kondisyon": "Conditions",
+  "Koute {title} pa {artist} sou UpMizik.": "Écoutez {title} de {artist} sur UpMizik.",
 };
