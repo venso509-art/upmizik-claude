@@ -13,6 +13,7 @@ import { SignupPlanPicker, type SignupPlan } from "@/components/plans/SignupPlan
 import type { PlanQuote } from "@/lib/plans";
 import { ArtistSignupModal } from "@/components/registration/ArtistSignupModal";
 import { ReferralField } from "./ReferralField";
+import { GoogleButton, OrDivider } from "./GoogleButton";
 import { useT } from "@/components/LangProvider";
 
 const pinClass = `${inputClass} tracking-[0.5em]`;
@@ -23,6 +24,12 @@ export function SignupForm({ quotes, initialPlan = "listener", referral = "" }: 
   const [plan, setPlan] = useState<SignupPlan>(initialPlan);
   const role = plan === "listener" ? "listener" : "artist";
   const isArtist = role === "artist";
+  const googleNext = (() => {
+    if (!isArtist) return "/";
+    const q = new URLSearchParams({ plan });
+    if (referral) q.set("ref", referral);
+    return `/vin-atis?${q}`;
+  })();
   const [artistInfo, setArtistInfo] = useState<FormData | null>(null);
   const [localError, setLocalError] = useState<string>();
 
@@ -54,6 +61,9 @@ export function SignupForm({ quotes, initialPlan = "listener", referral = "" }: 
         className="space-y-5"
       >
         <SignupPlanPicker quotes={quotes} value={plan} onChange={setPlan} />
+        {/* Google: kont koutè touswit; yon atis fini rès enfòmasyon yo ak peman an sou /vin-atis */}
+        <GoogleButton next={googleNext} />
+        <OrDivider />
         <input type="hidden" name="role" value={role} />
         {isArtist && <input type="hidden" name="plan_code" value={plan} />}
 

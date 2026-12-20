@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { siteOrigin } from "@/lib/siteOrigin";
+import { needsMfaCode } from "@/lib/mfa";
 
 // Lyen imèl yo (konfimasyon, "magic link") ak koneksyon Google mennen isit la ak yon "code".
 // Nou echanje code sa a kont yon sesyon, epi itilizatè a konekte.
@@ -21,7 +22,11 @@ export async function GET(request: NextRequest) {
   if (code) {
     const supabase = createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL(safeNext, origin));
+    if (!error) {
+      // 2FA aktive (admin): kòd 6 chif la anvan, menm jan ak koneksyon modpas la
+      if (await needsMfaCode(supabase)) return NextResponse.redirect(new URL(`/konekte/2fa?next=${encodeURIComponent(safeNext)}`, origin));
+      return NextResponse.redirect(new URL(safeNext, origin));
+    }
   }
 
   // Sa rive sitou si moun nan louvri lyen an nan yon lòt navigatè.
