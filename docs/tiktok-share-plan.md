@@ -189,7 +189,9 @@ UI and API:
 
 1. **DB:** migration 038 plus SQL tests (the owner runs them).
 2. **Design:** the layout module and its tests; `next/og` routes for the still, OG and layers; song page OG metadata; `/s/[slug]`.
-3. **Worker:** `Dockerfile.worker`, the queue, ffmpeg and upload. The owner adds the Coolify service and its environment variables.
+3. **Worker:** the `worker/` folder (`Dockerfile`, plain Node with no npm packages, plus ffmpeg), the queue, ffmpeg and upload. The owner adds the Coolify service and its environment variables.
+   - The worker fetches `/api/share/card/<id>?kind=layer|end&bg=1&len=&start=`: full frames with the blurred background already drawn, so ffmpeg only animates the citron fill (bar box in the `X-Share-Bar` header) and cross-fades to the end card.
+   - Coolify: new application from the same repo, Base Directory `/worker`, no domain, health check on port 8080. Env: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (publishable), `SHARE_WORKER_EMAIL`, `SHARE_WORKER_PASSWORD`.
 4. **Share sheet and artist controls:** the sheet, the 15/30 s choice, the fallback, the share switch, the highlight picker.
 5. **Attribution:** the `start_play` source and the dashboard section.
 6. **TikTok:** Login Kit plus inbox upload, tested in TikTok **sandbox** with the owner's own account. Direct Post code stays behind the flag, OFF.

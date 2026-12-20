@@ -1,0 +1,10 @@
+{
+  "name": "upmizik-share-worker",
+  "private": true,
+  "type": "module",
+  "description": "Renders UpMizik share videos (TikTok, Reels) with ffmpeg",
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "node --test render.test.mjs"
+  }
+}
