@@ -60,7 +60,7 @@ export function BottomNav({ contest = false }: { contest?: boolean }) {
   return (
     <nav
       aria-label="Navigasyon prensipal"
-      className="fixed inset-x-0 bottom-0 z-50 transform-gpu border-t border-white/5 bg-zinc-950/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 transform-gpu border-t border-zinc-800/80 bg-zinc-950 pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="mx-auto grid h-16 max-w-md grid-cols-3">
         {items.map(({ href, label, Icon, match }) => {
@@ -74,12 +74,7 @@ export function BottomNav({ contest = false }: { contest?: boolean }) {
                   active ? "text-white" : "text-zinc-500 hover:text-zinc-300"
                 }`}
               >
-                {/* Ti ba gradyan anlè opsyon ki aktif la */}
-                <span
-                  className={`absolute top-0 h-[3px] w-10 rounded-b-full bg-gradient-to-r from-fuchsia-500 to-violet-500 transition-opacity ${active ? "opacity-100" : "opacity-0"}`}
-                  aria-hidden
-                />
-                <span className={`flex h-8 w-14 items-center justify-center rounded-full transition ${active ? "bg-fuchsia-500/15 text-fuchsia-300" : ""}`}>
+                <span className={`flex h-8 w-14 items-center justify-center transition ${active ? "text-citron-400" : ""}`}>
                   <Icon active={active} />
                 </span>
                 {label}

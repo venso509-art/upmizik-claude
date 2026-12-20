@@ -34,7 +34,7 @@ export function ContestBubbles({ teams, phase }: { teams: TeamView[]; phase: num
                 ) : (
                   i < 3 &&
                   t.votes > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-[#FFD700] text-[11px] font-black text-[#0B132B] ring-2 ring-zinc-950">
+                    <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-[#FFD700] text-[11px] font-black text-[#0E0E0E] ring-2 ring-zinc-950">
                       {i + 1}
                     </span>
                   )

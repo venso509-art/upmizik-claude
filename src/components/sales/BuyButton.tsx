@@ -94,13 +94,13 @@ export function BuyButton({
         type="button"
         onClick={() => setOpen(true)}
         title={`Achte ${what} · ${price} kredi`}
-        className={`group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-b from-[#FFE97A] to-[#E6C000] font-black text-[#0B132B] shadow-md shadow-[#FFD700]/25 ring-1 ring-inset ring-white/40 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#FFD700]/35 active:scale-95 ${
+        className={`group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-b from-[#FFE97A] to-[#E6C000] font-black text-[#0E0E0E] shadow-md shadow-[#FFD700]/25 ring-1 ring-inset ring-white/40 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#FFD700]/35 active:scale-95 ${
           sm ? "px-2.5 py-1.5 text-xs" : "px-5 py-2.5 text-sm"
         } ${className}`}
       >
         <BasketIcon className={`transition duration-300 group-hover:-rotate-6 ${sm ? "h-3.5 w-3.5" : "h-4 w-4"}`} />
         {!sm && (kind === "song" ? "Achte" : "Achte tout pwojè a")}
-        <span className={sm ? "tabular-nums" : "rounded-full bg-[#0B132B]/10 px-2 py-0.5 tabular-nums"}>🪙 {price.toLocaleString("fr-HT")}</span>
+        <span className={sm ? "tabular-nums" : "rounded-full bg-[#0E0E0E]/10 px-2 py-0.5 tabular-nums"}>🪙 {price.toLocaleString("fr-HT")}</span>
       </button>
 
       {open && (

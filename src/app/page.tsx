@@ -15,7 +15,6 @@ import { liveNowMap } from "@/lib/liveNow";
 import { Reveal } from "@/components/Reveal";
 import { SONG_SELECT, getSongExtras, toTrack, type SongRow } from "@/lib/songs";
 import { SocialStrip } from "@/components/social/SocialStrip";
-import { GradientWaves } from "@/components/GradientWaves";
 import { withImageUrls, type FeedPost } from "@/lib/posts";
 import { sloganForNow } from "@/lib/heroSlogans";
 import { loadContest } from "@/lib/contestServer";
@@ -37,16 +36,6 @@ export const metadata: Metadata = {
 };
 
 // Wotè ak reta chak ba nan egalizè a (pou yo pa danse ansanm)
-const bars = [
-  { h: "h-16", delay: "0s" },
-  { h: "h-28", delay: "0.2s" },
-  { h: "h-20", delay: "0.5s" },
-  { h: "h-32", delay: "0.1s" },
-  { h: "h-24", delay: "0.4s" },
-  { h: "h-12", delay: "0.7s" },
-  { h: "h-28", delay: "0.3s" },
-];
-
 export default async function Home({ searchParams }: { searchParams: { jan?: string } }) {
   // Gwo fraz anlè a: yon lòt chak 6 èdtan
   const slogan = sloganForNow();
@@ -160,62 +149,28 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
 
   return (
     <>
-      {/* ===== HERO ===== */}
-      {/* force-dark: tèks la rete blan sou vag yo, menm an mòd light */}
-      <section className="force-dark relative isolate overflow-hidden">
-        {/* Vag degradasyon "Karayib Nwit" (WebGL); anba a fonn nan rès paj la */}
-        <GradientWaves
-          waveColor={["#0A5C36", "#0B132B", "#1E3A8A", "#FFD700"]}
-          amplitude={0.3}
-          swell={0.6}
-          lightAngle={45}
-          speed={0.5}
-          className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
-        />
-        {/* Kouch fonse agoch pou tèks la toujou li byen */}
-        {/* Limyè fonse DÈYÈ tèks la sèlman (vag yo rete klere rès kote yo) */}
-        <div
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_75%_65%_at_25%_50%,rgba(11,19,43,0.78),rgba(11,19,43,0.35)_55%,transparent_80%)]"
-          aria-hidden
-        />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 md:grid-cols-2 md:py-28">
-          <div>
-            <span className="inline-block motion-safe:animate-fade-up rounded-full border border-emerald-300/40 bg-[#0B132B]/60 px-3 py-1 text-xs font-semibold text-emerald-200 backdrop-blur-sm">
-              Platfòm mizik 100% ayisyen
-            </span>
-            <h1 style={{ animationDelay: "100ms" }} className="mt-6 motion-safe:animate-fade-up text-balance text-4xl font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)] sm:text-6xl">
-              {slogan.text}{" "}
-              <span className="bg-gradient-to-r from-citron-300 to-citron-500 bg-clip-text text-transparent">{slogan.hl}</span>
-            </h1>
-            <p style={{ animationDelay: "200ms" }} className="mt-6 max-w-lg motion-safe:animate-fade-up text-lg text-white/85 drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]">
-              Premye platfòm difizyon ayisyen ki konekte atis yo ak fanatik yo dirèkteman. Koute, pataje, epi sipòte atis ou renmen yo.
-            </p>
-            <div style={{ animationDelay: "300ms" }} className="mt-8 flex flex-wrap gap-3 motion-safe:animate-fade-up">
-              <a
-                href="#nouvo"
-                className="rounded-full btn-primary px-6 py-3 font-semibold shadow-lg transition"
-              >
-                ▶ Koute kounye a
-              </a>
-              <Link
-                href="/enskri?wol=atis"
-                className="rounded-full border border-white/30 bg-black/25 px-6 py-3 font-semibold text-white backdrop-blur-sm transition hover:border-white/60 hover:bg-black/35"
-              >
-                🎤 Mwen se atis
-              </Link>
-            </div>
-          </div>
-
-          {/* Egalizè animasyon */}
-          <div style={{ animationDelay: "250ms" }} className="hidden items-end justify-center gap-3 motion-safe:animate-fade-up md:flex" aria-hidden>
-            {bars.map((b, i) => (
-              <span
-                key={i}
-                className={`${b.h} w-6 origin-bottom animate-equalizer rounded-full bg-gradient-to-t from-fuchsia-700 via-fuchsia-500 to-citron-400`}
-                style={{ animationDelay: b.delay }}
-              />
-            ))}
-          </div>
+      {/* ===== HERO: senp, tèks sou fon nwa ===== */}
+      <section className="mx-auto max-w-6xl px-4 pb-10 pt-14 md:pb-14 md:pt-20">
+        <p className="text-sm font-medium text-zinc-400">Platfòm mizik 100% ayisyen</p>
+        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl">
+          {slogan.text} <span className="text-citron-400">{slogan.hl}</span>
+        </h1>
+        <p className="mt-5 max-w-xl text-base text-zinc-400 sm:text-lg">
+          Premye platfòm difizyon ayisyen ki konekte atis yo ak fanatik yo dirèkteman. Koute, pataje, epi sipòte atis ou renmen yo.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a href="#nouvo" className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
+              <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.8-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z" />
+            </svg>
+            Koute kounye a
+          </a>
+          <Link
+            href="/enskri?wol=atis"
+            className="inline-flex items-center rounded-full border border-zinc-700 px-6 py-3 font-semibold text-white transition hover:border-white"
+          >
+            Mwen se atis
+          </Link>
         </div>
       </section>
 
@@ -247,7 +202,7 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
       {/* ===== DÈNYE CHANTE + FILT JAN MIZIK ===== */}
       <section id="nouvo" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16">
         <Reveal>
-          <h2 className="text-2xl font-bold text-white">{genre ? `🎵 ${genre}` : "Nouvo sou UpMizik"}</h2>
+          <h2 className="text-2xl font-bold text-white">{genre ?? "Nouvo sou UpMizik"}</h2>
           <p className="mt-1 text-sm text-zinc-400">
             {genre ? `${songs.length} chante nan jan sa a.` : "Dènye chante atis yo pataje. Chwazi yon jan pou w filtre yo."}
           </p>
@@ -263,8 +218,8 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
                   aria-current={active ? "page" : undefined}
                   className={`rounded-full border px-4 py-2 text-sm transition ${
                     active
-                      ? "border-fuchsia-500 bg-citron-400 font-semibold text-zinc-950 shadow-lg shadow-fuchsia-900/40"
-                      : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600 hover:text-white"
+                      ? "border-white bg-white font-semibold text-zinc-950"
+                      : "border-transparent bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-white"
                   }`}
                 >
                   {g ?? "Tout"}
@@ -284,8 +239,7 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
           </div>
         ) : (
           <div className="mt-8 rounded-2xl border border-dashed border-zinc-800 px-6 py-16 text-center">
-            <p className="text-4xl">🎶</p>
-            <p className="mt-4 font-semibold text-white">{genre ? "Poko gen chante nan jan sa a." : "Poko gen chante."}</p>
+            <p className="font-semibold text-white">{genre ? "Poko gen chante nan jan sa a." : "Poko gen chante."}</p>
             <p className="mt-1 text-sm text-zinc-400">
               {genre ? "Se ou ki ka premye atis ki pibliye yon chante " + genre + "!" : "Se ou ki ka premye atis ki pataje mizik li sou UpMizik!"}
             </p>
@@ -300,12 +254,11 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
 
       {/* ===== POU ATIS YO ===== */}
       <Reveal as="section" className="mx-auto max-w-6xl px-4 pb-16">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-fuchsia-600 to-violet-700 px-8 py-14 md:px-14">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-          <h2 className="relative max-w-xl text-3xl font-extrabold text-white sm:text-4xl">
+        <div className="relative overflow-hidden rounded-2xl bg-zinc-900 px-8 py-12 md:px-14">
+          <h2 className="relative max-w-xl text-3xl font-bold tracking-tight text-white sm:text-4xl">
             Ou se atis? Fè mond lan tande w.
           </h2>
-          <ul className="relative mt-6 space-y-2 text-fuchsia-50">
+          <ul className="relative mt-6 space-y-2 text-zinc-300">
             <li>✓ Upload chante ou yo gratis</li>
             <li>✓ Pwòp paj atis ou</li>
             <li>✓ Wè konbyen moun ki koute w</li>

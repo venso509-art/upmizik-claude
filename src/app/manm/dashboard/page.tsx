@@ -120,14 +120,14 @@ export default async function MemberDashboard() {
             </p>
             <p className="text-2xl font-black tabular-nums text-white">{pct}%</p>
           </div>
-          <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#0B132B]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+          <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#0E0E0E]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full rounded-full bg-[#FFD700] transition-[width] duration-700" style={{ width: `${pct}%` }} />
           </div>
           <div className="mt-3 grid grid-cols-5 gap-1.5">
             {MILESTONES.map((m) => (
               <span
                 key={m}
-                className={`rounded-xl py-2 text-center text-xs font-black ${pct >= m ? "bg-[#FFD700] text-[#0B132B]" : "bg-white/[0.04] text-zinc-300 ring-1 ring-white/10"}`}
+                className={`rounded-xl py-2 text-center text-xs font-black ${pct >= m ? "bg-[#FFD700] text-[#0E0E0E]" : "bg-white/[0.04] text-zinc-300 ring-1 ring-white/10"}`}
               >
                 {m}%
               </span>
@@ -163,7 +163,7 @@ export default async function MemberDashboard() {
           <p className="mt-2 text-sm text-zinc-400">
             Peman: {nextPay.toLocaleDateString("fr-HT", { day: "numeric", month: "long", year: "numeric" })}, pa MonCash oswa NatCash.
           </p>
-          <p className="mt-3 rounded-2xl bg-[#0B132B] p-3 text-sm text-zinc-200">
+          <p className="mt-3 rounded-2xl bg-[#0E0E0E] p-3 text-sm text-zinc-200">
             Apre atis nimewo {objective}, chak nouvo atis vo <span className="font-black text-[#FFD700]">{formatUsd(BONUS_RATE_USD)}</span> pou ou.
           </p>
           {Number(member.total_earned) > 0 && (

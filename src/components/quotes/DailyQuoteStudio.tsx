@@ -353,23 +353,23 @@ export function DailyQuoteStudio({ card, artist, pro }: { card: Card | null; art
 
           {/* Telechaje: 2 gwo bouton (Feed / Story) */}
           <div className="grid grid-cols-2 gap-3">
-            <button type="button" onClick={() => download("feed")} disabled={!!busy} className={`${tile} bg-gradient-to-br from-[#FFE34D] to-[#E6C000] text-[#0B132B] shadow-lg shadow-[#FFD700]/20`}>
+            <button type="button" onClick={() => download("feed")} disabled={!!busy} className={`${tile} bg-gradient-to-br from-[#FFE34D] to-[#E6C000] text-[#0E0E0E] shadow-lg shadow-[#FFD700]/20`}>
               <Shine />
               <span className="relative flex items-center gap-2.5 sm:gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0B132B] text-[#FFD700] transition group-hover:scale-110 sm:h-11 sm:w-11">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0E0E0E] text-[#FFD700] transition group-hover:scale-110 sm:h-11 sm:w-11">
                   {busy === "dl-feed" ? <Spinner /> : <Icon.download />}
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-black leading-tight sm:text-[15px]">Telechaje imaj</span>
                   <span className="block text-[11px] font-bold opacity-70">Feed · HD</span>
                 </span>
-                <span className="ml-auto hidden h-9 w-7 shrink-0 rounded-md border-2 border-[#0B132B]/40 sm:block" aria-hidden />
+                <span className="ml-auto hidden h-9 w-7 shrink-0 rounded-md border-2 border-[#0E0E0E]/40 sm:block" aria-hidden />
               </span>
             </button>
-            <button type="button" onClick={() => download("story")} disabled={!!busy} className={`${tile} bg-gradient-to-br from-[#16224A] to-[#0B132B] text-white ring-1 ring-[#FFD700]/40`}>
+            <button type="button" onClick={() => download("story")} disabled={!!busy} className={`${tile} bg-gradient-to-br from-[#16224A] to-[#0E0E0E] text-white ring-1 ring-[#FFD700]/40`}>
               <Shine />
               <span className="relative flex items-center gap-2.5 sm:gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFD700] text-[#0B132B] transition group-hover:scale-110 sm:h-11 sm:w-11">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFD700] text-[#0E0E0E] transition group-hover:scale-110 sm:h-11 sm:w-11">
                   {busy === "dl-story" ? <Spinner /> : <Icon.download />}
                 </span>
                 <span className="min-w-0">
@@ -393,7 +393,7 @@ export function DailyQuoteStudio({ card, artist, pro }: { card: Card | null; art
                 href="/pwofil"
                 className="group relative flex flex-col items-center gap-2 overflow-hidden rounded-2xl border border-dashed border-[#FFD700]/60 bg-[#FFD700]/[0.06] px-2 py-4 text-center transition duration-300 hover:-translate-y-0.5 hover:bg-[#FFD700]/10"
               >
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#FFE34D] to-[#E6C000] text-[#0B132B] shadow-lg shadow-[#FFD700]/30 transition duration-300 group-hover:rotate-12 group-hover:scale-110">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#FFE34D] to-[#E6C000] text-[#0E0E0E] shadow-lg shadow-[#FFD700]/30 transition duration-300 group-hover:rotate-12 group-hover:scale-110">
                   <Icon.star />
                 </span>
                 <span className="text-sm font-black text-[#FFD700]">Stati: vin Pro</span>
@@ -433,7 +433,7 @@ export function DailyQuoteStudio({ card, artist, pro }: { card: Card | null; art
                     // moun nan anile
                   }
                 }}
-                className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-[#FFE34D] to-[#E6C000] px-5 py-4 text-base font-black text-[#0B132B] shadow-lg shadow-[#FFD700]/20 active:scale-[0.98]"
+                className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-[#FFE34D] to-[#E6C000] px-5 py-4 text-base font-black text-[#0E0E0E] shadow-lg shadow-[#FFD700]/20 active:scale-[0.98]"
               >
                 <Icon.download /> Sove nan Foto / Pataje
               </button>

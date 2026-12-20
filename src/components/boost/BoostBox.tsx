@@ -197,7 +197,7 @@ export function BoostBox({
                   }`}
                 >
                   {best && (
-                    <span className="absolute -top-2.5 right-3 rounded-full bg-[#FFD700] px-2 py-0.5 text-[10px] font-black uppercase text-[#0B132B]">Pi bon pri</span>
+                    <span className="absolute -top-2.5 right-3 rounded-full bg-[#FFD700] px-2 py-0.5 text-[10px] font-black uppercase text-[#0E0E0E]">Pi bon pri</span>
                   )}
                   <span className="block text-lg font-black text-white">{p.label}</span>
                   <span className="block text-2xl font-black tabular-nums text-orange-300">{formatHTG(p.price_htg)}</span>

@@ -96,7 +96,7 @@ export function MemberForm({ defaultNickname, defaultEmail }: { defaultNickname:
       <button
         type="submit"
         disabled={pending || !identityReady}
-        className="w-full rounded-full bg-[#FFD700] px-6 py-3.5 text-base font-black text-[#0B132B] shadow-lg shadow-[#FFD700]/20 transition hover:brightness-105 disabled:opacity-60"
+        className="w-full rounded-full bg-[#FFD700] px-6 py-3.5 text-base font-black text-[#0E0E0E] shadow-lg shadow-[#FFD700]/20 transition hover:brightness-105 disabled:opacity-60"
       >
         {pending ? "Ap voye foto yo ak demann nan…" : identityReady ? "🤝 Voye demann mwen" : "📷 Ajoute 2 foto yo pou w kontinye"}
       </button>

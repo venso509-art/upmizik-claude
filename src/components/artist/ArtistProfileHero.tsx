@@ -173,14 +173,14 @@ export function ArtistProfileHero({
         const [mx, my] = pt(spread(MOBILE.icons, n, i));
         const cls = `group relative flex h-10 w-10 items-center justify-center rounded-full ring-2 transition duration-300 sm:h-11 sm:w-11 ${
           a.active
-            ? "bg-[#FFD700] text-[#0B132B] ring-[#FFD700] shadow-[0_0_18px_rgba(255,215,0,0.55)]"
+            ? "bg-[#FFD700] text-[#0E0E0E] ring-[#FFD700] shadow-[0_0_18px_rgba(255,215,0,0.55)]"
             : "bg-[#0B0F1A] text-[#FFD700] ring-[#FFD700]/30 shadow-lg shadow-black/50"
-        } ${a.disabled ? "cursor-default" : "hover:-rotate-6 hover:scale-[1.15] hover:bg-[#FFD700] hover:text-[#0B132B] hover:ring-[#FFD700] hover:shadow-[0_0_22px_rgba(255,215,0,0.65)] focus-visible:outline-none focus-visible:ring-[#FFD700] active:scale-95"}`;
+        } ${a.disabled ? "cursor-default" : "hover:-rotate-6 hover:scale-[1.15] hover:bg-[#FFD700] hover:text-[#0E0E0E] hover:ring-[#FFD700] hover:shadow-[0_0_22px_rgba(255,215,0,0.65)] focus-visible:outline-none focus-visible:ring-[#FFD700] active:scale-95"}`;
         const inner = (
           <>
             {a.icon}
             {a.badge && (
-              <span className="absolute -right-1.5 -top-1.5 min-w-[1.25rem] rounded-full bg-[#FFD700] px-1 text-center text-[9px] font-black leading-[1.1rem] text-[#0B132B] ring-2 ring-[#0B0F1A]">
+              <span className="absolute -right-1.5 -top-1.5 min-w-[1.25rem] rounded-full bg-[#FFD700] px-1 text-center text-[9px] font-black leading-[1.1rem] text-[#0E0E0E] ring-2 ring-[#0B0F1A]">
                 {a.badge}
               </span>
             )}

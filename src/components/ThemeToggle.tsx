@@ -8,7 +8,7 @@ const KEY = "upmizik-theme";
 export const THEME_HEAD_SCRIPT = `try{if(localStorage.getItem("${KEY}")==="light"){document.documentElement.classList.add("light")}}catch(e){}`;
 
 function setThemeColor(light: boolean) {
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#FFFFFF" : "#0B132B");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#FFFFFF" : "#0E0E0E");
 }
 
 export function ThemeToggle({ className = "" }: { className?: string }) {

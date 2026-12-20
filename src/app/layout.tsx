@@ -16,7 +16,6 @@ import { getSettings } from "@/lib/settings-server";
 import { PlayerProvider } from "@/components/player/PlayerProvider";
 import { PlayerBar } from "@/components/player/PlayerBar";
 import { ServiceWorkerRegister } from "@/components/offline/ServiceWorkerRegister";
-import { AmbientBackground } from "@/components/AmbientBackground";
 import { THEME_HEAD_SCRIPT } from "@/components/ThemeToggle";
 import { BoostPopup } from "@/components/boost/BoostPopup";
 import { PushPrompt } from "@/components/push/PushControls";
@@ -55,7 +54,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#0B132B",
+  themeColor: "#0E0E0E",
   viewportFit: "cover",
 };
 
@@ -86,8 +85,6 @@ export default async function RootLayout({
           <PlayerProvider>
             {/* Anvlòp kontni an: anpeche paj la glise sou kote, SAN touche ba fixed yo anba a */}
             <div className="up-page relative isolate lg:pl-[76px]">
-              {/* Fon premium (degradasyon + limyè) ki kouvri tout longè paj la */}
-              <AmbientBackground />
               <Header />
               <main>
                 {/* Paj la parèt dousman (fade + ti glisman) chak fwa w chanje paj */}

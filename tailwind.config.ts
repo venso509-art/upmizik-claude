@@ -2,52 +2,53 @@ import type { Config } from "tailwindcss";
 import twColors from "tailwindcss/colors";
 import plugin from "tailwindcss/plugin";
 
-// ===== Tema "Karayib Nwit" =====
+// ===== Tema "Nwa minimal" (tankou Spotify) =====
 // Nou redefini koulè Tailwind yo nan rasin lan, konsa TOUT paj yo chanje ansanm:
-//   zinc    → nwa ble (fon + tèks gri)       fon prensipal: #0B132B
-//   fuchsia → vèt Karayib (koulè prensipal)   vèt fonse:     #0A5C36
-//   violet  → vèt lanmè (pou gradyan yo)
-//   citron  → jòn sitwon (aksan, bouton prensipal yo, ak tèks nwa ladan yo)
+//   zinc    → nwa/gri net (fon + tèks gri)   fon prensipal: #0E0E0E, kat: #181818
+//   fuchsia → gri (ansyen vèt Karayib)       pou bouton segondè ak detay
+//   violet  → gri (ansyen vèt lanmè)
+//   citron  → jòn sitwon: SÈL koulè aksan an (bouton prensipal yo, ak tèks nwa ladan yo)
+// Non varyab yo (navy, caribGreen...) rete menm jan pou pa kraze rès kòd la.
 const navy = {
-  50: "#F3F5FA",
-  100: "#E4E8F2",
-  200: "#C8D0E2",
-  300: "#A7B2CC", // tèks gri klè
-  400: "#8592B0",
-  500: "#68769A",
-  600: "#46526F",
-  700: "#2D3854",
-  800: "#1C2642",
-  900: "#121B37",
-  950: "#0B132B", // fon an
+  50: "#F7F7F7",
+  100: "#EBEBEB",
+  200: "#D4D4D4",
+  300: "#B3B3B3", // tèks gri klè
+  400: "#8F8F8F",
+  500: "#6E6E6E",
+  600: "#4D4D4D",
+  700: "#333333",
+  800: "#242424",
+  900: "#181818", // kat yo
+  950: "#0E0E0E", // fon an
 };
 
 const caribGreen = {
-  50: "#E9F9F0",
-  100: "#CBF1DC",
-  200: "#9BE3BA",
-  300: "#63CF91",
-  400: "#34B86F",
-  500: "#179A54",
-  600: "#0E7C43",
-  700: "#0A5C36", // vèt fonse prensipal la
-  800: "#08492B",
-  900: "#063821",
-  950: "#032015",
+  50: "#FAFAFA",
+  100: "#F0F0F0",
+  200: "#E0E0E0",
+  300: "#CCCCCC",
+  400: "#B8B8B8",
+  500: "#5C5C5C",
+  600: "#454545",
+  700: "#353535",
+  800: "#2A2A2A",
+  900: "#202020",
+  950: "#141414",
 };
 
 const seaGreen = {
-  50: "#E7F8F5",
-  100: "#C4EEE6",
-  200: "#8FDDCF",
-  300: "#55C6B2",
-  400: "#25A891",
-  500: "#108C78",
-  600: "#0B7062",
-  700: "#095A50",
-  800: "#08473F",
-  900: "#063631",
-  950: "#03211E",
+  50: "#FAFAFA",
+  100: "#F0F0F0",
+  200: "#E0E0E0",
+  300: "#CCCCCC",
+  400: "#B8B8B8",
+  500: "#5C5C5C",
+  600: "#454545",
+  700: "#353535",
+  800: "#2A2A2A",
+  900: "#202020",
+  950: "#141414",
 };
 
 const citron = {
@@ -75,16 +76,16 @@ const PALETTES: Record<string, Palette> = { zinc: navy, fuchsia: caribGreen, vio
 
 // Mòd light: fon blan → tèks nwa ble (gri yo envèse)
 const lightZinc: Palette = {
-  50: "#0B132B",
-  100: "#172140",
-  200: "#26314F",
-  300: "#3B4766",
-  400: "#56627F",
-  500: "#76819C",
-  600: "#A3ACC1",
-  700: "#CDD3E1",
-  800: "#E3E7F0",
-  900: "#F3F5F9",
+  50: "#0E0E0E",
+  100: "#1A1A1A",
+  200: "#2B2B2B",
+  300: "#404040",
+  400: "#5C5C5C",
+  500: "#7A7A7A",
+  600: "#A3A3A3",
+  700: "#CFCFCF",
+  800: "#E5E5E5",
+  900: "#F4F4F4",
   950: "#FFFFFF",
 };
 // Koulè aksan yo: nyans klè yo (tèks sou fon fonse) vin fonse sou fon blan; 500+ pa chanje (bouton yo)
@@ -108,7 +109,7 @@ const asVars = (name: string, p: Palette) => Object.fromEntries(Object.keys(p).m
 const themePlugin = plugin(({ addBase }) => {
   addBase({
     ":root": { ...vars(PALETTES), "--c-white": "255 255 255" },
-    "html.light": { ...vars(LIGHT), "--c-white": rgb("#0B132B") },
+    "html.light": { ...vars(LIGHT), "--c-white": rgb("#0E0E0E") },
     // Ekran videyo plen ekran yo (live, stati, lektè) rete fonse menm an mòd light
     ".force-dark": { ...vars(PALETTES), "--c-white": "255 255 255", colorScheme: "dark" },
   });

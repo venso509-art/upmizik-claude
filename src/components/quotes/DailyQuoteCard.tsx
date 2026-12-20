@@ -61,31 +61,31 @@ const subline = () => "UpMizik - Artist";
 function T1({ quote, artist, day }: Omit<Props, "template" | "format">) {
   const p = dayParts(day);
   return (
-    <div style={{ width: 940, height: 1210, boxSizing: "border-box", borderRadius: 64, background: "#FFD700", padding: "76px 80px", display: "flex", flexDirection: "column", justifyContent: "space-between", color: "#0B132B", position: "relative", overflow: "hidden" }}>
+    <div style={{ width: 940, height: 1210, boxSizing: "border-box", borderRadius: 64, background: "#FFD700", padding: "76px 80px", display: "flex", flexDirection: "column", justifyContent: "space-between", color: "#0E0E0E", position: "relative", overflow: "hidden" }}>
       <div aria-hidden style={{ position: "absolute", right: -160, top: -160, width: 520, height: 520, borderRadius: 260, background: "rgba(255, 255, 255, 0.22)" }} />
-      <div aria-hidden style={{ position: "absolute", right: -60, top: -60, width: 320, height: 320, borderRadius: 160, border: "3px solid rgba(11, 19, 43, 0.12)" }} />
+      <div aria-hidden style={{ position: "absolute", right: -60, top: -60, width: 320, height: 320, borderRadius: 160, border: "3px solid rgba(14, 14, 14, 0.12)" }} />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative" }}>
-        <span style={{ fontWeight: 700, fontSize: 26, letterSpacing: "0.14em", padding: "14px 26px", borderRadius: 999, background: "#0B132B", color: "#FFD700" }}>MESAJ JOUNEN AN</span>
-        <span style={{ fontWeight: 600, fontSize: 28, color: "rgba(11, 19, 43, 0.7)" }}>
+        <span style={{ fontWeight: 700, fontSize: 26, letterSpacing: "0.14em", padding: "14px 26px", borderRadius: 999, background: "#0E0E0E", color: "#FFD700" }}>MESAJ JOUNEN AN</span>
+        <span style={{ fontWeight: 600, fontSize: 28, color: "rgba(14, 14, 14, 0.7)" }}>
           {p.d} {p.mon} {p.y}
         </span>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 28, position: "relative" }}>
-        <svg aria-hidden width="120" height="96" viewBox="0 0 60 48" fill="#0B132B">
+        <svg aria-hidden width="120" height="96" viewBox="0 0 60 48" fill="#0E0E0E">
           <path d="M0 48V28C0 12 8 3 24 0l3 7C18 10 13 16 13 24h11v24H0zm33 0V28C33 12 41 3 57 0l3 7c-9 3-14 9-14 17h11v24H33z" />
         </svg>
         <p style={{ margin: 0, fontWeight: 800, fontSize: 76 * quoteScale(quote.teks), lineHeight: 1.08, letterSpacing: "-0.03em" }}>{quote.teks}</p>
-        <Source sous={quote.sous} color="rgba(11, 19, 43, 0.7)" />
+        <Source sous={quote.sous} color="rgba(14, 14, 14, 0.7)" />
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 44, position: "relative" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-          <Avatar src={artist.avatarUrl} name={artist.name} size={132} style={{ border: "6px solid #0B132B" }} fallbackBg="#0B132B" fallbackColor="#FFD700" />
+          <Avatar src={artist.avatarUrl} name={artist.name} size={132} style={{ border: "6px solid #0E0E0E" }} fallbackBg="#0E0E0E" fallbackColor="#FFD700" />
           <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
             <span style={{ fontWeight: 800, fontSize: 46, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>{shortName(artist.name)}</span>
-            <span style={{ fontWeight: 500, fontSize: 28, color: "rgba(11, 19, 43, 0.72)" }}>{subline()}</span>
+            <span style={{ fontWeight: 500, fontSize: 28, color: "rgba(14, 14, 14, 0.72)" }}>{subline()}</span>
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 32, borderTop: "3px solid rgba(11, 19, 43, 0.15)" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 32, borderTop: "3px solid rgba(14, 14, 14, 0.15)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <Logo size={68} />
             <span style={{ fontWeight: 800, fontSize: 40, letterSpacing: "-0.02em" }}>
@@ -138,9 +138,9 @@ function T3({ quote, artist, day }: Omit<Props, "template" | "format">) {
   const [head, tail] = splitHighlight(quote.teks);
   return (
     <div style={{ width: 940, height: 1210, boxSizing: "border-box", borderRadius: 64, background: "#B0102E", padding: "72px 76px", display: "flex", flexDirection: "column", justifyContent: "space-between", color: "#ffffff", position: "relative", overflow: "hidden" }}>
-      <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: 0, height: 18, background: "repeating-linear-gradient(90deg, #FFD700 0 60px, #0B132B 60px 120px)" }} />
+      <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: 0, height: 18, background: "repeating-linear-gradient(90deg, #FFD700 0 60px, #0E0E0E 60px 120px)" }} />
       <div style={{ display: "flex", alignItems: "center", gap: 22, position: "relative" }}>
-        <Avatar src={artist.avatarUrl} name={artist.name} size={112} style={{ border: "5px solid #ffffff" }} fallbackBg="#0B132B" fallbackColor="#FFD700" />
+        <Avatar src={artist.avatarUrl} name={artist.name} size={112} style={{ border: "5px solid #ffffff" }} fallbackBg="#0E0E0E" fallbackColor="#FFD700" />
         <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
           <span style={{ fontWeight: 800, fontSize: 42, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>{shortName(artist.name)}</span>
           <span style={{ fontWeight: 500, fontSize: 26, color: "rgba(255, 255, 255, 0.75)" }}>
@@ -301,10 +301,10 @@ function T6({ quote, artist, day }: Omit<Props, "template" | "format">) {
 const CARDS = { 1: T1, 2: T2, 3: T3, 4: T4, 5: T5, 6: T6 } as const;
 // Koulè fon deyò kat la (menm jan ak desen yo) + koulè tèks anba a nan fòma Story
 const STAGE: Record<QuoteTemplate, { bg: string; ink: string }> = {
-  1: { bg: "#0B132B", ink: "rgba(255, 255, 255, 0.75)" },
+  1: { bg: "#0E0E0E", ink: "rgba(255, 255, 255, 0.75)" },
   2: { bg: "#F4EEE2", ink: "#06326E" },
   3: { bg: "#16070B", ink: "rgba(255, 255, 255, 0.75)" },
-  4: { bg: "#0B132B", ink: "rgba(255, 255, 255, 0.75)" },
+  4: { bg: "#0E0E0E", ink: "rgba(255, 255, 255, 0.75)" },
   5: { bg: "#FFF1F6", ink: "#9E1550" },
   6: { bg: "#FFD700", ink: "#111318" },
 };

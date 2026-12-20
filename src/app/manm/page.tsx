@@ -33,7 +33,7 @@ export default async function MemberPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       {/* ===== TÈT ===== */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-fuchsia-700 via-fuchsia-800 to-[#0B132B] p-7 shadow-2xl ring-1 ring-white/10 sm:p-10">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-fuchsia-700 via-fuchsia-800 to-[#0E0E0E] p-7 shadow-2xl ring-1 ring-white/10 sm:p-10">
         <div className="pointer-events-none absolute -right-16 -top-16 h-60 w-60 rounded-full bg-[#FFD700]/25 blur-3xl" aria-hidden />
         <p className="relative inline-flex rounded-full bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-[#FFE34D] ring-1 ring-white/15">
           🤝 Pwogram manm afilye

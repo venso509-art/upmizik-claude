@@ -51,7 +51,7 @@ export default async function ContestPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:py-10">
       {/* ===== GWO BÀNYÈ NWÈL ===== */}
-      <section className="force-dark relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0B132B] via-[#3A0A14] to-[#7A0E1F] px-6 py-10 text-white shadow-2xl shadow-black/50 sm:px-10 sm:py-14">
+      <section className="force-dark relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0E0E0E] via-[#3A0A14] to-[#7A0E1F] px-6 py-10 text-white shadow-2xl shadow-black/50 sm:px-10 sm:py-14">
         <Snow />
         <span className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-[#FFD700]/20 blur-3xl" aria-hidden />
         <span className="pointer-events-none absolute -bottom-24 -left-16 h-80 w-80 rounded-full bg-emerald-500/20 blur-3xl" aria-hidden />
@@ -85,7 +85,7 @@ export default async function ContestPage() {
                 <li
                   key={p.n}
                   className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold ${
-                    state === "now" ? "bg-[#FFD700] text-[#0B132B] shadow-lg shadow-[#FFD700]/30" : state === "done" ? "bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40" : "bg-white/10 text-white/60 ring-1 ring-white/15"
+                    state === "now" ? "bg-[#FFD700] text-[#0E0E0E] shadow-lg shadow-[#FFD700]/30" : state === "done" ? "bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40" : "bg-white/10 text-white/60 ring-1 ring-white/15"
                   }`}
                 >
                   <span aria-hidden>{state === "done" ? "✓" : p.icon}</span> Faz {p.n}: {p.label}
@@ -102,7 +102,7 @@ export default async function ContestPage() {
           )}
 
           <div className="mt-7 flex flex-wrap gap-3">
-            <a href={finished ? "#gayan" : "#ekip"} className="rounded-full bg-[#FFD700] px-7 py-3.5 font-black text-[#0B132B] shadow-lg shadow-[#FFD700]/30 transition hover:-translate-y-0.5">
+            <a href={finished ? "#gayan" : "#ekip"} className="rounded-full bg-[#FFD700] px-7 py-3.5 font-black text-[#0E0E0E] shadow-lg shadow-[#FFD700]/30 transition hover:-translate-y-0.5">
               {finished ? "🏆 Wè gayan yo" : contest.voting_open ? "🗳️ Vote kounye a" : "🏫 Wè ekip yo"}
             </a>
             <ShareLinkButton
@@ -205,7 +205,7 @@ export default async function ContestPage() {
               <div className={`flex items-center gap-3 rounded-2xl p-2.5 ring-1 ${contest.phase === 2 && i < contest.finalists ? "bg-[#FFD700]/[0.06] ring-[#FFD700]/25" : "bg-white/[0.03] ring-white/5"}`}>
                 <span
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black ${
-                    i === 0 ? "bg-[#FFD700] text-[#0B132B]" : i === 1 ? "bg-[#C0C7D1] text-[#0B132B]" : i === 2 ? "bg-[#D9925B] text-[#0B132B]" : "bg-white/10 text-white"
+                    i === 0 ? "bg-[#FFD700] text-[#0E0E0E]" : i === 1 ? "bg-[#C0C7D1] text-[#0E0E0E]" : i === 2 ? "bg-[#D9925B] text-[#0E0E0E]" : "bg-white/10 text-white"
                   }`}
                 >
                   {i + 1}
@@ -256,7 +256,7 @@ export default async function ContestPage() {
                     <span className="absolute right-3 top-3 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-black text-white shadow-lg">✅ Kalifye</span>
                   )}
                   {contest.phase === 2 && i < contest.finalists && t.votes > 0 && (
-                    <span className="absolute right-3 top-3 rounded-full bg-[#FFD700] px-2.5 py-1 text-xs font-black text-[#0B132B] shadow-lg">🏆 Top {contest.finalists}</span>
+                    <span className="absolute right-3 top-3 rounded-full bg-[#FFD700] px-2.5 py-1 text-xs font-black text-[#0E0E0E] shadow-lg">🏆 Top {contest.finalists}</span>
                   )}
                   {!finished && i < 3 && t.votes > 0 && (
                     <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-black text-white backdrop-blur">{["🥇", "🥈", "🥉"][i]} #{i + 1}</span>

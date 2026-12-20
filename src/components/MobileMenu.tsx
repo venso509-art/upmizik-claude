@@ -108,37 +108,37 @@ export function MobileMenu({
               konsa okenn kouch nan paj la (blur header a, fon paj akèy la...) pa ka kouvri yo */}
           <Portal>
             <div
-              className="fixed inset-x-0 bottom-0 top-[calc(4rem+env(safe-area-inset-top))] z-[55] touch-none bg-black/55 backdrop-blur-[2px]"
+              className="fixed inset-x-0 bottom-0 top-[calc(4rem+env(safe-area-inset-top))] z-[55] touch-none bg-black/60"
               onClick={close}
               aria-hidden
             />
             <nav
               ref={navRef}
-              className="fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-[60] max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] overflow-y-auto overscroll-contain rounded-b-3xl border-b border-white/10 bg-zinc-950/95 px-4 pb-5 pt-4 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.6)] backdrop-blur-xl motion-safe:animate-menu-drop lg:hidden"
+              className="fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-[60] max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] overflow-y-auto overscroll-contain rounded-b-2xl border-b border-zinc-800 bg-zinc-950 px-4 pb-5 pt-4 motion-safe:animate-menu-drop lg:hidden"
             >
               {/* ===== Kat pwofil ===== */}
               {name && (
-                <div style={step(0)} className={`${ITEM} flex items-center gap-3 rounded-2xl bg-gradient-to-r from-fuchsia-700/80 to-fuchsia-900/60 p-3 ring-1 ring-white/10`}>
+                <div style={step(0)} className={`${ITEM} flex items-center gap-3 rounded-xl bg-zinc-900 p-3`}>
                   <span className="relative h-12 w-12 shrink-0">
                     {avatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={avatarUrl}
                         alt=""
-                        className="h-12 w-12 rounded-full object-cover ring-2 ring-[#FFD700]"
+                        className="h-12 w-12 rounded-full object-cover"
                       />
                     ) : (
-                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFD700] text-lg font-black text-[#0B132B]">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-700 text-lg font-semibold text-white">
                         {name.charAt(0).toUpperCase()}
                       </span>
                     )}
-                    <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-emerald-400 ring-2 ring-fuchsia-800" />
+                    <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-zinc-900" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-base font-bold text-white">
                       {name}
                     </span>
-                    <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-semibold text-white/90">
+                    <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-zinc-400">
                       <LineIcon
                         name={role === "artist" ? "mic" : "user"}
                         className="h-3 w-3"
@@ -158,11 +158,9 @@ export function MobileMenu({
                       href={item.href}
                       onClick={close}
                       style={step((name ? 1 : 0) + i)}
-                      className={`${ITEM} btn-primary flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-bold transition active:scale-[0.98]`}
+                      className={`${ITEM} btn-primary flex items-center gap-3 rounded-full px-4 py-3 text-[15px] transition active:scale-[0.98]`}
                     >
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B132B] text-[#FFD700]">
-                        <LineIcon name={item.icon} />
-                      </span>
+                      <LineIcon name={item.icon} />
                       {item.label}
                       <span className="ml-auto" aria-hidden>
                         →
@@ -173,11 +171,7 @@ export function MobileMenu({
               )}
 
               {/* ===== Griy bouton yo ===== */}
-              <p style={step(firstGrid - 1)} className={`${ITEM} mb-2.5 mt-5 flex items-center gap-2 px-1 text-[11px] font-black uppercase tracking-[0.22em] text-white`}>
-                <span
-                  className="h-3.5 w-1 rounded-full bg-citron-400"
-                  aria-hidden
-                />
+              <p style={step(firstGrid - 1)} className={`${ITEM} mb-2.5 mt-5 flex items-center gap-2 px-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500`}>
                 Meni
               </p>
               <ul className="grid grid-cols-2 gap-2">
@@ -185,25 +179,23 @@ export function MobileMenu({
                   const active = pathname === item.href;
                   const tile =
                     item.tone === "admin"
-                      ? "bg-amber-400/15 text-amber-300 ring-amber-400/30"
+                      ? "text-amber-300"
                       : item.tone === "live"
-                        ? "bg-red-600/15 text-red-400 ring-red-500/30"
+                        ? "text-red-400"
                         : active
-                          ? "bg-citron-400 text-zinc-950 ring-citron-300"
-                          : "bg-white/[0.06] text-zinc-300 ring-white/10";
+                          ? "text-citron-400"
+                          : "text-zinc-300";
                   return (
                     <li key={item.href} style={step(firstGrid + gi)} className={ITEM}>
                       <Link
                         href={item.href}
                         onClick={close}
-                        className={`group relative flex h-full items-center gap-2.5 rounded-2xl p-2.5 ring-1 transition active:scale-[0.97] ${
-                          active
-                            ? "bg-white/[0.08] ring-citron-400/50"
-                            : "bg-white/[0.03] ring-white/10 hover:bg-white/[0.06]"
+                        className={`group relative flex h-full items-center gap-2.5 rounded-lg p-2.5 transition active:scale-[0.98] ${
+                          active ? "bg-zinc-800" : "bg-zinc-900 hover:bg-zinc-800"
                         }`}
                       >
                         <span
-                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 transition duration-200 group-hover:scale-105 ${tile}`}
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition ${tile}`}
                         >
                           <LineIcon name={item.icon} />
                         </span>
@@ -219,10 +211,10 @@ export function MobileMenu({
                         </span>
                         {item.badge && (
                           <span
-                            className={`absolute right-2 top-2 flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-black leading-none ${
+                            className={`absolute right-2 top-2 flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold leading-none ${
                               item.tone === "live"
                                 ? "bg-red-600 text-white"
-                                : "bg-[#FFD700] text-[#0B132B]"
+                                : "bg-[#FFD700] text-[#0E0E0E]"
                             }`}
                           >
                             {item.badge}
@@ -235,12 +227,12 @@ export function MobileMenu({
               </ul>
 
               {/* ===== Enstale app la + dekonekte ===== */}
-              <div style={step(firstGrid + grid.length)} className={`${ITEM} mt-4 space-y-2 border-t border-white/10 pt-4`}>
+              <div style={step(firstGrid + grid.length)} className={`${ITEM} mt-4 space-y-2 border-t border-zinc-800 pt-4`}>
                 <InstallAppButton />
                 {loggedIn && (
                   <form action={logout}>
-                    <button className="flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left text-[15px] font-semibold text-zinc-300 transition hover:bg-white/[0.05] hover:text-white">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] ring-1 ring-white/10">
+                    <button className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-left text-[15px] font-semibold text-zinc-300 transition hover:bg-zinc-900 hover:text-white">
+                      <span className="flex h-9 w-9 items-center justify-center">
                         <LineIcon name="logout" />
                       </span>
                       Dekonekte

@@ -31,18 +31,15 @@ export function SideRail({
   return (
     <aside
       aria-label="Navigasyon prensipal"
-      className="group/rail fixed inset-y-0 left-0 z-[45] hidden w-[76px] flex-col overflow-hidden border-r border-white/10 bg-zinc-950/95 pt-[env(safe-area-inset-top)] shadow-[8px_0_30px_-12px_rgba(0,0,0,0.6)] backdrop-blur-xl transition-[width,box-shadow] duration-300 ease-out hover:w-[248px] hover:shadow-[16px_0_60px_-10px_rgba(0,0,0,0.75)] focus-within:w-[248px] lg:flex"
+      className="group/rail fixed inset-y-0 left-0 z-[45] hidden w-[76px] flex-col overflow-hidden border-r border-zinc-800/80 bg-zinc-950 pt-[env(safe-area-inset-top)] transition-[width] duration-200 ease-out hover:w-[248px] focus-within:w-[248px] lg:flex"
     >
-      {/* Ti limyè dekorasyon */}
-      <span className="pointer-events-none absolute -left-16 top-24 h-56 w-56 rounded-full bg-citron-400/10 blur-3xl" aria-hidden />
-      <span className="pointer-events-none absolute -bottom-10 -left-10 h-56 w-56 rounded-full bg-emerald-500/10 blur-3xl" aria-hidden />
 
       {/* Logo + non sit la */}
       <Link href="/" className="relative flex h-16 shrink-0 items-center gap-3 px-[18px]" aria-label="UpMizik: paj akèy">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.jpg" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full bg-white object-cover shadow-lg shadow-black/40 ring-2 ring-citron-400/40" />
-        <span className="whitespace-nowrap text-xl font-black tracking-tight opacity-0 transition duration-300 group-hover/rail:opacity-100 group-focus-within/rail:opacity-100">
-          <span className="bg-gradient-to-r from-citron-300 to-citron-500 bg-clip-text text-transparent">Up</span>
+        <img src="/logo.jpg" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full bg-white object-cover" />
+        <span className="whitespace-nowrap text-lg font-bold tracking-tight opacity-0 transition duration-300 group-hover/rail:opacity-100 group-focus-within/rail:opacity-100">
+          <span className="text-citron-400">Up</span>
           <span className="text-white">Mizik</span>
         </span>
       </Link>
@@ -51,7 +48,7 @@ export function SideRail({
         {groups.map((g) => (
           <div key={g.title}>
             {/* Tit gwoup la: yon ti liy lè ba a fèmen, tèks la lè l louvri */}
-            <p className="relative mb-1.5 flex h-4 items-center px-3 text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
+            <p className="relative mb-1.5 flex h-4 items-center px-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
               <span className="absolute left-3 h-px w-6 bg-white/10 transition-opacity duration-200 group-hover/rail:opacity-0 group-focus-within/rail:opacity-0" aria-hidden />
               <span className="whitespace-nowrap opacity-0 transition duration-300 group-hover/rail:opacity-100 group-focus-within/rail:opacity-100">{g.title}</span>
             </p>
@@ -65,22 +62,22 @@ export function SideRail({
                       href={it.href}
                       title={it.label}
                       aria-current={active ? "page" : undefined}
-                      className={`group/item relative flex h-12 items-center gap-3 rounded-2xl px-[11px] transition duration-200 ${
+                      className={`group/item relative flex h-11 items-center gap-3 rounded-lg px-[11px] transition duration-150 ${
                         primary
-                          ? "bg-gradient-to-br from-citron-300 to-citron-500 text-zinc-950 shadow-lg shadow-citron-400/20 hover:brightness-105"
+                          ? "bg-citron-400 text-zinc-950 hover:bg-citron-300"
                           : active
-                            ? "bg-white/[0.09] text-white"
-                            : "text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+                            ? "bg-zinc-800 text-white"
+                            : "text-zinc-400 hover:bg-zinc-900 hover:text-white"
                       }`}
                     >
                       {/* Ba jòn sou bò gòch paj kote w ye a */}
-                      {active && !primary && <span className="absolute -left-3 top-2 h-8 w-1 rounded-r-full bg-citron-400 shadow-[0_0_12px_rgba(255,215,0,0.7)]" aria-hidden />}
+                      {active && !primary && <span className="absolute -left-3 top-2.5 h-6 w-[3px] rounded-r-full bg-citron-400" aria-hidden />}
                       <span
-                        className={`relative flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-xl transition duration-200 group-hover/item:scale-110 ${
+                        className={`relative flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-md transition duration-150 ${
                           primary
-                            ? "bg-zinc-950 text-citron-300"
+                            ? "text-zinc-950"
                             : active
-                              ? "bg-citron-400 text-zinc-950"
+                              ? "text-citron-400"
                               : it.tone === "live"
                                 ? "text-red-400"
                                 : it.tone === "admin"
@@ -89,15 +86,15 @@ export function SideRail({
                         }`}
                       >
                         <LineIcon name={it.icon} className="h-[19px] w-[19px]" />
-                        {it.tone === "live" && <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-red-500 motion-safe:animate-pulse" aria-hidden />}
+                        {it.tone === "live" && <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden />}
                         {it.badge && (
-                          <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-black text-white ring-2 ring-zinc-950">
+                          <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-citron-400 px-1 text-[10px] font-bold text-zinc-950 ring-2 ring-zinc-950">
                             {it.badge}
                           </span>
                         )}
                       </span>
                       <span className="min-w-0 -translate-x-1 whitespace-nowrap opacity-0 transition duration-300 group-hover/rail:translate-x-0 group-hover/rail:opacity-100 group-focus-within/rail:translate-x-0 group-focus-within/rail:opacity-100">
-                        <span className={`block text-sm font-bold leading-tight ${it.tone === "admin" && !active ? "text-amber-300" : ""}`}>{it.label}</span>
+                        <span className={`block text-sm font-semibold leading-tight ${it.tone === "admin" && !active ? "text-amber-300" : ""}`}>{it.label}</span>
                         {it.hint && <span className={`block text-[11px] leading-tight ${primary ? "text-zinc-950/70" : "text-zinc-500"}`}>{it.hint}</span>}
                       </span>
                     </Link>
@@ -114,18 +111,17 @@ export function SideRail({
         {user ? (
           <div className="flex items-center gap-3 rounded-2xl px-[7px] py-1.5">
             <Link href={user.href} title={user.name} className="relative shrink-0">
-              <span className="absolute -inset-0.5 rounded-full bg-gradient-to-br from-citron-300 to-emerald-400" aria-hidden />
-              <span className="relative block h-9 w-9 overflow-hidden rounded-full border-2 border-zinc-950 bg-zinc-800">
+              <span className="relative block h-9 w-9 overflow-hidden rounded-full bg-zinc-800">
                 {user.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  <span className="flex h-full items-center justify-center text-sm font-black text-white">{user.name.charAt(0).toUpperCase()}</span>
+                  <span className="flex h-full items-center justify-center text-sm font-semibold text-white">{user.name.charAt(0).toUpperCase()}</span>
                 )}
               </span>
             </Link>
             <Link href={user.href} className="min-w-0 flex-1 whitespace-nowrap opacity-0 transition duration-300 group-hover/rail:opacity-100 group-focus-within/rail:opacity-100">
-              <span className="block truncate text-sm font-bold text-white">{user.name}</span>
+              <span className="block truncate text-sm font-semibold text-white">{user.name}</span>
               <span className="block text-[11px] text-zinc-500">Wè pwofil mwen</span>
             </Link>
             <form action={logout} className="opacity-0 transition duration-300 group-hover/rail:opacity-100 group-focus-within/rail:opacity-100">
@@ -133,7 +129,7 @@ export function SideRail({
                 type="submit"
                 title="Dekonekte"
                 aria-label="Dekonekte"
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-zinc-400 ring-1 ring-white/10 transition hover:bg-red-500/15 hover:text-red-300 hover:ring-red-400/40"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
               >
                 <LineIcon name="logout" className="h-[18px] w-[18px]" />
               </button>
@@ -141,11 +137,11 @@ export function SideRail({
           </div>
         ) : (
           <div className="space-y-2">
-            <Link href="/enskri" title="Enskri" className="flex h-11 items-center gap-3 rounded-2xl bg-gradient-to-br from-citron-300 to-citron-500 px-[11px] font-black text-zinc-950 shadow-lg shadow-citron-400/20">
+            <Link href="/enskri" title="Enskri" className="flex h-11 items-center gap-3 rounded-lg bg-citron-400 px-[11px] font-semibold text-zinc-950 hover:bg-citron-300">
               <LineIcon name="star" className="h-[19px] w-[19px] shrink-0" />
               <span className="whitespace-nowrap text-sm opacity-0 transition duration-300 group-hover/rail:opacity-100 group-focus-within/rail:opacity-100">Enskri gratis</span>
             </Link>
-            <Link href="/konekte" title="Konekte" className="flex h-11 items-center gap-3 rounded-2xl px-[11px] font-bold text-zinc-300 ring-1 ring-white/10 hover:bg-white/[0.06] hover:text-white">
+            <Link href="/konekte" title="Konekte" className="flex h-11 items-center gap-3 rounded-lg px-[11px] font-semibold text-zinc-300 hover:bg-zinc-900 hover:text-white">
               <LineIcon name="user" className="h-[19px] w-[19px] shrink-0" />
               <span className="whitespace-nowrap text-sm opacity-0 transition duration-300 group-hover/rail:opacity-100 group-focus-within/rail:opacity-100">Konekte</span>
             </Link>

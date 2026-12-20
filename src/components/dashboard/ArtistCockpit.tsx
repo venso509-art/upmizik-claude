@@ -125,7 +125,7 @@ function Sparkline({ data }: { data: { day: string; plays: number }[] }) {
         {pts[h] && (
           <>
             <line x1={pts[h][0]} x2={pts[h][0]} y1={0} y2={H} stroke="rgba(255,255,255,0.18)" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
-            <circle cx={pts[h][0]} cy={pts[h][1]} r={5} fill="#FFD700" stroke="#0B132B" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+            <circle cx={pts[h][0]} cy={pts[h][1]} r={5} fill="#FFD700" stroke="#0E0E0E" strokeWidth={2} vectorEffect="non-scaling-stroke" />
           </>
         )}
       </svg>
@@ -175,7 +175,7 @@ export function ArtistCockpit(p: Props) {
   return (
     <section aria-label="Rezime atis la" className="space-y-5">
       {/* ===== GWO KAT AKÈY LA ===== */}
-      <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#0B132B] via-[#0D1F3A] to-[#0A5C36]/70 p-6 shadow-2xl shadow-black/40 sm:p-8">
+      <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#0E0E0E] via-[#0D1F3A] to-[#0A5C36]/70 p-6 shadow-2xl shadow-black/40 sm:p-8">
         {/* Dekorasyon: limyè + kadriyaj fen */}
         <span className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#FFD700]/15 blur-3xl motion-safe:animate-blob-drift" aria-hidden />
         <span className="pointer-events-none absolute -bottom-28 right-0 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl motion-safe:animate-blob-drift" style={{ animationDelay: "-6s" }} aria-hidden />
@@ -190,7 +190,7 @@ export function ArtistCockpit(p: Props) {
             {/* Foto a nan yon wonn koulè k ap vire dousman */}
             <span className="relative shrink-0">
               <span className="absolute -inset-1.5 rounded-full bg-[conic-gradient(from_0deg,#FFD700,#34D399,#38BDF8,#FFD700)] motion-safe:animate-[spin_8s_linear_infinite]" aria-hidden />
-              <span className="relative block h-20 w-20 overflow-hidden rounded-full border-4 border-[#0B132B] bg-zinc-800 sm:h-24 sm:w-24">
+              <span className="relative block h-20 w-20 overflow-hidden rounded-full border-4 border-[#0E0E0E] bg-zinc-800 sm:h-24 sm:w-24">
                 {p.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.avatarUrl} alt="" className="h-full w-full object-cover" />
@@ -223,9 +223,9 @@ export function ArtistCockpit(p: Props) {
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:w-[30rem]">
             <Link
               href="/upload"
-              className="group col-span-2 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#FFE34D] to-[#E6C000] px-4 py-3.5 font-black text-[#0B132B] shadow-lg shadow-[#FFD700]/25 transition hover:-translate-y-0.5 hover:shadow-xl sm:col-span-4"
+              className="group col-span-2 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#FFE34D] to-[#E6C000] px-4 py-3.5 font-black text-[#0E0E0E] shadow-lg shadow-[#FFD700]/25 transition hover:-translate-y-0.5 hover:shadow-xl sm:col-span-4"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B132B] text-[#FFD700] transition group-hover:rotate-90">{I.plus}</span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0E0E0E] text-[#FFD700] transition group-hover:rotate-90">{I.plus}</span>
               <span className="min-w-0">
                 <span className="block leading-tight">Pibliye yon nouvo chante</span>
                 <span className="block text-xs font-bold opacity-70">Yon chante, oswa tout yon album yon sèl kou</span>
@@ -294,7 +294,7 @@ export function ArtistCockpit(p: Props) {
         <StatCard icon={I.chat} label="Kòmantè" value={p.comments} color="from-sky-400 to-blue-600" delay={0.15} />
         {p.followers === null ? (
           <Link href="/pwofil" className="group relative overflow-hidden rounded-3xl border border-dashed border-[#FFD700]/50 bg-[#FFD700]/[0.05] p-5 transition hover:-translate-y-1 motion-safe:animate-fade-up" style={{ animationDelay: "0.2s" }}>
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFE34D] to-[#E6C000] text-[#0B132B]">{I.users}</span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFE34D] to-[#E6C000] text-[#0E0E0E]">{I.users}</span>
             <p className="mt-4 text-lg font-black text-[#FFD700]">Abone yo</p>
             <p className="mt-0.5 text-sm text-zinc-400">Vin Pro pou fanatik yo ka abone nan ou →</p>
           </Link>
@@ -308,7 +308,7 @@ export function ArtistCockpit(p: Props) {
         {/* Kat balans: tankou yon kat bank an lò */}
         <Link
           href="/dashboard/finans"
-          className="group relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#FFE34D] via-[#FFD700] to-[#C9A400] p-6 text-[#0B132B] shadow-2xl shadow-[#FFD700]/20 transition duration-300 hover:-translate-y-1 hover:rotate-[-0.5deg] motion-safe:animate-fade-up"
+          className="group relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#FFE34D] via-[#FFD700] to-[#C9A400] p-6 text-[#0E0E0E] shadow-2xl shadow-[#FFD700]/20 transition duration-300 hover:-translate-y-1 hover:rotate-[-0.5deg] motion-safe:animate-fade-up"
         >
           <span className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full border-[18px] border-white/25" aria-hidden />
           <span className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-white/20 blur-2xl" aria-hidden />
@@ -317,9 +317,9 @@ export function ArtistCockpit(p: Props) {
           <div className="relative flex items-start justify-between">
             <span className="text-xs font-black uppercase tracking-[0.2em] opacity-70">Balans disponib</span>
             {/* "chip" kat la */}
-            <span className="grid h-8 w-11 grid-cols-3 gap-px overflow-hidden rounded-md bg-[#0B132B]/20 p-1" aria-hidden>
+            <span className="grid h-8 w-11 grid-cols-3 gap-px overflow-hidden rounded-md bg-[#0E0E0E]/20 p-1" aria-hidden>
               {Array.from({ length: 6 }).map((_, i) => (
-                <span key={i} className="rounded-[2px] bg-[#0B132B]/30" />
+                <span key={i} className="rounded-[2px] bg-[#0E0E0E]/30" />
               ))}
             </span>
           </div>
@@ -331,7 +331,7 @@ export function ArtistCockpit(p: Props) {
               <p className="text-[11px] font-bold uppercase tracking-wider opacity-60">Mwa sa a</p>
               <p className="font-black tabular-nums">{formatHTG(p.monthHtg)}</p>
             </div>
-            <span className="rounded-full bg-[#0B132B] px-4 py-2 text-sm font-black text-[#FFD700] transition group-hover:scale-105">Mande retrè →</span>
+            <span className="rounded-full bg-[#0E0E0E] px-4 py-2 text-sm font-black text-[#FFD700] transition group-hover:scale-105">Mande retrè →</span>
           </div>
           <p className="relative mt-4 font-mono text-xs tracking-[0.3em] opacity-60">UPMIZIK · {p.name.toUpperCase().slice(0, 18)}</p>
         </Link>
@@ -349,7 +349,7 @@ export function ArtistCockpit(p: Props) {
             </p>
             <p className="text-2xl font-black tabular-nums text-white">{pctLvl}%</p>
           </div>
-          <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#0B132B]" role="progressbar" aria-valuenow={pctLvl} aria-valuemin={0} aria-valuemax={100}>
+          <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#0E0E0E]" role="progressbar" aria-valuenow={pctLvl} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full origin-left rounded-full bg-gradient-to-r from-emerald-400 to-[#FFD700] motion-safe:animate-bar-grow" style={{ width: `${pctLvl}%` }} />
           </div>
           <div className="mt-3 grid grid-cols-5 gap-1.5">
@@ -359,7 +359,7 @@ export function ArtistCockpit(p: Props) {
                 <span
                   key={l.threshold}
                   title={l.name}
-                  className={`rounded-xl py-2 text-center text-[11px] font-black ${reached ? "bg-[#FFD700] text-[#0B132B]" : "bg-white/[0.04] text-zinc-300 ring-1 ring-white/10"}`}
+                  className={`rounded-xl py-2 text-center text-[11px] font-black ${reached ? "bg-[#FFD700] text-[#0E0E0E]" : "bg-white/[0.04] text-zinc-300 ring-1 ring-white/10"}`}
                 >
                   {l.emoji} {formatPlays(l.threshold)}
                 </span>
@@ -384,7 +384,7 @@ export function ArtistCockpit(p: Props) {
           ["#nivo", "🏅 Nivo"],
           ["#chante", "🎵 Chante mwen"],
         ].map(([href, label]) => (
-          <a key={href} href={href} className="shrink-0 rounded-full bg-white/[0.05] px-4 py-2 text-sm font-bold text-zinc-200 ring-1 ring-white/10 transition hover:bg-[#FFD700] hover:text-[#0B132B]">
+          <a key={href} href={href} className="shrink-0 rounded-full bg-white/[0.05] px-4 py-2 text-sm font-bold text-zinc-200 ring-1 ring-white/10 transition hover:bg-[#FFD700] hover:text-[#0E0E0E]">
             {label}
           </a>
         ))}

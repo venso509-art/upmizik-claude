@@ -40,7 +40,7 @@ export const STICKER_PACKS: { name: string; icon: string; items: string[] }[] = 
   { name: "Ayiti", icon: "🇭🇹", items: ["🇭🇹", "🌴", "☀️", "🥥", "🌺", "🏝️", "🌊", "🍍", "🥭", "⛰️", "🌶️", "🐓"] },
 ];
 
-export const LEGEND_COLORS = ["#FFFFFF", "#FFD700", "#22C55E", "#F43F5E", "#38BDF8", "#0B132B"];
+export const LEGEND_COLORS = ["#FFFFFF", "#FFD700", "#22C55E", "#F43F5E", "#38BDF8", "#0E0E0E"];
 
 // Repons rapid (tankou WhatsApp)
 export const QUICK_REACTIONS = ["❤️", "🔥", "😂", "😍", "👏", "🙏"];
@@ -50,7 +50,7 @@ export const STATUS_MAX_BYTES = 30 * 1024 * 1024;
 export const STATUS_TEXT_MAX = 500;
 
 // Koulè fon pou stati tèks yo
-export const STATUS_BACKGROUNDS = ["#0A5C36", "#0B132B", "#7C3AED", "#BE123C", "#B45309", "#0369A1", "#111827"];
+export const STATUS_BACKGROUNDS = ["#0A5C36", "#0E0E0E", "#7C3AED", "#BE123C", "#B45309", "#0369A1", "#111827"];
 
 // Kalite fichye (menm lis ak bucket la)
 export const STATUS_MEDIA: Record<Exclude<StatusKind, "text">, { accept: string; types: Record<string, string> }> = {

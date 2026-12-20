@@ -122,17 +122,17 @@ function playChime(ctxRef: React.MutableRefObject<AudioContext | null>, type = "
 export function NotificationCard({ n, onClose }: { n: Incoming; onClose: () => void }) {
   return (
     <div
-      className="group pointer-events-auto relative w-full max-w-sm rounded-[1.25rem] bg-[#FFFFFF] shadow-[0_18px_45px_-12px_rgba(11,19,43,0.55),0_4px_14px_rgba(11,19,43,0.18)] ring-1 ring-[#0B132B]/5 motion-safe:animate-toast-pop"
+      className="group pointer-events-auto relative w-full max-w-sm rounded-[1.25rem] bg-[#FFFFFF] shadow-[0_18px_45px_-12px_rgba(14, 14, 14,0.55),0_4px_14px_rgba(14, 14, 14,0.18)] ring-1 ring-[#0E0E0E]/5 motion-safe:animate-toast-pop"
     >
       <Link href={n.link ?? "/mesaj"} onClick={onClose} className="flex items-center gap-3.5 py-3.5 pl-3.5 pr-10">
         <span
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FFD700] text-[#0B132B] shadow-[inset_0_-2px_0_rgba(0,0,0,0.08)]"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FFD700] text-[#0E0E0E] shadow-[inset_0_-2px_0_rgba(0,0,0,0.08)]"
           aria-hidden
         >
           <span className={`flex ${LOVE.has(n.type) ? "motion-safe:animate-heartbeat" : ""}`}>{ICONS[n.type] ?? BELL}</span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-bold leading-tight text-[#0B132B]">{cleanTitle(n.title)}</span>
+          <span className="block truncate text-[15px] font-bold leading-tight text-[#0E0E0E]">{cleanTitle(n.title)}</span>
           <span className="mt-1 block truncate text-[13px] text-[#64708A]">
             {n.body ? `${n.body} · ` : ""}kounye a
           </span>
@@ -141,7 +141,7 @@ export function NotificationCard({ n, onClose }: { n: Incoming; onClose: () => v
       <button
         type="button"
         onClick={onClose}
-        className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-sm text-[#94A0B8] transition hover:bg-[#F1F3F8] hover:text-[#0B132B]"
+        className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-sm text-[#94A0B8] transition hover:bg-[#F1F3F8] hover:text-[#0E0E0E]"
         aria-label="Fèmen"
       >
         ✕

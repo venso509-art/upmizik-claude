@@ -53,7 +53,7 @@ export function MemberShareCard({ code, origin, changesLeft }: { code: string; o
       <h2 className="font-black text-white">Pseudo ou</h2>
       {editing ? (
         // Chanje pseudo a (3 fwa maksimòm chak 30 jou)
-        <div className="mt-3 space-y-2 rounded-2xl bg-[#0B132B] p-3 ring-1 ring-[#FFD700]/30">
+        <div className="mt-3 space-y-2 rounded-2xl bg-[#0E0E0E] p-3 ring-1 ring-[#FFD700]/30">
           <input
             value={draft}
             onChange={(e) => setDraft(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20))}
@@ -71,14 +71,14 @@ export function MemberShareCard({ code, origin, changesLeft }: { code: string; o
               type="button"
               disabled={pending || draft.length < 4 || draft === code}
               onClick={savePseudo}
-              className="flex-1 rounded-xl bg-[#FFD700] py-2 text-sm font-black text-[#0B132B] disabled:opacity-50"
+              className="flex-1 rounded-xl bg-[#FFD700] py-2 text-sm font-black text-[#0E0E0E] disabled:opacity-50"
             >
               {pending ? "…" : "Anrejistre"}
             </button>
           </div>
         </div>
       ) : (
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-[#0B132B] px-4 py-3.5 ring-1 ring-white/5">
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-[#0E0E0E] px-4 py-3.5 ring-1 ring-white/5">
           <span className="truncate text-2xl font-black tracking-wider text-[#FFD700]">{code}</span>
           <button
             type="button"
@@ -108,7 +108,7 @@ export function MemberShareCard({ code, origin, changesLeft }: { code: string; o
       <button
         type="button"
         onClick={() => void share()}
-        className="mt-3 w-full rounded-2xl bg-[#FFD700] px-4 py-3.5 font-black text-[#0B132B] shadow-lg shadow-[#FFD700]/15 transition hover:brightness-105 active:scale-[0.99]"
+        className="mt-3 w-full rounded-2xl bg-[#FFD700] px-4 py-3.5 font-black text-[#0E0E0E] shadow-lg shadow-[#FFD700]/15 transition hover:brightness-105 active:scale-[0.99]"
       >
         Pataje lyen enskripsyon an
       </button>

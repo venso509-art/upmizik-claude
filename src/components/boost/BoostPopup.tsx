@@ -237,10 +237,10 @@ export function BoostNotice({
           role="dialog"
           aria-label="Rekòmandasyon UpMizik"
         >
-          <div className="relative w-full rounded-[1.25rem] bg-[#FFFFFF] shadow-[0_18px_45px_-12px_rgba(11,19,43,0.55),0_4px_14px_rgba(11,19,43,0.18)] ring-1 ring-[#0B132B]/5 motion-safe:animate-toast-drop">
+          <div className="relative w-full rounded-[1.25rem] bg-[#FFFFFF] shadow-[0_18px_45px_-12px_rgba(14, 14, 14,0.55),0_4px_14px_rgba(14, 14, 14,0.18)] ring-1 ring-[#0E0E0E]/5 motion-safe:animate-toast-drop">
             <button type="button" onClick={isGift ? onOpenGift : onGo} className="flex w-full items-center gap-3.5 py-3.5 pl-3.5 pr-10 text-left">
               <span
-                className={`relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl text-[#0B132B] shadow-[inset_0_-2px_0_rgba(0,0,0,0.08)] ${
+                className={`relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl text-[#0E0E0E] shadow-[inset_0_-2px_0_rgba(0,0,0,0.08)] ${
                   isGift ? "bg-gradient-to-br from-[#FFE34D] to-[#FFB800]" : "bg-[#FFD700]"
                 }`}
                 aria-hidden
@@ -252,7 +252,7 @@ export function BoostNotice({
                 )}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-bold leading-tight text-[#0B132B]">{title}</span>
+                <span className="block truncate text-[15px] font-bold leading-tight text-[#0E0E0E]">{title}</span>
                 <span className="mt-1 block truncate text-[13px] text-[#64708A]">{text}</span>
               </span>
               {/* Ti foto mizik/atis la adwat */}
@@ -268,7 +268,7 @@ export function BoostNotice({
             <button
               type="button"
               onClick={onClose}
-              className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-sm text-[#94A0B8] transition hover:bg-[#F1F3F8] hover:text-[#0B132B]"
+              className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-sm text-[#94A0B8] transition hover:bg-[#F1F3F8] hover:text-[#0E0E0E]"
               aria-label="Fèmen"
             >
               ✕
@@ -293,7 +293,7 @@ export function BoostNotice({
                   <span className="flex h-full items-center justify-center text-4xl">🎵</span>
                 )}
               </span>
-              <span className="mt-2 w-full truncate text-center text-sm font-black text-[#0B132B]">{pick.track.title}</span>
+              <span className="mt-2 w-full truncate text-center text-sm font-black text-[#0E0E0E]">{pick.track.title}</span>
               <span className="w-full truncate text-center text-xs font-semibold text-[#64708A]">{pick.track.artistName}</span>
             </div>
             {/* Pòch devan an */}
@@ -329,7 +329,7 @@ export function BoostNotice({
           </div>
           <p className="mt-16 text-center text-lg font-black text-white">Yon kado mizik pou ou! 🎧</p>
           <p className="mt-1 text-center text-sm text-white/70">N ap mennen w sou « {pick.track.title} »…</p>
-          <button type="button" onClick={onGo} className="mt-5 rounded-full bg-[#FFD700] px-6 py-3 font-black text-[#0B132B] shadow-lg">
+          <button type="button" onClick={onGo} className="mt-5 rounded-full bg-[#FFD700] px-6 py-3 font-black text-[#0E0E0E] shadow-lg">
             ▶ Koute l kounye a
           </button>
         </div>

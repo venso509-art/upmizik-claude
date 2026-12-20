@@ -114,7 +114,7 @@ function MemberCard({ m, htgPerUsd, thisMonth }: { m: AdminMember; htgPerUsd: nu
             {ageDays !== null ? ` · Kont depi ${ageDays === 0 ? "jodi a" : `${ageDays} jou`}` : ""}
           </p>
         </div>
-        {m.pseudo && <span className="shrink-0 rounded-lg bg-[#0B132B] px-2.5 py-1 text-xs font-black tracking-wider text-[#FFD700]">{m.pseudo}</span>}
+        {m.pseudo && <span className="shrink-0 rounded-lg bg-[#0E0E0E] px-2.5 py-1 text-xs font-black tracking-wider text-[#FFD700]">{m.pseudo}</span>}
       </div>
       {m.motivation && <p className="rounded-xl bg-zinc-950/60 p-3 text-xs text-zinc-300">“{m.motivation}”</p>}
       {/* Verifikasyon idantite: konpare figi a ak foto ki sou pyès la */}
@@ -208,7 +208,7 @@ function MemberCard({ m, htgPerUsd, thisMonth }: { m: AdminMember; htgPerUsd: nu
                 type="button"
                 disabled={pending || !toPay}
                 onClick={pay}
-                className="w-full rounded-lg bg-[#FFD700] px-3 py-2 font-black text-[#0B132B] disabled:opacity-50"
+                className="w-full rounded-lg bg-[#FFD700] px-3 py-2 font-black text-[#0E0E0E] disabled:opacity-50"
               >
                 {pending ? "…" : `💸 Peye ${formatUsd(amount)} · ${Math.round(amount * htgPerUsd).toLocaleString("fr-HT")} HTG`}
               </button>

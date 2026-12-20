@@ -86,7 +86,7 @@ function hexToRgb(hex: string): [number, number, number] {
 }
 
 export function GradientWaves({
-  waveColor = ["#0A5C36", "#0B132B", "#1E3A8A", "#FFD700"],
+  waveColor = ["#0A5C36", "#0E0E0E", "#1E3A8A", "#FFD700"],
   amplitude = 0.3,
   swell = 0.6,
   lightAngle = 45,
@@ -95,7 +95,7 @@ export function GradientWaves({
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [fallback, setFallback] = useState(false);
-  const colors = [0, 1, 2, 3].map((i) => waveColor[i] ?? waveColor[waveColor.length - 1] ?? "#0B132B");
+  const colors = [0, 1, 2, 3].map((i) => waveColor[i] ?? waveColor[waveColor.length - 1] ?? "#0E0E0E");
 
   useEffect(() => {
     const canvas = canvasRef.current;

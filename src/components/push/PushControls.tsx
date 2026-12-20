@@ -48,13 +48,13 @@ export function PushPrompt() {
 
   return (
     <div className="fixed inset-x-3 top-[calc(4.75rem+env(safe-area-inset-top))] z-[84] flex justify-center sm:inset-x-auto sm:right-4 sm:w-[24rem]" role="dialog" aria-label="Aktive notifikasyon">
-      <div className="w-full rounded-[1.25rem] bg-[#FFFFFF] p-3.5 shadow-[0_18px_45px_-12px_rgba(11,19,43,0.55),0_4px_14px_rgba(11,19,43,0.18)] ring-1 ring-[#0B132B]/5 motion-safe:animate-toast-drop">
+      <div className="w-full rounded-[1.25rem] bg-[#FFFFFF] p-3.5 shadow-[0_18px_45px_-12px_rgba(14, 14, 14,0.55),0_4px_14px_rgba(14, 14, 14,0.18)] ring-1 ring-[#0E0E0E]/5 motion-safe:animate-toast-drop">
         <div className="flex items-center gap-3.5">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FFD700] text-[#0B132B]" aria-hidden>
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FFD700] text-[#0E0E0E]" aria-hidden>
             <LineIcon name="bell" className="h-6 w-6" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-bold leading-tight text-[#0B132B]">Pa rate anyen sou UpMizik</span>
+            <span className="block text-[15px] font-bold leading-tight text-[#0E0E0E]">Pa rate anyen sou UpMizik</span>
             <span className="mt-1 block text-[13px] leading-snug text-[#64708A]">Resevwa nouvo mizik, live, like ak don sou telefòn ou, menm lè sit la fèmen.</span>
           </span>
         </div>
@@ -63,7 +63,7 @@ export function PushPrompt() {
           <button type="button" onClick={later} className="flex-1 rounded-full bg-[#F1F3F8] px-4 py-2.5 text-sm font-semibold text-[#3B4766]">
             Pita
           </button>
-          <button type="button" disabled={busy} onClick={() => void activate()} className="flex-1 rounded-full bg-[#FFD700] px-4 py-2.5 text-sm font-black text-[#0B132B] disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={() => void activate()} className="flex-1 rounded-full bg-[#FFD700] px-4 py-2.5 text-sm font-black text-[#0E0E0E] disabled:opacity-60">
             {busy ? "…" : "🔔 Aktive"}
           </button>
         </div>
@@ -100,7 +100,7 @@ export function PushToggle() {
 
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-zinc-900/60 p-4 ring-1 ring-white/10">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFD700] text-[#0B132B]" aria-hidden>
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFD700] text-[#0E0E0E]" aria-hidden>
         <LineIcon name="bell" className="h-6 w-6" />
       </span>
       <span className="min-w-0 flex-1">
@@ -121,7 +121,7 @@ export function PushToggle() {
           type="button"
           disabled={busy}
           onClick={() => void toggle()}
-          className={`rounded-full px-4 py-2 text-sm font-black disabled:opacity-60 ${state === "on" ? "bg-white/10 text-white" : "bg-[#FFD700] text-[#0B132B]"}`}
+          className={`rounded-full px-4 py-2 text-sm font-black disabled:opacity-60 ${state === "on" ? "bg-white/10 text-white" : "bg-[#FFD700] text-[#0E0E0E]"}`}
         >
           {busy ? "…" : state === "on" ? "Dezaktive" : "🔔 Aktive"}
         </button>

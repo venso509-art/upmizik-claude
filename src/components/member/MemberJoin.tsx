@@ -24,7 +24,7 @@ export function MemberJoin({ defaultNickname, defaultEmail }: { defaultNickname:
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#FFD700] px-6 py-4 text-lg font-black text-[#0B132B] shadow-lg shadow-[#FFD700]/20 transition hover:brightness-105 active:scale-[0.99]"
+        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#FFD700] px-6 py-4 text-lg font-black text-[#0E0E0E] shadow-lg shadow-[#FFD700]/20 transition hover:brightness-105 active:scale-[0.99]"
       >
         🤝 Mwen vle vin manm
         <span className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`} aria-hidden>
@@ -36,7 +36,7 @@ export function MemberJoin({ defaultNickname, defaultEmail }: { defaultNickname:
       <div className={`grid transition-[grid-template-rows] duration-500 ease-out ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
         <div className="min-h-0 overflow-hidden">
           <div className="pt-6">
-            <div className="rounded-2xl bg-[#0B132B]/70 p-5 ring-1 ring-[#FFD700]/30">
+            <div className="rounded-2xl bg-[#0E0E0E]/70 p-5 ring-1 ring-[#FFD700]/30">
               <p className="text-xs font-black uppercase tracking-[0.18em] text-[#FFD700]">📜 Kontra manm afilye</p>
               <ul className="mt-4 space-y-3">
                 {TERMS.map((t) => (

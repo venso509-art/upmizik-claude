@@ -195,7 +195,7 @@ export function RevenueReport({
       </div>
 
       {/* ===== Gwo total la ===== */}
-      <div className="relative mt-6 overflow-hidden rounded-3xl border border-zinc-800 bg-gradient-to-br from-[#0B132B] via-zinc-900 to-[#0A5C36]/40 p-6 motion-safe:animate-fade-up sm:p-8">
+      <div className="relative mt-6 overflow-hidden rounded-3xl border border-zinc-800 bg-gradient-to-br from-[#0E0E0E] via-zinc-900 to-[#0A5C36]/40 p-6 motion-safe:animate-fade-up sm:p-8">
         <span className="pointer-events-none absolute -left-10 -top-20 h-64 w-64 rounded-full bg-citron-400/10 blur-3xl" aria-hidden />
         <p className="text-sm font-semibold uppercase tracking-widest text-zinc-400">Total lajan ki antre</p>
         <p className="mt-2 text-4xl font-black tracking-tight text-white sm:text-6xl">

@@ -70,7 +70,7 @@ export function FollowButton({
     return (
       <Link
         href="/konekte"
-        className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FFD700] px-5 text-sm font-black text-[#0B132B] shadow-lg shadow-[#FFD700]/20 transition hover:brightness-105"
+        className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FFD700] px-5 text-sm font-black text-[#0E0E0E] shadow-lg shadow-[#FFD700]/20 transition hover:brightness-105"
       >
         <LineIcon name="user" /> Abone · {compact(count)}
       </Link>
@@ -88,11 +88,11 @@ export function FollowButton({
         className={`relative inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-black transition active:scale-95 ${
           following
             ? "border border-zinc-600 bg-zinc-900/70 text-zinc-100 hover:border-red-400/60 hover:text-red-300"
-            : "bg-[#FFD700] text-[#0B132B] shadow-lg shadow-[#FFD700]/25 hover:brightness-105"
+            : "bg-[#FFD700] text-[#0E0E0E] shadow-lg shadow-[#FFD700]/25 hover:brightness-105"
         }`}
       >
         {following ? "✓ Abone" : "＋ Abone"}
-        <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${following ? "bg-white/10" : "bg-[#0B132B]/10"}`}>{compact(count)}</span>
+        <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${following ? "bg-white/10" : "bg-[#0E0E0E]/10"}`}>{compact(count)}</span>
         {/* Ti eklat lè moun nan abone */}
         {pop && (
           <span className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 text-lg motion-safe:animate-heart-float" aria-hidden>

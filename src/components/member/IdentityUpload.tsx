@@ -66,7 +66,7 @@ function PhotoSlot({
       <div className="flex items-center gap-3">
         <span
           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black transition ${
-            done ? "bg-emerald-400 text-[#0B132B]" : "bg-[#FFD700] text-[#0B132B]"
+            done ? "bg-emerald-400 text-[#0E0E0E]" : "bg-[#FFD700] text-[#0E0E0E]"
           }`}
         >
           {done ? "✓" : step}
@@ -80,7 +80,7 @@ function PhotoSlot({
       <button
         type="button"
         onClick={() => input.current?.click()}
-        className="group relative mt-4 flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#0B132B] to-[#0A5C36]/60 ring-1 ring-white/10"
+        className="group relative mt-4 flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#0E0E0E] to-[#0A5C36]/60 ring-1 ring-white/10"
         aria-label={file ? `Chanje ${title.toLowerCase()}` : `Ajoute ${title.toLowerCase()}`}
       >
         {preview ? (
@@ -138,7 +138,7 @@ function PhotoSlot({
 export function IdentityUpload({ value, onChange }: { value: IdentityFiles; onChange: (v: IdentityFiles) => void }) {
   const count = Number(!!value.selfie) + Number(!!value.idDoc && !!value.idType);
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B132B] via-zinc-900 to-[#0A5C36]/40 p-5 ring-1 ring-white/10 sm:p-6">
+    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0E0E0E] via-zinc-900 to-[#0A5C36]/40 p-5 ring-1 ring-white/10 sm:p-6">
       <span className="pointer-events-none absolute -right-14 -top-14 h-40 w-40 rounded-full bg-[#FFD700]/15 blur-3xl" aria-hidden />
       <div className="relative flex flex-wrap items-start justify-between gap-3">
         <div>

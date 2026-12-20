@@ -32,7 +32,7 @@ export function MemberTutorials({ origin, code, artists }: { origin: string; cod
         type="button"
         onClick={() => sendInSite(t)}
         disabled={!to || sending}
-        className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FFD700] px-3 py-2.5 text-sm font-black text-[#0B132B] transition hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FFD700] px-3 py-2.5 text-sm font-black text-[#0E0E0E] transition hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
       >
         📬 {target ? `Voye bay ${target.name} sou UpMizik` : "Chwazi yon atis anlè a"}
       </button>
@@ -80,7 +80,7 @@ export function MemberTutorials({ origin, code, artists }: { origin: string; cod
                     onClick={() => setTo(active ? null : a.id)}
                     aria-pressed={active}
                     className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm font-semibold transition ${
-                      active ? "bg-[#FFD700] text-[#0B132B] shadow-lg shadow-[#FFD700]/20" : "bg-white/[0.05] text-zinc-200 ring-1 ring-white/10 hover:bg-white/10"
+                      active ? "bg-[#FFD700] text-[#0E0E0E] shadow-lg shadow-[#FFD700]/20" : "bg-white/[0.05] text-zinc-200 ring-1 ring-white/10 hover:bg-white/10"
                     }`}
                   >
                     <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-zinc-700 text-xs font-black text-white">
@@ -147,7 +147,7 @@ export function MemberTutorials({ origin, code, artists }: { origin: string; cod
                   <ol className="mt-3 space-y-2">
                     {t.steps.map((s, n) => (
                       <li key={n} className="flex gap-2.5 text-sm text-zinc-200">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FFD700] text-xs font-black text-[#0B132B]">{n + 1}</span>
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FFD700] text-xs font-black text-[#0E0E0E]">{n + 1}</span>
                         <span className="pt-0.5">{s}</span>
                       </li>
                     ))}

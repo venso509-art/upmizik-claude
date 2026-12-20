@@ -78,7 +78,7 @@ export function VoteButton({
     });
   }
 
-  const inputCls = "w-full rounded-xl border border-white/15 bg-[#0B132B] px-4 py-3 text-base text-white placeholder:text-white/40 focus:border-[#FFD700] focus:outline-none";
+  const inputCls = "w-full rounded-xl border border-white/15 bg-[#0E0E0E] px-4 py-3 text-base text-white placeholder:text-white/40 focus:border-[#FFD700] focus:outline-none";
 
   return (
     <>
@@ -86,7 +86,7 @@ export function VoteButton({
         type="button"
         disabled={!open}
         onClick={() => setShow(true)}
-        className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-br from-[#FFE34D] to-[#E6C000] font-black text-[#0B132B] shadow-lg shadow-[#FFD700]/25 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-br from-[#FFE34D] to-[#E6C000] font-black text-[#0E0E0E] shadow-lg shadow-[#FFD700]/25 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50 ${
           big ? "px-8 py-4 text-lg" : "px-5 py-2.5 text-sm"
         }`}
       >
@@ -99,7 +99,7 @@ export function VoteButton({
           <div className="force-dark fixed inset-0 z-[85] flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-4" onClick={close}>
             <div
               onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[94vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-gradient-to-b from-[#7A0E1F] via-[#0B132B] to-[#0B132B] p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-white shadow-2xl sm:rounded-3xl"
+              className="relative max-h-[94vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-gradient-to-b from-[#7A0E1F] via-[#0E0E0E] to-[#0E0E0E] p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-white shadow-2xl sm:rounded-3xl"
               role="dialog"
               aria-modal="true"
               aria-label={`Vote pou ${teamName}`}
@@ -125,7 +125,7 @@ export function VoteButton({
                           setAmount(p);
                           setCustom("");
                         }}
-                        className={`rounded-2xl py-3 text-center transition ${!custom && amount === p ? "bg-[#FFD700] text-[#0B132B]" : "bg-white/[0.07] ring-1 ring-white/15 hover:bg-white/[0.12]"}`}
+                        className={`rounded-2xl py-3 text-center transition ${!custom && amount === p ? "bg-[#FFD700] text-[#0E0E0E]" : "bg-white/[0.07] ring-1 ring-white/15 hover:bg-white/[0.12]"}`}
                       >
                         <span className="block text-lg font-black">{p}</span>
                         <span className="block text-[11px] font-bold opacity-70">{votesFor(p, price)} vòt</span>
@@ -148,7 +148,7 @@ export function VoteButton({
                     type="button"
                     disabled={votes < 1}
                     onClick={() => setStep(2)}
-                    className="w-full rounded-full bg-[#FFD700] py-3.5 font-black text-[#0B132B] disabled:opacity-40"
+                    className="w-full rounded-full bg-[#FFD700] py-3.5 font-black text-[#0E0E0E] disabled:opacity-40"
                   >
                     {votes < 1 ? `Minimòm ${price} goud` : `Kontinye: ${votes} vòt →`}
                   </button>
@@ -163,7 +163,7 @@ export function VoteButton({
                         key={m}
                         type="button"
                         onClick={() => setMethod(m)}
-                        className={`rounded-2xl py-3 font-black transition ${method === m ? "bg-[#FFD700] text-[#0B132B]" : "bg-white/[0.07] ring-1 ring-white/15"}`}
+                        className={`rounded-2xl py-3 font-black transition ${method === m ? "bg-[#FFD700] text-[#0E0E0E]" : "bg-white/[0.07] ring-1 ring-white/15"}`}
                       >
                         {m === "moncash" ? "MonCash" : "NatCash"}
                       </button>
@@ -192,7 +192,7 @@ export function VoteButton({
                     <button type="button" onClick={() => setStep(1)} className="rounded-full px-5 py-3 font-semibold text-white/70">
                       ← Retounen
                     </button>
-                    <button type="button" disabled={pending || !proof} onClick={submit} className="flex-1 rounded-full bg-[#FFD700] py-3.5 font-black text-[#0B132B] disabled:opacity-40">
+                    <button type="button" disabled={pending || !proof} onClick={submit} className="flex-1 rounded-full bg-[#FFD700] py-3.5 font-black text-[#0E0E0E] disabled:opacity-40">
                       {pending ? "Ap voye…" : `🗳️ Voye ${votes} vòt`}
                     </button>
                   </div>
@@ -206,7 +206,7 @@ export function VoteButton({
                   <p className="mt-2 text-sm text-white/70">
                     Ekip UpMizik la ap verifye peman an. Depi l valide, vòt ou yo ap parèt sou klasman <strong>{teamName}</strong>.
                   </p>
-                  <button type="button" onClick={close} className="mt-5 rounded-full bg-[#FFD700] px-8 py-3 font-black text-[#0B132B]">
+                  <button type="button" onClick={close} className="mt-5 rounded-full bg-[#FFD700] px-8 py-3 font-black text-[#0E0E0E]">
                     Fèmen
                   </button>
                 </div>

@@ -8,17 +8,18 @@ import { NotificationListener } from "@/components/inbox/NotificationListener";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { contestPublished } from "@/lib/contestServer";
 import { SideRail, type RailItem } from "@/components/SideRail";
+import { LineIcon } from "@/components/LineIcon";
 
 function Bell({ unread }: { unread: number }) {
   return (
     <Link
       href="/mesaj"
-      className="relative rounded-lg px-2 py-1.5 text-lg transition hover:bg-zinc-800"
+      className="relative flex h-9 w-9 items-center justify-center rounded-full text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
       aria-label={unread ? `Mesaj (${unread} nouvo)` : "Mesaj"}
     >
-      🔔
+      <LineIcon name="bell" className="h-5 w-5" />
       {unread ? (
-        <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold text-white">
+        <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-citron-400 px-1 text-[10px] font-bold text-zinc-950">
           {unread > 9 ? "9+" : unread}
         </span>
       ) : null}
@@ -53,7 +54,7 @@ export async function Header() {
     ...(canUpload ? [{ href: "/upload", label: "Pibliye yon chante", icon: "upload" as const, tone: "primary" as const }] : []),
     ...(user && !isArtist ? [{ href: "/vin-atis", label: "Vin atis: pibliye mizik ou", icon: "mic" as const, tone: "primary" as const }] : []),
     ...(isArtist ? [{ href: "/dashboard", label: "Dashboard", icon: "grid" as const, hint: "Statistik, revni" }] : []),
-    ...(contestOn ? [{ href: "/konkou", label: "Konkou Nwèl 🎄", icon: "gift" as const, hint: "Vote pou lekòl ou" }] : []),
+    ...(contestOn ? [{ href: "/konkou", label: "Konkou Nwèl", icon: "gift" as const, hint: "Vote pou lekòl ou" }] : []),
     { href: "/live", label: "Live yo", icon: "live" as const, hint: "An dirèk kounye a", tone: "live" as const },
     ...(isArtist ? [{ href: "/live/nouvo", label: "Fè yon live", icon: "mic" as const, hint: "Atis Pro" }] : []),
     { href: "/mesaj", label: "Mesaj", icon: "bell" as const, hint: "Notifikasyon", badge: unread ? String(unread > 99 ? "99+" : unread) : undefined },
@@ -77,7 +78,7 @@ export async function Header() {
         { href: "/", label: "Akèy", icon: "home", hint: "Nouvo mizik" },
         { href: "/atis", label: "Atis", icon: "mic", hint: "Tout atis yo" },
         { href: "/sosyal", label: "Sosyal", icon: "chat", hint: "Nouvèl atis yo" },
-        ...(contestOn ? [{ href: "/konkou", label: "Konkou Nwèl", icon: "gift" as const, hint: "Vote pou lekòl ou 🎄" }] : []),
+        ...(contestOn ? [{ href: "/konkou", label: "Konkou Nwèl", icon: "gift" as const, hint: "Vote pou lekòl ou" }] : []),
         { href: "/live", label: "Live", icon: "live", hint: "An dirèk kounye a", tone: "live" },
         { href: "/telechaje", label: "Mizik offline", icon: "download", hint: "San entènèt" },
       ],
@@ -113,21 +114,18 @@ export async function Header() {
         Opak nèt (pa transparan, pa gen blur): paj la pa parèt dèyè l lè w ap woule, epi l rete estab
         (blur la te oblije rekalkile tout sa ki dèyè l chak fwa paj la bouje, sa te fè l tranble sou telefòn).
         translateZ(0): navigatè a mete header a sou pwòp kouch li, konsa li pa souke pandan scroll la. */}
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-zinc-950 pt-[env(safe-area-inset-top)] shadow-[0_6px_24px_rgba(0,0,0,0.35)] [transform:translateZ(0)]">
+    <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950 pt-[env(safe-area-inset-top)] [transform:translateZ(0)]">
       {/* Nouvo mesaj an dirèk: son + ti kat (pou tout moun ki konekte) */}
       {user && <NotificationListener userId={user.id} />}
       {/* Koutè yo: ti kat "Ou se atis? Vin atis" */}
       {user && !isArtist && <BecomeArtistPrompt />}
-      {/* Ti liy limyè anba header a: vèt → jòn sitwon → vèt */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-citron-400/40 to-transparent" aria-hidden />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
-        <Link href="/" className="flex shrink-0 items-center gap-2 text-xl font-extrabold tracking-tight lg:hidden" aria-label="UpMizik: paj akèy">
+        <Link href="/" className="flex shrink-0 items-center gap-2 text-lg font-bold tracking-tight lg:hidden" aria-label="UpMizik: paj akèy">
           {/* Logo won UpMizik la */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.jpg" alt="" width={36} height={36} className="h-9 w-9 rounded-full bg-white object-cover shadow-md shadow-fuchsia-900/40 ring-2 ring-white/10" />
-          <span>
-            <span className="bg-gradient-to-r from-citron-300 to-citron-500 bg-clip-text text-transparent">Up</span>
-            <span className="text-white">Mizik</span>
+          <img src="/logo.jpg" alt="" width={36} height={36} className="h-8 w-8 rounded-full bg-white object-cover" />
+          <span className="text-white">
+            <span className="text-citron-400">Up</span>Mizik
           </span>
         </Link>
 
@@ -154,12 +152,12 @@ export async function Header() {
           </>
         ) : (
           <nav className="flex shrink-0 items-center gap-1 sm:gap-2 lg:hidden">
-            <Link href="/konekte" className="rounded-lg px-3 py-1.5 text-sm text-zinc-300 transition hover:text-white">
+            <Link href="/konekte" className="rounded-full px-3 py-1.5 text-sm font-semibold text-zinc-300 transition hover:text-white">
               Konekte
             </Link>
             <Link
               href="/enskri"
-              className="rounded-lg btn-primary px-3 py-1.5 text-sm font-semibold transition"
+              className="btn-primary rounded-full px-4 py-1.5 text-sm"
             >
               Enskri
             </Link>

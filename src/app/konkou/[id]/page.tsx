@@ -49,7 +49,7 @@ export default async function ContestTeamPage({ params }: Props) {
         ← Tout ekip yo
       </Link>
 
-      <section className="force-dark relative mt-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0B132B] via-[#3A0A14] to-[#7A0E1F] text-white shadow-2xl shadow-black/50">
+      <section className="force-dark relative mt-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0E0E0E] via-[#3A0A14] to-[#7A0E1F] text-white shadow-2xl shadow-black/50">
         <Snow count={18} />
         <div className="relative grid gap-6 p-5 sm:grid-cols-[1.1fr_1fr] sm:p-8">
           <div className="overflow-hidden rounded-3xl ring-2 ring-[#FFD700]/40">

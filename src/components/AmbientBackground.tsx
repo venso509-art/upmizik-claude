@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { GradientWaves } from "@/components/GradientWaves";
 
 // Fon "premium" ki kouvri TOUT longè paj la (header → footer), tankou yon sèl gwo degradasyon fluid.
-//  - Mòd sonb: Nwa Ble (#0B132B) anlè → Vèt Fonse (#0A5C36) anba, ak gwo limyè ki klere (jòn, ble, vèt),
+//  - Mòd sonb: Nwa Ble (#0E0E0E) anlè → Vèt Fonse (#0A5C36) anba, ak gwo limyè ki klere (jòn, ble, vèt),
 //    yon ban "awora" ak ti zetwal k ap klere.
 //  - Mòd light: fon blan, ak limyè pastèl trè dous.
 // Blob yo se radial-gradient (pa filter blur): li lejè pou telefòn ki pa gen anpil memwa.
@@ -85,7 +85,7 @@ export function AmbientBackground() {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, #0B132B 0%, #0D1838 14%, #0C2342 32%, #0A3242 50%, #0A4239 68%, #0A5C36 86%, #08472B 100%)",
+              "linear-gradient(180deg, #0E0E0E 0%, #0D1838 14%, #0C2342 32%, #0A3242 50%, #0A4239 68%, #0A5C36 86%, #08472B 100%)",
           }}
         />
         <Blobs list={DARK_BLOBS} />
@@ -144,7 +144,7 @@ export function AmbientBackground() {
       {/* ===== VAG YO ANLÈ PAJ LA (Atis, Sosyal): fonn dousman nan rès fon an ===== */}
       {WAVES_PAGES.has(pathname) && (
         <GradientWaves
-          waveColor={["#0A5C36", "#0B132B", "#1E3A8A", "#FFD700"]}
+          waveColor={["#0A5C36", "#0E0E0E", "#1E3A8A", "#FFD700"]}
           amplitude={0.3}
           swell={0.6}
           lightAngle={45}

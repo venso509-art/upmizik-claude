@@ -138,7 +138,7 @@ export function ContestSettings({ contest }: { contest: Contest }) {
               setMsg(res.error ? { ok: false, text: res.error } : { ok: true, text: "🏆 Gayan yo pibliye!" });
             });
           }}
-          className="mt-3 w-full rounded-2xl bg-gradient-to-r from-[#FFE34D] to-[#E6C000] px-4 py-3 font-black text-[#0B132B] shadow-lg shadow-[#FFD700]/20"
+          className="mt-3 w-full rounded-2xl bg-gradient-to-r from-[#FFE34D] to-[#E6C000] px-4 py-3 font-black text-[#0E0E0E] shadow-lg shadow-[#FFD700]/20"
         >
           🏆 Pibliye gayan yo (🥇🥈🥉)
         </button>

@@ -2,10 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ===== Tema "Karayib Nwit" (koulè yo nan tailwind.config.ts) ===== */
+/* ===== Tema "Nwa minimal" (koulè yo nan tailwind.config.ts) ===== */
 :root {
   color-scheme: dark;
-  --carib-navy: #0b132b;
+  --carib-navy: #0E0E0E;
   --carib-green: #0a5c36;
   --carib-citron: #ffd700;
 }
@@ -43,21 +43,11 @@ body {
 body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   background-color: rgb(var(--c-zinc-950));
-  /* Limyè lannwit Karayib la: yon ti lalin jòn anlè adwat, ak lanmè vèt anba agoch */
-  background-image:
-    radial-gradient(900px 500px at 85% -10%, rgba(255, 215, 0, 0.07), transparent 60%),
-    radial-gradient(1000px 700px at -10% 110%, rgba(10, 92, 54, 0.28), transparent 60%);
-  background-attachment: fixed;
 }
 
 /* ===== MÒD LIGHT: fon blan, tèks ak grafik an koulè ===== */
 html.light {
   color-scheme: light;
-}
-html.light body {
-  background-image:
-    radial-gradient(900px 500px at 85% -10%, rgba(255, 215, 0, 0.12), transparent 60%),
-    radial-gradient(1000px 700px at -10% 110%, rgba(10, 92, 54, 0.08), transparent 60%);
 }
 /* Fon paj akèy la: vèsyon sonb oswa vèsyon blan */
 .amb-light {
@@ -166,12 +156,12 @@ html.light [class*="from-black"] ~ * {
 /* Bouton jòn / vèt klè: tèks fonse a rete FONSE */
 html.light
   :is(.btn-primary, [class~="bg-citron-300"], [class~="bg-citron-400"], [class~="bg-emerald-400"], [class~="bg-emerald-500"], [class~="bg-amber-400"], [class~="bg-amber-500"]) {
-  --c-zinc-950: 11 19 43;
+  --c-zinc-950: 14 14 14;
 }
 
 ::selection {
   background: rgba(255, 215, 0, 0.85);
-  color: #0b132b;
+  color: #0E0E0E;
 }
 
 /* ===== SPLASH SCREEN (premye vizit nan sesyon an) ===== */
@@ -184,9 +174,7 @@ html.light
   align-items: center;
   justify-content: center;
   gap: 18px;
-  background:
-    radial-gradient(420px 420px at 50% 45%, rgba(10, 92, 54, 0.32), transparent 70%),
-    #0b132b;
+  background: #0e0e0e;
   pointer-events: auto; /* bloke klik yo pandan l vizib */
   /* GARANTI: menm si JavaScript pa janm chaje, splash la disparèt apre 2 s */
   animation: up-splash-out 0.3s ease 2s forwards;
@@ -291,7 +279,7 @@ html.up-splash-seen .up-splash {
 @layer components {
   /* Bouton prensipal: jòn sitwon ak tèks nwa ble (bon kontras) */
   .btn-primary {
-    @apply bg-citron-400 font-semibold text-zinc-950 shadow-lg shadow-citron-400/10 transition hover:bg-citron-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-citron-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:hover:bg-citron-400;
+    @apply bg-citron-400 font-semibold text-zinc-950 transition hover:bg-citron-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-citron-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:hover:bg-citron-400;
   }
 }
 
@@ -302,56 +290,29 @@ html.up-splash-seen .up-splash {
 }
 
 /* ===== BOUTON SIPÒTE: degrade dous, limyè ki pase dousman, kè ki bat tou dousman ===== */
+/* Bouton "Sipòte": jòn sitwon plen (sèl koulè aksan an), ti kè a bat dousman */
 .btn-support {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  color: #fff;
+  color: #0e0e0e;
   font-weight: 700;
-  background: linear-gradient(135deg, #ff7ab6 0%, #e14eea 48%, #8b5cf6 100%);
-  box-shadow: 0 8px 22px -10px rgba(225, 78, 234, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s ease, filter 0.45s ease;
+  background: #ffd700;
+  transition: transform 0.2s ease, background-color 0.2s ease;
 }
 .btn-support:hover {
-  transform: translateY(-2px);
-  filter: saturate(1.08) brightness(1.05);
-  box-shadow: 0 14px 30px -10px rgba(225, 78, 234, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  background: #ffe34d;
+  transform: scale(1.03);
 }
 .btn-support:active {
-  transform: translateY(0) scale(0.97);
+  transform: scale(0.97);
 }
 .btn-support:focus-visible {
-  outline: 2px solid #f0abfc;
+  outline: 2px solid #ffe34d;
   outline-offset: 2px;
 }
-.btn-support::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%);
-  transform: translateX(-130%);
-}
 @media (prefers-reduced-motion: no-preference) {
-  .btn-support {
-    animation: support-breathe 3.6s ease-in-out infinite;
-  }
-  .btn-support::after {
-    animation: support-shine 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  }
   .btn-support svg {
     animation: support-heart 2.8s ease-in-out infinite;
     transform-origin: center;
   }
-}
-@keyframes support-breathe {
-  0%, 100% { box-shadow: 0 8px 22px -10px rgba(225, 78, 234, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
-  50% { box-shadow: 0 10px 30px -8px rgba(255, 122, 182, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
-}
-@keyframes support-shine {
-  0%, 55% { transform: translateX(-130%); }
-  85%, 100% { transform: translateX(130%); }
 }
 @keyframes support-heart {
   0%, 100% { transform: scale(1); }
