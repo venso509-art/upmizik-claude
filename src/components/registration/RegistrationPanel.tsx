@@ -3,11 +3,13 @@ import { DONATION_METHODS, formatHTG, type DonationMethod } from "@/lib/donation
 import { formatDate } from "@/lib/finance";
 import { RegistrationPaymentForm } from "./RegistrationPaymentForm";
 import { getT } from "@/lib/i18n/server";
+import { loadQuotes } from "@/lib/plans";
 
 type Registration = {
   status: "pending" | "verified" | "rejected";
   method: DonationMethod;
   amount_htg: number;
+  plan_code: string | null;
   admin_note: string | null;
   created_at: string;
 };
@@ -15,9 +17,10 @@ type Registration = {
 // Blòk pou yon atis ki ap tann validasyon: peye frè enskripsyon an, oswa swiv prèv li voye a
 export async function RegistrationPanel({ userId }: { userId: string }) {
   const t = getT();
-  const { data: last } = await createClient()
+  const supabase = createClient();
+  const { data: last } = await supabase
     .from("artist_registrations")
-    .select("status, method, amount_htg, admin_note, created_at")
+    .select("status, method, amount_htg, plan_code, admin_note, created_at")
     .eq("artist_id", userId)
     .order("created_at", { ascending: false })
     .limit(1)
@@ -30,7 +33,7 @@ export async function RegistrationPanel({ userId }: { userId: string }) {
         <div>
           <p className="font-bold text-amber-200">{t("Kont ou ap tann validasyon admin")}</p>
           <p className="mt-1 text-sm text-amber-200/80">
-            {t("Pou aktive kont atis ou epi kòmanse pibliye mizik, peye plan Starter la (premye ane) epi voye prèv la. Ekip UpMizik la ap verifye l rapid.")}
+            {t("Pou aktive kont atis ou epi kòmanse pibliye mizik, chwazi plan ou (Starter oswa Pro), peye l epi voye prèv la. Ekip UpMizik la ap verifye l rapid.")}
           </p>
         </div>
       </div>
@@ -55,7 +58,7 @@ export async function RegistrationPanel({ userId }: { userId: string }) {
                 <p className="mt-1 text-red-200/80">{t("Ou ka voye yon nouvo prèv anba a.")}</p>
               </div>
             )}
-            <RegistrationPaymentForm userId={userId} />
+            <RegistrationPaymentForm userId={userId} quotes={await loadQuotes(supabase)} initialPlan={last?.plan_code ?? "artist_starter"} />
           </div>
         )}
       </div>

@@ -153,8 +153,8 @@ export function PlanCards({ quotes, viewer }: Props) {
   function artistCta(q: PlanQuote, family: "starter" | "pro", small = false) {
     const title = family === "starter" ? t("Atis Starter") : t("Atis Pro");
     const tone: Tone = small ? "listener" : family;
-    if (viewer.kind === "guest") return <Cta href="/enskri?wol=atis" tone={tone}>{family === "pro" && !small ? t("Debloke Atis Pro") : t("Kòmanse kòm atis")}</Cta>;
-    if (viewer.kind === "listener") return <Cta href="/vin-atis" tone={tone}>{t("Vin atis")}</Cta>;
+    if (viewer.kind === "guest") return <Cta href={`/enskri?plan=${q.code}`} tone={tone}>{family === "pro" && !small ? t("Debloke Atis Pro") : t("Kòmanse kòm atis")}</Cta>;
+    if (viewer.kind === "listener") return <Cta href={`/vin-atis?plan=${q.code}`} tone={tone}>{t("Vin atis")}</Cta>;
     if (viewer.kind === "artist_pending") return <Cta disabled tone={tone}>{t("Kont ou ap tann apwobasyon")}</Cta>;
     if (viewer.pendingPayment) return <Cta disabled tone={tone}>{t("Peman ou ap tann validasyon")}</Cta>;
     const active = family === "starter" ? viewer.starterActive && !viewer.proActive : viewer.proActive;

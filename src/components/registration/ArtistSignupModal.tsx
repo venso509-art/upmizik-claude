@@ -6,10 +6,12 @@ import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { signupArtist, type ArtistSignupResult } from "@/app/auth/actions";
 import { becomeArtist } from "@/app/vin-atis/actions";
-import { DONATION_METHODS, formatHTG, formatUSD, type DonationMethod } from "@/lib/donations";
+import { DONATION_METHODS, formatHTG, type DonationMethod } from "@/lib/donations";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, fileExtension } from "@/lib/upload";
 import { useSettings } from "@/components/SettingsProvider";
-import { methodNumber, registrationFeeHtg } from "@/lib/settings";
+import { methodNumber } from "@/lib/settings";
+import { usd, type PlanQuote } from "@/lib/plans";
+import { planLabel } from "@/components/plans/SignupPlanPicker";
 import { FormMessage, inputClass } from "@/components/auth/ui";
 import { ArtistRules } from "./ArtistRules";
 import { Portal } from "@/components/Portal";
@@ -20,10 +22,10 @@ type Step = "rules" | "payment" | "done";
 
 // Pop-up enskripsyon atis: 1) règ yo  2) peman + prèv  3) mesaj final
 // upgrade = yon koutè ki deja konekte e ki vin atis (kont lan pa kreye: li chanje lè admin apwouve l)
-export function ArtistSignupModal({ info, onClose, upgrade = false }: { info: FormData; onClose: () => void; upgrade?: boolean }) {
+export function ArtistSignupModal({ info, quote, onClose, upgrade = false }: { info: FormData; quote: PlanQuote; onClose: () => void; upgrade?: boolean }) {
   const { t } = useT();
   const settings = useSettings();
-  const feeHtg = registrationFeeHtg(settings);
+  const feeHtg = quote.amount_htg;
   const [step, setStep] = useState<Step>("rules");
   const [accepted, setAccepted] = useState(false);
   const [method, setMethod] = useState<DonationMethod>("moncash");
@@ -71,6 +73,7 @@ export function ArtistSignupModal({ info, onClose, upgrade = false }: { info: Fo
     setError(undefined);
     const fd = new FormData();
     info.forEach((v, k) => fd.append(k, v));
+    fd.set("plan_code", quote.code);
     fd.set("method", method);
     fd.set("transaction_ref", transactionRef);
     fd.set("proof", proof);
@@ -136,7 +139,7 @@ export function ArtistSignupModal({ info, onClose, upgrade = false }: { info: Fo
                 disabled={!accepted}
                 className="w-full rounded-xl btn-primary px-4 py-3 font-semibold transition disabled:opacity-40"
               >
-                {t("Kontinye: peye plan Starter la")}
+                {quote.code === "artist_starter" ? t("Kontinye: peye plan Starter la") : t("Kontinye: peye plan Pro a")}
               </button>
             </div>
           )}
@@ -145,8 +148,8 @@ export function ArtistSignupModal({ info, onClose, upgrade = false }: { info: Fo
           {step === "payment" && (
             <div className="space-y-5">
               <div className="rounded-2xl bg-zinc-950 p-5 text-center">
-                <p className="text-sm text-zinc-400">{t("Atis Starter: premye ane (12 mwa)")}</p>
-                <p className="mt-1 text-4xl font-extrabold text-white">{formatUSD(settings.registrationFeeUsd)}</p>
+                <p className="text-sm text-zinc-400">{planLabel(quote, t)}</p>
+                <p className="mt-1 text-4xl font-extrabold text-white">{usd(quote.amount_usd)}</p>
                 <p className="mt-1 text-lg font-semibold text-fuchsia-300">= {formatHTG(feeHtg)}</p>
               </div>
 

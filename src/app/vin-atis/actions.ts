@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { ArtistSignupResult } from "@/app/auth/actions";
+import { artistPlanFrom } from "@/lib/plans";
 
 const PROOF_TYPES: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
 
@@ -21,6 +22,7 @@ export async function becomeArtist(formData: FormData): Promise<ArtistSignupResu
   const method = formData.get("method") === "natcash" ? "natcash" : "moncash";
   const transactionRef = String(formData.get("transaction_ref") ?? "").trim();
   const proof = formData.get("proof");
+  const planCode = artistPlanFrom(formData.get("plan_code"));
   const referral = String(formData.get("referral") ?? "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
 
   if (displayName.length < 2) return { error: "Mete non atis ou." };
@@ -47,6 +49,7 @@ export async function becomeArtist(formData: FormData): Promise<ArtistSignupResu
     p_transaction_ref: transactionRef,
     p_proof_path: proofPath,
     p_referral: referral || null,
+    p_plan_code: planCode,
   });
   if (error) {
     await supabase.storage.from("donation-proofs").remove([proofPath]);

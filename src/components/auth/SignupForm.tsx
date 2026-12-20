@@ -9,24 +9,19 @@ import { LocationSelect } from "@/components/LocationSelect";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { passwordProblem } from "@/lib/password";
 import { Field, FormMessage, SubmitButton, inputClass } from "./ui";
-import { formatUSD } from "@/lib/donations";
-import { useSettings } from "@/components/SettingsProvider";
+import { SignupPlanPicker, type SignupPlan } from "@/components/plans/SignupPlanPicker";
+import type { PlanQuote } from "@/lib/plans";
 import { ArtistSignupModal } from "@/components/registration/ArtistSignupModal";
 import { ReferralField } from "./ReferralField";
 import { useT } from "@/components/LangProvider";
 
-const roles = [
-  { value: "listener", icon: "🎧", label: tk("Koutè"), hint: tk("Mwen vle koute mizik") },
-  { value: "artist", icon: "🎤", label: tk("Atis"), hint: tk("Mwen vle pataje mizik mwen") },
-] as const;
-
 const pinClass = `${inputClass} tracking-[0.5em]`;
 
-export function SignupForm({ initialRole = "listener", referral = "" }: { initialRole?: "listener" | "artist"; referral?: string }) {
+export function SignupForm({ quotes, initialPlan = "listener", referral = "" }: { quotes: Record<string, PlanQuote>; initialPlan?: SignupPlan; referral?: string }) {
   const { t } = useT();
   const [state, formAction] = useFormState(signup, undefined);
-  const settings = useSettings();
-  const [role, setRole] = useState<"listener" | "artist">(initialRole);
+  const [plan, setPlan] = useState<SignupPlan>(initialPlan);
+  const role = plan === "listener" ? "listener" : "artist";
   const isArtist = role === "artist";
   const [artistInfo, setArtistInfo] = useState<FormData | null>(null);
   const [localError, setLocalError] = useState<string>();
@@ -58,34 +53,9 @@ export function SignupForm({ initialRole = "listener", referral = "" }: { initia
         }}
         className="space-y-5"
       >
-        <fieldset>
-          <legend className="mb-2 text-sm font-medium text-zinc-300">{t("Kisa w ye?")}</legend>
-          <div className="grid grid-cols-2 gap-3">
-            {roles.map((r) => (
-              <label
-                key={r.value}
-                className="cursor-pointer rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-center transition hover:border-zinc-600 has-[:checked]:border-fuchsia-500 has-[:checked]:bg-fuchsia-500/10"
-              >
-                <input
-                  type="radio"
-                  name="role"
-                  value={r.value}
-                  checked={role === r.value}
-                  onChange={() => setRole(r.value)}
-                  className="sr-only"
-                />
-                <span className="block text-3xl">{r.icon}</span>
-                <span className="mt-1 block font-semibold text-white">{t(r.label)}</span>
-                <span className="block text-xs text-zinc-400">{t(r.hint)}</span>
-                {r.value === "artist" && (
-                  <span className="mt-1.5 block text-[11px] font-medium text-fuchsia-300">
-                    Atis Starter: {formatUSD(settings.registrationFeeUsd)} / ane
-                  </span>
-                )}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <SignupPlanPicker quotes={quotes} value={plan} onChange={setPlan} />
+        <input type="hidden" name="role" value={role} />
+        {isArtist && <input type="hidden" name="plan_code" value={plan} />}
 
         <Field label={isArtist ? t("Non atis ou") : t("Non")}>
           <input name="display_name" required maxLength={80} placeholder={t("Egz: Ti Jo")} className={inputClass} />
@@ -151,7 +121,7 @@ export function SignupForm({ initialRole = "listener", referral = "" }: { initia
           </Link>
         </p>
       </form>
-      {artistInfo && <ArtistSignupModal info={artistInfo} onClose={() => setArtistInfo(null)} />}
+      {artistInfo && plan !== "listener" && quotes[plan] && <ArtistSignupModal info={artistInfo} quote={quotes[plan]} onClose={() => setArtistInfo(null)} />}
     </>
   );
 }

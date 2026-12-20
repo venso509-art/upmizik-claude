@@ -6,17 +6,21 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, fileExtension } from "@/lib/upload";
-import { DONATION_METHODS, formatHTG, formatUSD, type DonationMethod } from "@/lib/donations";
+import { DONATION_METHODS, formatHTG, type DonationMethod } from "@/lib/donations";
+import { artistPlanFrom, usd, type PlanQuote } from "@/lib/plans";
+import { SignupPlanPicker, planLabel, type SignupPlan } from "@/components/plans/SignupPlanPicker";
 import { useSettings } from "@/components/SettingsProvider";
-import { methodNumber, registrationFeeHtg } from "@/lib/settings";
+import { methodNumber } from "@/lib/settings";
 import { FormMessage, inputClass } from "@/components/auth/ui";
 import { useT } from "@/components/LangProvider";
 
-export function RegistrationPaymentForm({ userId }: { userId: string }) {
+export function RegistrationPaymentForm({ userId, quotes, initialPlan = "artist_starter" }: { userId: string; quotes: Record<string, PlanQuote>; initialPlan?: string }) {
   const { t } = useT();
   const router = useRouter();
   const settings = useSettings();
-  const feeHtg = registrationFeeHtg(settings);
+  const [plan, setPlan] = useState<SignupPlan>(artistPlanFrom(initialPlan));
+  const quote = quotes[artistPlanFrom(plan)];
+  const feeHtg = quote?.amount_htg ?? 0;
   const [method, setMethod] = useState<DonationMethod>("moncash");
   const [proof, setProof] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -63,8 +67,7 @@ export function RegistrationPaymentForm({ userId }: { userId: string }) {
       const { error: insertError } = await supabase.from("artist_registrations").insert({
         artist_id: userId,
         method,
-        amount_usd: settings.registrationFeeUsd,
-        amount_htg: feeHtg,
+        plan_code: artistPlanFrom(plan), // the price is set by the database (trigger artist_registrations_price)
         transaction_ref: transactionRef.trim() || null,
         proof_path: path,
       });
@@ -82,12 +85,15 @@ export function RegistrationPaymentForm({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-5">
+      <SignupPlanPicker quotes={quotes} value={plan} onChange={setPlan} withListener={false} />
       {/* Montan an */}
+      {quote && (
       <div className="rounded-2xl bg-zinc-950 p-5 text-center">
-        <p className="text-sm text-zinc-400">{t("Atis Starter: premye ane (12 mwa)")}</p>
-        <p className="mt-1 text-4xl font-extrabold text-white">{formatUSD(settings.registrationFeeUsd)}</p>
+        <p className="text-sm text-zinc-400">{planLabel(quote, t)}</p>
+        <p className="mt-1 text-4xl font-extrabold text-white">{usd(quote.amount_usd)}</p>
         <p className="mt-1 text-lg font-semibold text-fuchsia-300">= {formatHTG(feeHtg)}</p>
       </div>
+      )}
 
       {/* Metòd la */}
       <div className="grid grid-cols-2 gap-3">
