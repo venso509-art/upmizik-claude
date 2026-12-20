@@ -9,6 +9,7 @@ import { normalizeUrl } from "@/lib/links";
 import { IMAGE_TYPES, fileExtension } from "@/lib/upload";
 import { POST_IMAGE_MAX_INPUT_BYTES, POST_MAX_LENGTH, POST_IMAGE_SIZE, postState, type PostStatus } from "@/lib/posts";
 import { ImageCropper } from "@/components/media/ImageCropper";
+import { LineIcon } from "@/components/LineIcon";
 
 export type MyPost = {
   id: string;
@@ -35,15 +36,13 @@ function MyPostRow({ post, now }: { post: MyPost; now: number }) {
   const canRemove = post.status === "active" && state.tone !== "amber";
 
   return (
-    <li className="flex gap-3 rounded-xl border border-zinc-800 bg-zinc-950/40 p-3">
+    <li className="flex gap-3 rounded-lg bg-zinc-950 p-3">
       <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-900 text-xl">
         {post.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={post.imageUrl} alt="" className="h-full w-full object-cover" />
-        ) : post.link_url ? (
-          "🔗"
         ) : (
-          "💬"
+          <LineIcon name={post.link_url ? "link" : "chat"} className="h-5 w-5 text-zinc-500" />
         )}
       </span>
       <div className="min-w-0 flex-1">
@@ -67,7 +66,7 @@ function MyPostRow({ post, now }: { post: MyPost; now: number }) {
               }}
               className="rounded-lg px-2 py-1 text-zinc-400 transition hover:bg-zinc-800 hover:text-red-400 disabled:opacity-50"
             >
-              {pending ? "Ap retire…" : "🗑️ Retire"}
+              {pending ? "Ap retire…" : "Retire"}
             </button>
           )}
         </div>
@@ -142,11 +141,11 @@ export function PostComposer({ posts, artistId, artistName }: { posts: MyPost[];
   const busy = pending || preparing;
 
   return (
-    <section id="nouvo-pos" className="mt-6 scroll-mt-24 rounded-2xl border border-fuchsia-500/20 bg-gradient-to-br from-fuchsia-900/20 via-zinc-900/40 to-zinc-900/40 p-6">
+    <section id="nouvo-pos" className="mt-6 scroll-mt-24 rounded-xl bg-zinc-900 p-6">
       {cropFile && (
         <ImageCropper
           file={cropFile}
-          options={{ aspect: 1, outputWidth: POST_IMAGE_SIZE, title: "✂️ Santre foto pòs la" }}
+          options={{ aspect: 1, outputWidth: POST_IMAGE_SIZE, title: "Santre foto pòs la" }}
           onCancel={() => setCropFile(null)}
           onDone={(f) => {
             setImage(f);
@@ -155,28 +154,28 @@ export function PostComposer({ posts, artistId, artistName }: { posts: MyPost[];
         />
       )}
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold text-white">💬 Pibliye sou UpMizik Sosyal</h2>
-        <a href="/sosyal" className="text-sm font-medium text-fuchsia-300 hover:text-fuchsia-200">
-          Wè feed la →
+        <h2 className="text-lg font-bold text-white">Nouvo pòs</h2>
+        <a href="/sosyal" className="text-sm font-medium text-zinc-400 hover:text-white hover:underline">
+          Wè Sosyal
         </a>
       </div>
-      <p className="mt-0.5 text-sm text-zinc-500">Yon imaj oswa yon lyen, ak yon ti tèks. Pòs la ap rete vizib pou 30 jou (60 jou si w se atis Pro).</p>
+      <p className="mt-0.5 text-sm text-zinc-500">Yon imaj oswa yon lyen, ak tèks. Li rete 30 jou (60 jou pou atis Pro).</p>
 
       <form onSubmit={submit} className="mt-4 space-y-4">
         {/* Chwa: imaj oswa lyen */}
-        <div className="grid grid-cols-2 gap-2 rounded-xl bg-zinc-950/60 p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-full bg-zinc-950 p-1">
           {(
             [
-              ["image", "🖼️ Imaj"],
-              ["link", "🔗 Lyen"],
+              ["image", "Imaj"],
+              ["link", "Lyen"],
             ] as const
           ).map(([m, label]) => (
             <button
               key={m}
               type="button"
               onClick={() => setMode(m)}
-              className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
-                mode === m ? "btn-primary shadow" : "text-zinc-400 hover:text-white"
+              className={`rounded-full px-3 py-2 text-sm font-semibold transition ${
+                mode === m ? "bg-white text-zinc-950" : "text-zinc-400 hover:text-white"
               }`}
             >
               {label}
@@ -195,13 +194,13 @@ export function PostComposer({ posts, artistId, artistName }: { posts: MyPost[];
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={preview} alt="Apèsi" className="h-full w-full object-cover" />
-                  <span className="absolute inset-x-0 bottom-0 bg-black/60 py-1.5 text-xs font-medium text-white">🔄 Chanje imaj la</span>
+                  <span className="absolute inset-x-0 bottom-0 bg-black/70 py-1.5 text-xs font-medium text-white">Chanje imaj la</span>
                 </>
               ) : (
                 <>
-                  <span className="text-3xl">{preparing ? "⏳" : "🖼️"}</span>
-                  <span className="mt-1 px-2 text-sm text-zinc-300">{preparing ? "Ap prepare…" : "Chwazi yon imaj"}</span>
-                  <span className="px-2 text-[11px] text-zinc-500">Kare 1:1 · JPG, PNG, WebP</span>
+                  <LineIcon name={preparing ? "clock" : "upload"} className="h-7 w-7 text-zinc-500" />
+                  <span className="mt-2 px-2 text-sm text-zinc-300">{preparing ? "Yon moman…" : "Chwazi yon imaj"}</span>
+                  <span className="px-2 text-[11px] text-zinc-500">Kare, JPG, PNG oswa WebP</span>
                 </>
               )}
               <input
@@ -221,7 +220,7 @@ export function PostComposer({ posts, artistId, artistName }: { posts: MyPost[];
                 onChange={(e) => setLink(e.target.value)}
                 inputMode="url"
                 placeholder="https://youtube.com/watch?v=…  oswa lyen tikè, Instagram…"
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-950/60 px-4 py-3 text-[15px] text-white placeholder:text-zinc-500 focus:border-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-950/60 px-4 py-3 text-[15px] text-white placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none"
               />
               {normalizedLink && <LinkCard url={normalizedLink} compact />}
               {link.trim() && normalizedLink === undefined && <p className="text-xs text-amber-300">Lyen sa a pa sanble valid.</p>}
@@ -235,8 +234,8 @@ export function PostComposer({ posts, artistId, artistName }: { posts: MyPost[];
               required
               rows={mode === "image" ? 6 : 3}
               maxLength={POST_MAX_LENGTH}
-              placeholder={`Kisa k ap pase, ${artistName}? Egz: 🎤 Konsè samdi 15 nan Pòtoprens!`}
-              className="h-full w-full resize-y rounded-xl border border-zinc-700 bg-zinc-950/60 px-4 py-3 text-[15px] text-white placeholder:text-zinc-500 focus:border-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30"
+              placeholder={`Kisa k ap pase, ${artistName}?`}
+              className="h-full w-full resize-y rounded-xl border border-zinc-700 bg-zinc-950/60 px-4 py-3 text-[15px] text-white placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none"
             />
             <p className={`mt-1 text-right text-xs tabular-nums ${content.length > POST_MAX_LENGTH * 0.9 ? "text-amber-400" : "text-zinc-500"}`}>
               {content.length}/{POST_MAX_LENGTH}
@@ -248,9 +247,9 @@ export function PostComposer({ posts, artistId, artistName }: { posts: MyPost[];
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-xl btn-primary px-6 py-3 font-semibold shadow-lg shadow-fuchsia-900/30 transition disabled:cursor-wait disabled:opacity-60 sm:w-auto"
+          className="btn-primary w-full rounded-full px-6 py-3 transition disabled:cursor-wait disabled:opacity-60 sm:w-auto"
         >
-          {pending ? "Ap pibliye…" : "📣 Pibliye"}
+          {pending ? "Ap pibliye…" : "Pibliye"}
         </button>
       </form>
 

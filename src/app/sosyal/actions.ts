@@ -42,7 +42,7 @@ export async function createPost(input: { content: string; imagePath: string | n
   }
 
   refresh();
-  return { message: "Pòs ou pibliye! Li parèt sou paj Sosyal la. 🎉" };
+  return { message: "Pòs ou pibliye sou paj Sosyal la." };
 }
 
 // Atis la retire pwòp pòs li
