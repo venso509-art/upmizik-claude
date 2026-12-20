@@ -8,6 +8,7 @@ import { FormMessage } from "@/components/auth/ui";
 import { createClient } from "@/lib/supabase/client";
 import { countComments, type CommentItem, type CommentTarget } from "@/lib/comments";
 import { VerifiedCorner } from "@/components/VerifiedCorner";
+import { LineIcon } from "@/components/LineIcon";
 
 export type { CommentItem } from "@/lib/comments";
 
@@ -21,12 +22,12 @@ function timeAgo(iso: string) {
 }
 
 const textareaClass =
-  "w-full resize-y rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-zinc-100 placeholder:text-zinc-500 outline-none transition focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/30";
+  "w-full resize-y rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-zinc-100 placeholder:text-zinc-500 outline-none transition focus:border-zinc-500";
 
 function Avatar({ name, url, small, verified }: { name: string; url: string | null; small?: boolean; verified?: boolean }) {
   return (
     <span className="relative shrink-0">
-      <span className={`flex items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-fuchsia-500 to-violet-700 font-bold text-white ${small ? "h-8 w-8 text-xs" : "h-10 w-10 text-sm"}`}>
+      <span className={`flex items-center justify-center overflow-hidden rounded-full bg-zinc-700 font-semibold text-white ${small ? "h-8 w-8 text-xs" : "h-10 w-10 text-sm"}`}>
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={url} alt="" className="h-full w-full object-cover" />
@@ -70,9 +71,9 @@ function LikeButton({ comment, currentUserId }: { comment: CommentItem; currentU
       onClick={toggle}
       aria-pressed={liked}
       aria-label={liked ? "Retire like" : "Like kòmantè a"}
-      className={`inline-flex items-center gap-1 text-xs font-medium transition ${liked ? "text-red-400" : "text-zinc-500 hover:text-white"}`}
+      className={`inline-flex items-center gap-1 text-xs font-medium transition ${liked ? "text-citron-400" : "text-zinc-500 hover:text-white"}`}
     >
-      {liked ? "❤️" : "🤍"} {count > 0 && <span className="tabular-nums">{count}</span>}
+      <LineIcon name="heart" className={`h-3.5 w-3.5 ${liked ? "fill-current" : ""}`} /> {count > 0 && <span className="tabular-nums">{count}</span>}
     </button>
   );
 }
@@ -108,7 +109,7 @@ function CommentRow({
             ) : (
               <span className="font-semibold text-white">{c.authorName}</span>
             )}
-            {c.authorIsArtist && <span className="ml-1.5 text-xs">🎤</span>}
+            {c.authorIsArtist && <span className="ml-1.5 rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-300">Atis</span>}
           </p>
           <p className="mt-0.5 whitespace-pre-line break-words text-[15px] text-zinc-200">{c.body}</p>
         </div>
@@ -209,7 +210,7 @@ export function Comments({
   return (
     <section>
       <h2 className="text-xl font-bold text-white">
-        💬 Kòmantè <span className="text-zinc-500">({countComments(comments)})</span>
+        Kòmantè <span className="text-zinc-500">{countComments(comments)}</span>
       </h2>
 
       {currentUserId ? (
@@ -217,14 +218,14 @@ export function Comments({
           <textarea name="body" required maxLength={1000} rows={3} placeholder={placeholder} className={textareaClass} />
           <FormMessage error={error} />
           <div className="flex justify-end">
-            <button type="submit" disabled={pending} className="rounded-lg btn-primary px-5 py-2.5 font-semibold transition disabled:opacity-60">
-              {pending ? "Ap voye..." : "Voye kòmantè"}
+            <button type="submit" disabled={pending} className="btn-primary rounded-full px-5 py-2.5 transition disabled:opacity-60">
+              {pending ? "Ap voye..." : "Voye"}
             </button>
           </div>
         </form>
       ) : (
-        <p className="mt-5 rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-3 text-sm text-zinc-400">
-          <Link href="/konekte" className="font-medium text-fuchsia-400 hover:text-fuchsia-300">
+        <p className="mt-5 text-sm text-zinc-400">
+          <Link href="/konekte" className="font-semibold text-white underline">
             Konekte
           </Link>{" "}
           pou w kòmante, reponn oswa like.
@@ -232,7 +233,7 @@ export function Comments({
       )}
 
       {comments.length === 0 ? (
-        <p className="mt-8 text-center text-sm text-zinc-500">Poko gen kòmantè. Se ou ki ka premye a!</p>
+        <p className="mt-8 text-center text-sm text-zinc-500">Poko gen kòmantè.</p>
       ) : (
         <ul className="mt-8 space-y-6">
           {comments.map((c) => (

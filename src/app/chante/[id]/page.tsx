@@ -10,6 +10,7 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Comments } from "@/components/Comments";
 import { loadComments } from "@/lib/comments";
 import { isAdmin } from "@/lib/admin";
+import { LineIcon } from "@/components/LineIcon";
 import { RELEASE_LABELS, type ReleaseKind } from "@/lib/releases";
 import { BuyButton } from "@/components/sales/BuyButton";
 
@@ -67,26 +68,26 @@ export default async function SongPage({ params }: Props) {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
       <section className="flex flex-col items-center gap-8 text-center sm:flex-row sm:items-end sm:text-left">
-        <div className="h-56 w-56 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-fuchsia-600/40 to-violet-800/40 shadow-2xl shadow-fuchsia-950/40">
+        <div className="h-56 w-56 shrink-0 overflow-hidden rounded-md bg-zinc-800 shadow-[0_8px_40px_rgba(0,0,0,0.6)]">
           {track.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={track.coverUrl} alt={track.title} className="h-full w-full object-cover" />
           ) : (
-            <span className="flex h-full items-center justify-center text-7xl">🎵</span>
+            <span className="flex h-full items-center justify-center text-zinc-500"><LineIcon name="music" className="h-16 w-16" /></span>
           )}
         </div>
         <div className="min-w-0">
-          <p className="text-sm font-medium uppercase tracking-widest text-fuchsia-300">{release ? "Chante" : "🎵 Single"}</p>
+          <p className="text-sm font-medium text-zinc-400">{release ? "Chante" : "Single"}</p>
           {release && (
             <Link
               href={`/albom/${release.id}`}
-              className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-citron-400/40 bg-citron-400/10 px-3 py-1 text-xs font-semibold text-citron-200 transition hover:bg-citron-400/20"
+              className="mt-1 inline-block text-sm text-zinc-300 hover:text-white hover:underline"
             >
-              {RELEASE_LABELS[release.kind].icon} {RELEASE_LABELS[release.kind].label}: {release.title}
-              {relRow?.track_number ? ` · #${relRow.track_number}` : ""} →
+              {RELEASE_LABELS[release.kind].label}: {release.title}
+              {relRow?.track_number ? `, chante #${relRow.track_number}` : ""}
             </Link>
           )}
-          <h1 className="mt-2 break-words text-4xl font-extrabold tracking-tight text-white sm:text-5xl">{track.title}</h1>
+          <h1 className="mt-2 break-words text-4xl font-bold tracking-tight text-white sm:text-6xl">{track.title}</h1>
           <p className="mt-3 text-zinc-300">
             <Link href={`/atis/${track.artistId}`} className="font-semibold text-white hover:underline">
               {track.artistName}
@@ -98,7 +99,7 @@ export default async function SongPage({ params }: Props) {
             {typeof relRow?.streams === "number" && relRow.streams > 0 && <> · {relRow.streams.toLocaleString("fr-HT")} streams</>}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
-            <PlayAllButton tracks={[track]} label="▶ Jwe" />
+            <PlayAllButton tracks={[track]} label="Jwe" />
             <SongActions
               songId={song.id}
               title={track.title}
@@ -117,12 +118,12 @@ export default async function SongPage({ params }: Props) {
             ) : null}
           </div>
           {projectOnly && !owned && user?.id !== song.artist_id && (
-            <p className="mt-3 text-xs text-zinc-500">🔒 Atis la vann « {saleRel?.title} » an antye: chante sa a vini ak tout pwojè a.</p>
+            <p className="mt-3 text-xs text-zinc-500">Chante sa a vann sèlman ak tout pwojè « {saleRel?.title} » a.</p>
           )}
         </div>
       </section>
 
-      <div id="komante" className="mt-14 scroll-mt-24 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+      <div id="komante" className="mt-14 scroll-mt-24 rounded-xl bg-zinc-900 p-6">
         <Comments
           target={{ type: "song", id: song.id }}
           comments={comments}

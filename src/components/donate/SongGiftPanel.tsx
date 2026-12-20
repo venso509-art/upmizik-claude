@@ -143,7 +143,7 @@ export function SongGiftPanel({
                 type="button"
                 onClick={() => setPick(g)}
                 className={`group relative overflow-hidden rounded-2xl text-left ring-1 transition active:scale-95 ${f.card} ${
-                  selected ? "!ring-2 !ring-fuchsia-400 shadow-lg shadow-fuchsia-500/30" : g.credits > balance ? "opacity-45" : "hover:-translate-y-0.5"
+                  selected ? "!ring-2 !ring-citron-400" : g.credits > balance ? "opacity-45" : "hover:-translate-y-0.5"
                 }`}
               >
                 <span className="relative block aspect-square overflow-hidden bg-white">
@@ -153,7 +153,7 @@ export function SongGiftPanel({
                   <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2 py-0.5 text-xs font-bold text-sky-300 backdrop-blur">
                     🪙 {g.credits.toLocaleString("fr-HT")}
                   </span>
-                  {selected && <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-fuchsia-500 text-xs font-black text-white">✓</span>}
+                  {selected && <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-citron-400 text-xs font-black text-zinc-950">✓</span>}
                 </span>
                 <span className={`block truncate px-2.5 py-2 text-sm font-bold ${f.label}`}>{g.name}</span>
               </button>
@@ -164,7 +164,7 @@ export function SongGiftPanel({
               type="button"
               onClick={() => setPick(g)}
               className={`group relative flex flex-col items-center overflow-hidden rounded-2xl ring-1 transition active:scale-95 ${tier === 0 ? "px-1 py-2" : "px-2 pb-3 pt-4"} ${f.card} ${
-                selected ? "!ring-2 !ring-fuchsia-400 shadow-lg shadow-fuchsia-500/30" : g.credits > balance ? "opacity-45" : "hover:-translate-y-0.5"
+                selected ? "!ring-2 !ring-citron-400" : g.credits > balance ? "opacity-45" : "hover:-translate-y-0.5"
               }`}
             >
               {/* Limyè dèyè imaj la */}

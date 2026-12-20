@@ -6,6 +6,7 @@ import { BuyButton } from "@/components/sales/BuyButton";
 import { BasketIcon } from "@/components/sales/SaleIcons";
 import { formatDuration } from "@/lib/songs";
 import type { SaleInfo } from "@/lib/sales";
+import { LineIcon } from "@/components/LineIcon";
 
 // Gwo bouton Jwe / Poz: yon wonn nwa ak vrè ikòn, nan yon pilil jòn
 export function PlayAllButton({ tracks, label = "Jwe tout" }: { tracks: Track[]; label?: string }) {
@@ -19,10 +20,9 @@ export function PlayAllButton({ tracks, label = "Jwe tout" }: { tracks: Track[];
       type="button"
       onClick={() => (thisList ? toggle() : playTrack(tracks[0], tracks))}
       aria-label={playingThisList ? "Poz" : text}
-      className="group inline-flex items-center gap-3 rounded-full bg-citron-400 py-1.5 pl-1.5 pr-6 font-bold text-zinc-950 shadow-lg shadow-citron-400/20 transition duration-300 hover:-translate-y-0.5 hover:bg-citron-300 hover:shadow-citron-400/35 active:scale-95"
+      className="group inline-flex items-center gap-3 rounded-full bg-citron-400 py-1.5 pl-1.5 pr-6 font-bold text-zinc-950 transition duration-150 hover:scale-[1.03] hover:bg-citron-300 active:scale-95"
     >
-      <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-zinc-950 text-citron-300 transition duration-300 group-hover:scale-105">
-        {playingThisList && <span className="absolute -inset-1 rounded-full ring-2 ring-zinc-950/30 motion-safe:animate-pulse" aria-hidden />}
+      <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-zinc-950 text-citron-300">
         {thisList && isLoading ? (
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-citron-300/40 border-t-citron-300" />
         ) : playingThisList ? (
@@ -75,16 +75,16 @@ export function TrackList({
                   </>
                 )}
               </span>
-              <span className="h-12 w-12 overflow-hidden rounded bg-gradient-to-br from-fuchsia-600/40 to-violet-800/40">
+              <span className="h-12 w-12 overflow-hidden rounded bg-zinc-800">
                 {t.coverUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={t.coverUrl} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  <span className="flex h-full items-center justify-center">🎵</span>
+                  <span className="flex h-full items-center justify-center text-zinc-500"><LineIcon name="music" className="h-5 w-5" /></span>
                 )}
               </span>
               <span className="min-w-0">
-                <span className={`block truncate font-medium ${isCurrent ? "text-fuchsia-400" : "text-white"}`}>{t.title}</span>
+                <span className={`block truncate font-medium ${isCurrent ? "text-citron-400" : "text-white"}`}>{t.title}</span>
                 <span className="block truncate text-xs text-zinc-500">
                   {t.genre}
                   {/* Sou telefòn kolòn ekout la kache: montre l isit la */}
