@@ -18,6 +18,7 @@ import {
 import { FormMessage, inputClass } from "@/components/auth/ui";
 import { DonateIcon } from "./DonateButton";
 import { SongGiftPanel } from "./SongGiftPanel";
+import { GiftSentCelebration, type SentGift } from "@/components/gifts/GiftSentCelebration";
 import { Portal } from "@/components/Portal";
 import { useSettings } from "@/components/SettingsProvider";
 import { methodNumber, usdToHtg } from "@/lib/settings";
@@ -47,7 +48,7 @@ export function DonateModal({
   const [step, setStep] = useState<Step>(1);
   // Sou yon chante: lajan (MonCash/NatCash) oswa kado ak kredi (koutè ki konekte sèlman)
   const [mode, setMode] = useState<"cash" | "gift">("cash");
-  const [giftSent, setGiftSent] = useState(false);
+  const [giftSent, setGiftSent] = useState<SentGift | null>(null);
   const [preset, setPreset] = useState<number | null>(10);
   const [custom, setCustom] = useState("");
   const [method, setMethod] = useState<DonationMethod>("moncash");
@@ -209,16 +210,16 @@ export function DonateModal({
           )}
 
           {/* ===== KADO AK KREDI ===== */}
-          {mode === "gift" && !giftSent && <SongGiftPanel songId={songId} artistId={artistId} artistName={artistName} onSent={() => setGiftSent(true)} />}
+          {mode === "gift" && !giftSent && <SongGiftPanel songId={songId} artistId={artistId} artistName={artistName} onSent={setGiftSent} />}
           {giftSent && (
             <div className="space-y-5 py-2 text-center">
-              <p className="text-6xl">🎁</p>
+              <GiftSentCelebration gift={giftSent} />
               <h3 className="text-2xl font-extrabold text-white">{t("Kado a rive!")}</h3>
               <p className="text-zinc-300">
                 <span className="font-semibold text-white">{artistName}</span> {t("resevwa kado w la")} {forWhat}. {t("Mèsi paske w sipòte mizik li.")}
               </p>
               <div className="flex gap-3">
-                <button type="button" onClick={() => setGiftSent(false)} className="flex-1 rounded-xl border border-zinc-700 px-4 py-3 font-medium text-zinc-200 hover:border-zinc-500">
+                <button type="button" onClick={() => setGiftSent(null)} className="flex-1 rounded-xl border border-zinc-700 px-4 py-3 font-medium text-zinc-200 hover:border-zinc-500">
                   {t("Voye yon lòt")}
                 </button>
                 <button type="button" onClick={onClose} className="flex-1 rounded-xl btn-primary px-4 py-3 font-semibold">

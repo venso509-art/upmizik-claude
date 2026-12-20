@@ -1,0 +1,4 @@
+Animated gift images: Noto Animated Emoji by Google (https://googlefonts.github.io/noto-emoji-animation/)
+License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Not modified.
+Gift sounds in public/fx (gift-*.mp3, tier-*.mp3): Mixkit (https://mixkit.co), Mixkit Sound Effects Free License.
+Mixkit ids: rose 2628, kafe 142, konpa 2319, tanbou 555, kouwon 2285, avyon 1490, fize 1714, chato 694, diaman 1936, tier-1 2018, tier-2 1938, tier-3 2016, tier-4 257, tier-5 2293.

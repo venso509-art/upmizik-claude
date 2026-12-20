@@ -1,4 +1,5 @@
 import credits from "@/lib/giftPhotoCredits.json";
+import { giftAnimSrc } from "@/lib/liveFx";
 
 // Ti kado live yo: imaj 3D (Fluent Emoji © Microsoft, lisans MIT) nan public/gifts/<id>.png.
 const WITH_ART = new Set(["rose", "kafe", "konpa", "tanbou", "lyon", "kouwon", "avyon", "fize", "chato", "diaman"]);
@@ -10,7 +11,14 @@ const PHOTOS: Record<string, { src: string; contain: boolean }> = Object.fromEnt
 );
 export const giftPhoto = (id: string): { src: string; contain: boolean } | undefined => PHOTOS[id];
 
-export function GiftArt({ id, emoji, className = "h-10 w-10" }: { id: string; emoji: string; className?: string }) {
+// animated: vèsyon ki bouje a (Noto, CC BY 4.0) lè l egziste. Pou animasyon kado ki fèk voye yo sèlman:
+// lis kado yo kenbe imaj 3D lejè yo.
+export function GiftArt({ id, emoji, className = "h-10 w-10", animated = false }: { id: string; emoji: string; className?: string; animated?: boolean }) {
+  const anim = animated ? giftAnimSrc(id) : null;
+  if (anim) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={anim} alt="" draggable={false} className={`object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)] ${className}`} />;
+  }
   if (!WITH_ART.has(id)) {
     return (
       <span className={`flex items-center justify-center text-3xl ${className}`} aria-hidden>

@@ -35,8 +35,44 @@ const GIFT_SAMPLES: Record<string, Layer[]> = {
     { file: "lyon-growl", at: 0.9, vol: 0.9 },
     { file: "lyon", at: 2.68, vol: 1.3 },
   ],
+  // Son chak kado (Mixkit, chwazi pa Venso): public/fx/gift-<id>.mp3
+  rose: [{ file: "gift-rose", max: 4 }],
+  kafe: [{ file: "gift-kafe", max: 3 }],
+  konpa: [{ file: "gift-konpa", max: 3 }],
+  tanbou: [{ file: "gift-tanbou", max: 4.5 }],
+  kouwon: [{ file: "gift-kouwon", max: 4 }],
+  avyon: [{ file: "gift-avyon", max: 2.5 }],
+  fize: [{ file: "gift-fize", max: 4 }],
+  chato: [{ file: "gift-chato", max: 5 }],
+  diaman: [{ file: "gift-diaman", max: 3 }],
   default: [{ file: "fanfa", max: 3.5 }],
 };
+
+// Kado sou mizik yo: yon son pou chak nivo (1 = bwonz ... 5 = dyaman)
+const TIER_SAMPLES: Record<number, Layer[]> = {
+  1: [{ file: "tier-1", max: 2.5 }],
+  2: [{ file: "tier-2", max: 2.5 }],
+  3: [{ file: "tier-3", max: 3 }],
+  4: [{ file: "tier-4", max: 3.5 }],
+  5: [{ file: "tier-5", max: 6 }],
+};
+
+// Animasyon kado yo (Google Noto Animated Emoji, CC BY 4.0). Chato pa genyen: imaj 3D li rete.
+const ANIMATED = new Set(["rose", "kafe", "konpa", "tanbou", "kouwon", "avyon", "fize", "diaman"]);
+export function giftAnimSrc(giftId: string): string | null {
+  if (giftId === "lyon") return "/fx/lyon.webp";
+  return ANIMATED.has(giftId) ? `/fx/gifts/${giftId}.webp` : null;
+}
+
+// Son yon kado mizik: kado nivo 0 yo (menm ak live la) jwe pwòp son pa yo, lòt yo son nivo a
+export function playSongGiftSound(giftId: string, tier: number) {
+  if (tier <= 0) return playGiftSound(giftId);
+  const c = ac();
+  if (!c) return;
+  void playLayers(c, TIER_SAMPLES[Math.min(5, tier)] ?? GIFT_SAMPLES.default, 0.9).then((ok) => {
+    if (!ok) fanfare(c, master(c, 0.8), c.currentTime + 0.02);
+  });
+}
 
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
 function loadBuf(c: AudioContext, file: string) {
@@ -96,7 +132,8 @@ export function preloadFx(kind: "host" | "gifts") {
   const c = ac();
   if (!c) return;
   if (kind === "gifts") setTimeout(() => void loadLion(), 4000);
-  const layers = kind === "host" ? Object.values(SAMPLES).flat() : Object.values(GIFT_SAMPLES).flat();
+  // Kado yo: sèlman lyon an ak son default la davans; lòt son yo chaje lè kado a rive (entènèt fèb)
+  const layers = kind === "host" ? Object.values(SAMPLES).flat() : [...GIFT_SAMPLES.lyon, ...GIFT_SAMPLES.default];
   for (const l of layers) if (l) void loadBuf(c, l.file);
 }
 

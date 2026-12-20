@@ -11,6 +11,13 @@ export default function ImageCreditsPage() {
       <p className="mt-2 text-sm text-zinc-400">
         Foto kado yo soti sou Wikimedia Commons, anba lisans lib. Mèsi a fotograf yo. Ti kado live yo se Fluent Emoji © Microsoft (lisans MIT).
       </p>
+      <p className="mt-2 text-sm text-zinc-400">
+        Animasyon kado yo se Noto Animated Emoji © Google, lisans{" "}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
+          CC BY 4.0
+        </a>{" "}
+        (san modifikasyon). Son kado yo soti sou Mixkit (lisans gratis Mixkit).
+      </p>
       <ul className="mt-6 divide-y divide-zinc-800 rounded-2xl border border-zinc-800">
         {credits.map((c) => (
           <li key={c.id} className="flex items-center gap-4 p-3">

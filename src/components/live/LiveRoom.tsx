@@ -33,7 +33,7 @@ type FloatingHeart = { id: number; x: number; y: number; hue: number; rot: numbe
 // Kamera a: Full HD (1920×1080 nan sans sansè a = 1080×1920 lè telefòn nan kanpe) a 30 imaj pa segonn.
 // (4K pa itilize: li twò lou pou entènèt fanatik yo ak pou batri telefòn atis la)
 const CAPTURE = { resolution: { width: 1920, height: 1080, frameRate: 30 } };
-type GiftAnim = { key: string; emoji: string; name: string; sender: string; quantity: number; big: boolean };
+type GiftAnim = { key: string; giftId: string; emoji: string; name: string; sender: string; quantity: number; big: boolean };
 // Gwo kado (250+ goud): animasyon plen ekran; lyon an antre epi l gwonde
 type PremiumAnim = { key: string; giftId: string; emoji: string; name: string; sender: string; quantity: number; lionSrc?: string | null };
 const CONFETTI = Array.from({ length: 28 }, (_, i) => ({
@@ -400,8 +400,10 @@ export function LiveRoom({
         const type = giftById.get(g.gift_id);
         const key = g.id;
         const isPremium = g.credits >= 250 || g.gift_id === "lyon";
-        setGiftAnims((cur) => [...cur.slice(-3), { key, emoji: type?.emoji ?? "🎁", name: type?.name ?? "Kado", sender: g.sender_name, quantity: g.quantity, big: g.credits >= 100 && !isPremium }]);
+        setGiftAnims((cur) => [...cur.slice(-3), { key, giftId: g.gift_id, emoji: type?.emoji ?? "🎁", name: type?.name ?? "Kado", sender: g.sender_name, quantity: g.quantity, big: g.credits >= 100 && !isPremium }]);
         setTimeout(() => setGiftAnims((cur) => cur.filter((a) => a.key !== key)), 4200);
+        // Chak kado gen pwòp son pa l (gwo kado yo jwe pa yo pi ba a)
+        if (!isPremium) playGiftSound(g.gift_id);
         if (isPremium) {
           const base = { key, giftId: g.gift_id, emoji: type?.emoji ?? "🎁", name: type?.name ?? "Kado", sender: g.sender_name, quantity: g.quantity };
           if (g.gift_id === "lyon") {
@@ -897,7 +899,9 @@ export function LiveRoom({
         <div className="pointer-events-none absolute left-3 top-[34%] z-30 space-y-2">
           {giftAnims.map((a) => (
             <div key={a.key} className="flex items-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-600/95 via-fuchsia-600/60 to-transparent py-1 pl-1 pr-8 shadow-lg motion-safe:animate-gift-in">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-2xl">{a.emoji}</span>
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/40">
+                <GiftArt id={a.giftId} emoji={a.emoji} animated className="h-11 w-11" />
+              </span>
               <span className="text-sm leading-tight">
                 <span className="block font-bold">{a.sender}</span>
                 <span className="text-white/85">voye {a.name}</span>
@@ -911,7 +915,9 @@ export function LiveRoom({
           .slice(-1)
           .map((a) => (
             <div key={`big-${a.key}`} className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
-              <span className="text-[9rem] drop-shadow-[0_8px_30px_rgba(255,215,0,0.6)] motion-safe:animate-gift-big">{a.emoji}</span>
+              <span className="block motion-safe:animate-gift-big">
+                <GiftArt id={a.giftId} emoji={a.emoji} animated className="h-56 w-56 drop-shadow-[0_8px_30px_rgba(255,215,0,0.6)]" />
+              </span>
             </div>
           ))}
 
@@ -955,7 +961,9 @@ export function LiveRoom({
               </div>
             ) : (
               <div className="absolute inset-x-0 top-[22%] flex justify-center">
-                <span className="block text-[10rem] leading-none drop-shadow-[0_0_45px_rgba(255,190,0,0.85)] motion-safe:animate-premium-gift">{premium.emoji}</span>
+                <span className="block motion-safe:animate-premium-gift">
+                  <GiftArt id={premium.giftId} emoji={premium.emoji} animated className="h-72 w-72 drop-shadow-[0_0_45px_rgba(255,190,0,0.85)]" />
+                </span>
               </div>
             )}
             {CONFETTI.map((c, i) => (
@@ -1374,9 +1382,9 @@ export function LiveRoom({
                   </button>
                 ))}
               </div>
-              {/* Lisans animasyon lyon an (CC BY 4.0) mande yon ti kredi */}
+              {/* Lisans animasyon kado yo (CC BY 4.0) mande yon ti kredi */}
               <p className="mt-2 text-center text-[10px] text-white/35">
-                Animasyon lyon: Noto Emoji © Google,{" "}
+                Animasyon kado yo: Noto Emoji © Google,{" "}
                 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">
                   {t("CC BY 4.0")}
                 </a>
