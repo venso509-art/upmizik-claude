@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { missingSupabaseEnv, supabaseEnv } from "./env";
 import { siteOrigin } from "@/lib/siteOrigin";
+import { needsMfaCode } from "@/lib/mfa";
 
 // Rafrechi sesyon Supabase la anvan chak paj, epi mete nouvo cookies yo nan repons lan.
 export async function updateSession(request: NextRequest) {
@@ -43,6 +44,16 @@ export async function updateSession(request: NextRequest) {
         const loginUrl = new URL("/konekte?bloke=1", siteOrigin(request));
         const redirect = NextResponse.redirect(loginUrl);
         // Pote cookies ki efase sesyon an yo sou redireksyon an
+        response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+        return redirect;
+      }
+
+      // 2FA: paj admin yo mande kòd 6 chif la si moun nan aktive 2FA epi li poko tape l
+      const path = request.nextUrl.pathname;
+      if (path.startsWith("/admin") && (await needsMfaCode(supabase))) {
+        const codeUrl = new URL("/konekte/2fa", siteOrigin(request));
+        codeUrl.searchParams.set("next", path + request.nextUrl.search);
+        const redirect = NextResponse.redirect(codeUrl);
         response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
         return redirect;
       }

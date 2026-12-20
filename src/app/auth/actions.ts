@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { AuthError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { needsMfaCode } from "@/lib/mfa";
 
 // badPassword: imèl/modpas pa bon (pou paj la konte echèk yo); resetPending: imèl la gen yon demann kòd aktif
 export type AuthState = { error?: string; message?: string; badPassword?: boolean; resetPending?: boolean } | undefined;
@@ -210,6 +211,8 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
     return { error: res.error, badPassword: res.badPassword, resetPending: res.badPassword ? await checkPasswordReset(email) : false };
   }
   revalidatePath("/", "layout");
+  // 2FA aktive: mande kòd 6 chif la touswit apre modpas la
+  if (await needsMfaCode(createClient())) redirect("/konekte/2fa");
   redirect(res.role === "artist" ? "/dashboard" : "/");
 }
 

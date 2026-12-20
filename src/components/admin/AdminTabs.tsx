@@ -41,6 +41,7 @@ export async function AdminTabs() {
           { href: "/admin/pub", label: "📢 Pub" },
           { href: "/admin/rpa", label: "🚀 RPA" },
           { href: "/admin/sekirite", label: "🔐 Sekirite" },
+          { href: "/admin/2fa", label: "📲 2FA" },
           { href: "/admin/modpas", label: "🔑 Modpas", badge: resets },
           { href: "/admin/achiv", label: "🗄️ Achiv" },
           { href: "/admin/mesaj", label: "📣 Mesaj" },
