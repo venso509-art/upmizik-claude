@@ -58,6 +58,17 @@ export function usePlayer() {
 // Yon ekout "reyèl" = omwen 5 segonn koute vre
 const REAL_PLAY_SECONDS = 5;
 
+// Payouts: while audio is really playing, tell the server how long we listened.
+// The server measures the time itself (capped per heartbeat) and decides on a valid stream.
+// Beats at 10 s, 20 s, 31 s (1 s of margin for the start_play round trip), then every 5 s
+// until the server gives a final answer, so a skip shortly after 30 s still counts.
+const HEARTBEAT_SECONDS = 10;
+function nextBeatAfter(listened: number) {
+  if (listened < 20) return 20;
+  if (listened < 31) return 31;
+  return listened + 5;
+}
+
 // ID sesyon navigatè a (pou streams yo): menm onglè = menm sesyon, kidonk yon chante konte yon fwa
 function streamSessionId(): string | null {
   try {
@@ -93,10 +104,12 @@ type PlaySession = {
   listened: number; // segonn koute vre
   lastTime: number;
   confirmed: boolean;
+  nextBeat: number; // listened seconds at which the next heartbeat is due
+  beatsDone: boolean; // server gave a final answer: stop sending
 };
 
 function newSession(trackId: string | null): PlaySession {
-  return { trackId, playId: null, listened: 0, lastTime: 0, confirmed: false };
+  return { trackId, playId: null, listened: 0, lastTime: 0, confirmed: false, nextBeat: HEARTBEAT_SECONDS, beatsDone: false };
 }
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
@@ -339,6 +352,20 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     play.lastTime = audio.currentTime;
     if (audio.paused || delta <= 0 || delta > 1.5) return; // yon "seek" pa konte kòm tan koute
     play.listened += delta;
+    if (!play.beatsDone && play.playId && play.listened >= play.nextBeat) {
+      play.nextBeat = nextBeatAfter(play.listened);
+      const position = Math.round(audio.currentTime * 1000);
+      void play.playId.then(async (id) => {
+        if (!id || play.beatsDone) return;
+        try {
+          const { data } = await createClient().rpc("play_heartbeat", { p_play_id: id, p_position_ms: position });
+          // "ok" = keep going, "throttled" = temporary, anything else is final
+          if (data && data !== "ok" && data !== "throttled") play.beatsDone = true;
+        } catch {
+          // network hiccup: the next heartbeat simply carries on
+        }
+      });
+    }
     if (play.listened >= REAL_PLAY_SECONDS && !play.confirmed && play.playId) {
       play.confirmed = true;
       play.playId.then(async (id) => {
