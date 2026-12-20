@@ -863,4 +863,17 @@ export const FR: Record<string, string> = {
   "15 pòs Sosyal pa jou, ki rete 60 jou": "15 posts Social par jour, visibles 60 jours",
   "Fichye 100 MB ak 10 kolaboratè pa chante": "Fichiers de 100 Mo et 10 collaborateurs par titre",
   "Badj verifye ak plan 12 mwa a": "Badge vérifié avec l'abonnement 12 mois",
+  // ----- Plan: modèl kat yo -----
+  "Chwazi plan ou sou UpMizik": "Choisissez votre abonnement UpMizik",
+  "Pouvwa a nan men w pou bati demen mizik nou an. Yon plan pou chak bezwen.": "Le pouvoir est entre vos mains pour bâtir l'avenir de notre musique. Un abonnement pour chaque besoin.",
+  "Chak mwa": "Mensuel",
+  "6 mwa (Ekonomize {n}%)": "6 mois (Économisez {n} %)",
+  "12 mwa (Badj verifye)": "12 mois (Badge vérifié)",
+  "Koutè (Fanatik)": "Auditeur (Fan)",
+  "Kòmanse koute gratis": "Commencer à écouter gratuitement",
+  "Ideal pou kòmanse": "Idéal pour débuter",
+  "Pi popilè / Verifye": "Populaire / Vérifié",
+  "Debloke Atis Pro": "Débloquer Artiste Pro",
+  "6 mwa: -{n}% rabè | 12 mwa: Badj verifye": "6 mois : -{n} % | 12 mois : badge vérifié",
+  "Badj verifye otomatik si w peye 12 mwa davans": "Badge vérifié automatique si vous payez 12 mois d'avance",
 };

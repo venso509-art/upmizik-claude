@@ -46,6 +46,7 @@ export const PLAN_FEATURES: Record<"listener" | "artist_starter" | "artist_pro",
     tk("Ou ka antre nan Top 10 la"),
   ],
   artist_pro: [
+    tk("Badj verifye otomatik si w peye 12 mwa davans"),
     tk("Tout sa ki nan Starter"),
     tk("Fè live an dirèk epi resevwa kado"),
     tk("Stati 24 è, epi wè kiyès ki gade yo"),
@@ -54,7 +55,6 @@ export const PLAN_FEATURES: Record<"listener" | "artist_starter" | "artist_pro",
     tk("Chante an vedèt anlè paj ou"),
     tk("15 pòs Sosyal pa jou, ki rete 60 jou"),
     tk("Fichye 100 MB ak 10 kolaboratè pa chante"),
-    tk("Badj verifye ak plan 12 mwa a"),
   ],
 };
 

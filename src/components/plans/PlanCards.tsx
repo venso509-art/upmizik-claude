@@ -84,9 +84,33 @@ function Check({ on }: { on: boolean }) {
   );
 }
 
-const CTA_BASE = "block w-full rounded-full px-5 py-3 text-center text-sm font-bold transition";
-function Cta({ href, onClick, children, primary, disabled }: { href?: string; onClick?: () => void; children: React.ReactNode; primary?: boolean; disabled?: boolean }) {
-  const cls = `${CTA_BASE} ${disabled ? "cursor-default bg-zinc-800 text-zinc-400" : primary ? "btn-primary" : "border border-zinc-600 text-white hover:border-white"}`;
+type Tone = "listener" | "starter" | "pro";
+
+// Koulè chak kat (modèl Venso a): Koutè gri, Starter ble/sian, Pro jòn sitwon UpMizik
+const TONE = {
+  listener: {
+    card: "border border-zinc-700/70",
+    pill: "bg-zinc-700 text-zinc-100",
+    check: "text-teal-300",
+    cta: "border border-teal-400/70 text-white hover:bg-teal-400/10",
+  },
+  starter: {
+    card: "border-2 border-sky-400/80 shadow-[0_0_40px_-8px_rgba(56,189,248,0.45)]",
+    pill: "bg-gradient-to-r from-cyan-400 to-blue-500 text-white",
+    check: "text-cyan-300",
+    cta: "bg-gradient-to-r from-cyan-400 to-blue-500 text-white hover:brightness-110",
+  },
+  pro: {
+    card: "border-2 border-citron-400/90 shadow-[0_0_44px_-8px_rgba(255,215,0,0.45)]",
+    pill: "bg-gradient-to-r from-citron-300 to-amber-400 text-zinc-950",
+    check: "text-citron-400",
+    cta: "bg-gradient-to-r from-citron-300 to-amber-400 text-zinc-950 hover:brightness-105",
+  },
+} as const;
+
+const CTA_BASE = "block w-full rounded-xl px-5 py-3.5 text-center text-sm font-bold transition";
+function Cta({ href, onClick, children, tone, disabled }: { href?: string; onClick?: () => void; children: React.ReactNode; tone: Tone; disabled?: boolean }) {
+  const cls = `${CTA_BASE} ${disabled ? "cursor-default bg-zinc-800 text-zinc-400" : TONE[tone].cta}`;
   if (disabled) return <span className={cls}>{children}</span>;
   if (href)
     return (
@@ -114,6 +138,7 @@ export function PlanCards({ quotes, viewer }: Props) {
   const perMonth = (q: PlanQuote) => usd(q.amount_usd / q.months);
   const optionLabel: Record<ProOption, string> = { artist_pro_monthly: t("1 mwa"), artist_pro_semi: t("6 mwa"), artist_pro_annual: t("12 mwa") };
   const periodSuffix = (q: PlanQuote) => (q.months === 1 ? t("/ mwa") : q.months === 12 ? t("/ ane") : t("/ 6 mwa"));
+  const semi = quotes.artist_pro_semi;
 
   const current = (f: Family) =>
     (f === "listener" && viewer.kind === "listener") ||
@@ -123,136 +148,121 @@ export function PlanCards({ quotes, viewer }: Props) {
   // Bouton pou yon plan atis, dapre eta moun nan
   function artistCta(q: PlanQuote, family: "starter" | "pro", small = false) {
     const title = family === "starter" ? t("Atis Starter") : t("Atis Pro");
-    const primary = family === "pro" && !small;
-    if (viewer.kind === "guest") return <Cta href="/enskri?wol=atis" primary={primary}>{t("Kòmanse kòm atis")}</Cta>;
-    if (viewer.kind === "listener") return <Cta href="/vin-atis" primary={primary}>{t("Vin atis")}</Cta>;
-    if (viewer.kind === "artist_pending") return <Cta disabled>{t("Kont ou ap tann apwobasyon")}</Cta>;
-    if (viewer.pendingPayment) return <Cta disabled>{t("Peman ou ap tann validasyon")}</Cta>;
+    const tone: Tone = small ? "listener" : family;
+    if (viewer.kind === "guest") return <Cta href="/enskri?wol=atis" tone={tone}>{family === "pro" && !small ? t("Debloke Atis Pro") : t("Kòmanse kòm atis")}</Cta>;
+    if (viewer.kind === "listener") return <Cta href="/vin-atis" tone={tone}>{t("Vin atis")}</Cta>;
+    if (viewer.kind === "artist_pending") return <Cta disabled tone={tone}>{t("Kont ou ap tann apwobasyon")}</Cta>;
+    if (viewer.pendingPayment) return <Cta disabled tone={tone}>{t("Peman ou ap tann validasyon")}</Cta>;
     const active = family === "starter" ? viewer.starterActive && !viewer.proActive : viewer.proActive;
     return (
-      <Cta primary={primary} onClick={() => setCheckout({ quote: q, title })}>
-        {active ? t("Pwolonje plan an") : family === "starter" ? t("Chwazi Starter") : t("Chwazi Pro")}
+      <Cta tone={tone} onClick={() => setCheckout({ quote: q, title })}>
+        {active ? t("Pwolonje plan an") : family === "starter" ? t("Chwazi Starter") : t("Debloke Atis Pro")}
       </Cta>
     );
   }
 
-  // Yon kat: tout seksyon yo gen menm wotè sou 3 kat yo, konsa yo aliyen nèt
-  function Card({
-    family,
-    title,
-    tagline,
-    selector,
-    price,
-    priceNote,
-    note,
-    features,
-    cta,
-    highlight,
-  }: {
-    family: Family;
-    title: string;
-    tagline: string;
-    selector?: React.ReactNode;
-    price: React.ReactNode;
-    priceNote: React.ReactNode;
-    note?: React.ReactNode;
-    features: string[];
-    cta: React.ReactNode;
-    highlight?: boolean;
-  }) {
+  function Card({ tone, pill, title, price, sub, cta, features }: { tone: Tone; pill: string; title: string; price: React.ReactNode; sub?: React.ReactNode; cta: React.ReactNode; features: string[] }) {
     return (
-      <section className={`relative flex flex-col rounded-2xl bg-zinc-900 p-7 ${highlight ? "ring-2 ring-citron-400" : ""}`}>
-        {highlight && <span className="absolute -top-3 left-7 rounded-full bg-citron-400 px-3 py-1 text-xs font-bold text-zinc-950">{t("Pi bon chwa pou atis")}</span>}
-        <div className="flex h-7 items-center justify-between">
-          <h2 className="text-xl font-bold text-white">{title}</h2>
-          {current(family) && <span className="rounded-full bg-zinc-800 px-2.5 py-1 text-xs font-semibold text-zinc-300">{t("Plan ou")}</span>}
-        </div>
-        <p className="mt-1 h-5 text-sm text-zinc-400">{tagline}</p>
-        <div className="mt-5 h-10">{selector}</div>
-        <div className="mt-4 flex h-12 items-end">{price}</div>
-        <p className="mt-1 h-5 text-sm tabular-nums text-zinc-500">{priceNote}</p>
-        <div className="mt-3 flex h-9 items-center">{note}</div>
-        <ul className="mt-5 flex-1 space-y-3 border-t border-zinc-800 pt-5 text-sm">
+      <section className={`relative flex flex-col rounded-2xl bg-zinc-900/80 px-7 pb-8 pt-10 ${TONE[tone].card}`}>
+        <span className={`absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wide ${TONE[tone].pill}`}>
+          {pill}
+        </span>
+        <h2 className="flex items-center justify-center gap-2 text-center text-xl font-bold uppercase tracking-wide text-white">
+          {title}
+          {current(tone) && <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-zinc-300">{t("Plan ou")}</span>}
+        </h2>
+        <div className="mt-4 flex h-14 items-baseline justify-center gap-2">{price}</div>
+        <div className="flex h-9 items-start justify-center">{sub}</div>
+        <div className="mt-4">{cta}</div>
+        <ul className="mt-7 flex-1 space-y-3 border-t border-zinc-700/60 pt-7 text-sm">
           {features.map((f) => (
-            <li key={f} className="flex gap-3 text-zinc-300">
-              <LineIcon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-citron-400" />
+            <li key={f} className="flex gap-3 text-zinc-200">
+              <LineIcon name="check" className={`mt-0.5 h-4 w-4 shrink-0 ${TONE[tone].check}`} />
               <span>{t(f)}</span>
             </li>
           ))}
         </ul>
-        <div className="mt-8">{cta}</div>
       </section>
     );
   }
 
   const bigPrice = (value: string, suffix: string, strike?: string) => (
-    <p className="flex items-baseline gap-2">
-      <span className="text-4xl font-bold tracking-tight text-white tabular-nums">{value}</span>
+    <>
+      <span className="text-5xl font-extrabold tracking-tight text-white tabular-nums">{value}</span>
       {strike && <span className="text-lg text-zinc-500 line-through tabular-nums">{strike}</span>}
       <span className="text-base font-medium text-zinc-400">{suffix}</span>
-    </p>
+    </>
   );
 
   return (
     <>
+      {/* ===== BOUTON PERYÒD LA (Atis Pro) ===== */}
+      <div className="mb-14 flex justify-center">
+        <div className="inline-grid grid-cols-3 overflow-hidden rounded-xl border border-zinc-700 bg-zinc-900 text-xs sm:text-sm" role="radiogroup" aria-label={t("Peryòd peman")}>
+          {PRO_OPTIONS.map((o, i) => (
+            <button
+              key={o}
+              type="button"
+              role="radio"
+              aria-checked={option === o}
+              onClick={() => setOption(o)}
+              className={`px-3 py-2.5 font-medium transition sm:px-5 ${i > 0 ? "border-l border-zinc-700" : ""} ${option === o ? "bg-zinc-700 text-white" : "text-zinc-400 hover:text-white"}`}
+            >
+              {o === "artist_pro_monthly" ? (
+                t("Chak mwa")
+              ) : o === "artist_pro_semi" ? (
+                t("6 mwa (Ekonomize {n}%)", { n: semi.discount_percent })
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  {t("12 mwa (Badj verifye)")} <LineIcon name="check" className="h-3.5 w-3.5 text-emerald-400" />
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* ===== 3 KAT YO ===== */}
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-8 lg:grid-cols-3 lg:gap-6">
         <Card
-          family="listener"
-          title={t("Koutè")}
-          tagline={t("Pou fanatik mizik ayisyen")}
-          price={bigPrice(t("Gratis"), "")}
-          priceNote={t("Pou toujou")}
+          tone="listener"
+          pill={t("Gratis")}
+          title={t("Koutè (Fanatik)")}
+          price={bigPrice("$0", t("/ mwa"))}
+          cta={viewer.kind === "guest" ? <Cta href="/enskri" tone="listener">{t("Kòmanse koute gratis")}</Cta> : <Cta disabled tone="listener">{t("Enkli nan kont ou")}</Cta>}
           features={PLAN_FEATURES.listener}
-          cta={viewer.kind === "guest" ? <Cta href="/enskri">{t("Kreye kont gratis")}</Cta> : <Cta disabled>{t("Enkli nan kont ou")}</Cta>}
         />
         <Card
-          family="starter"
+          tone="starter"
+          pill={t("Ideal pou kòmanse")}
           title={t("Atis Starter")}
-          tagline={t("Pou atis k ap kòmanse")}
           price={bigPrice(usd(starter.amount_usd), t("/ ane"))}
-          priceNote={<>{t("≈ {price} / mwa", { price: perMonth(starter) })} · {formatHTG(starter.amount_htg)}</>}
-          features={PLAN_FEATURES.artist_starter}
+          sub={<span className="text-sm tabular-nums text-zinc-500">{t("≈ {price} / mwa", { price: perMonth(starter) })} · {formatHTG(starter.amount_htg)}</span>}
           cta={artistCta(starter, "starter")}
+          features={PLAN_FEATURES.artist_starter}
         />
         <Card
-          family="pro"
-          highlight
+          tone="pro"
+          pill={t("Pi popilè / Verifye")}
           title={t("Atis Pro")}
-          tagline={t("Pou atis ki vle grandi")}
-          selector={
-            <div className="grid h-10 grid-cols-3 gap-1 rounded-full bg-zinc-950 p-1" role="radiogroup" aria-label={t("Peryòd peman")}>
-              {PRO_OPTIONS.map((o) => (
-                <button
-                  key={o}
-                  type="button"
-                  role="radio"
-                  aria-checked={option === o}
-                  onClick={() => setOption(o)}
-                  className={`rounded-full text-sm font-semibold transition ${option === o ? "bg-white text-zinc-950" : "text-zinc-400 hover:text-white"}`}
-                >
-                  {optionLabel[o]}
-                </button>
-              ))}
-            </div>
-          }
           price={bigPrice(usd(pro.amount_usd), periodSuffix(pro), pro.discount_percent > 0 ? usd(pro.list_price_usd) : undefined)}
-          priceNote={<>{pro.months > 1 && <>{t("≈ {price} / mwa", { price: perMonth(pro) })} · </>}{formatHTG(pro.amount_htg)}</>}
-          note={
-            pro.discount_percent > 0 ? (
-              <span className="rounded-full bg-emerald-500/10 px-3 py-1.5 text-sm font-semibold text-emerald-300">
-                {t("Ekonomize {amount} ({n}%)", { amount: usd(pro.savings_usd), n: pro.discount_percent })}
-              </span>
-            ) : pro.grants_verified_badge ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1D9BF0]/10 px-3 py-1.5 text-sm font-semibold text-sky-200">
-                <VerifiedBadge className="!ml-0" /> {t("Badj verifye enkli")}
-              </span>
-            ) : (
-              <span className="text-sm text-zinc-500">{t("Peye mwa pa mwa")}</span>
-            )
+          sub={
+            <span className="inline-flex items-center gap-1 rounded-full border border-zinc-700 bg-zinc-950/60 px-3 py-1 text-xs text-zinc-300">
+              {pro.discount_percent > 0 ? (
+                t("Ekonomize {amount} ({n}%)", { amount: usd(pro.savings_usd), n: pro.discount_percent })
+              ) : pro.grants_verified_badge ? (
+                <>
+                  {t("Badj verifye enkli")} <VerifiedBadge className="!ml-0" />
+                </>
+              ) : (
+                <>
+                  {t("6 mwa: -{n}% rabè | 12 mwa: Badj verifye", { n: semi.discount_percent })} <LineIcon name="check" className="h-3.5 w-3.5 text-emerald-400" />
+                </>
+              )}
+            </span>
           }
-          features={PLAN_FEATURES.artist_pro}
           cta={artistCta(pro, "pro")}
+          features={PLAN_FEATURES.artist_pro}
         />
       </div>
 

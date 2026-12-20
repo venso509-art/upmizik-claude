@@ -42,8 +42,8 @@ export default async function PlansPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 md:py-20">
       <header className="mx-auto max-w-2xl text-center">
-        <h1 className="text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">{t("Chwazi plan ou")}</h1>
-        <p className="mt-4 text-lg text-zinc-400">{t("Koute gratis. Pibliye mizik ou ak yon plan atis.")}</p>
+        <h1 className="text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">{t("Chwazi plan ou sou UpMizik")}</h1>
+        <p className="mt-4 text-lg text-zinc-400">{t("Pouvwa a nan men w pou bati demen mizik nou an. Yon plan pou chak bezwen.")}</p>
       </header>
 
       <div className="mt-14">
