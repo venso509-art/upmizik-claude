@@ -8,6 +8,7 @@ import { InstallAppButton } from "@/components/InstallAppPrompt";
 import { Portal } from "@/components/Portal";
 import { LineIcon, type LineIconName } from "@/components/LineIcon";
 import { useT } from "@/components/LangProvider";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export type MenuItem = {
   href: string;
@@ -110,13 +111,13 @@ export function MobileMenu({
               konsa okenn kouch nan paj la (blur header a, fon paj akèy la...) pa ka kouvri yo */}
           <Portal>
             <div
-              className="fixed inset-x-0 bottom-0 top-[calc(4rem+env(safe-area-inset-top))] z-[55] touch-none bg-black/60"
+              className="fixed inset-x-0 bottom-0 top-[calc(7.125rem+env(safe-area-inset-top))] z-[55] touch-none bg-black/60"
               onClick={close}
               aria-hidden
             />
             <nav
               ref={navRef}
-              className="fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-[60] max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] overflow-y-auto overscroll-contain rounded-b-2xl border-b border-zinc-800 bg-zinc-950 px-4 pb-5 pt-4 motion-safe:animate-menu-drop lg:hidden"
+              className="fixed inset-x-0 top-[calc(7.125rem+env(safe-area-inset-top))] z-[60] max-h-[calc(100dvh-8rem-env(safe-area-inset-top))] overflow-y-auto overscroll-contain rounded-b-2xl border-b border-zinc-800 bg-zinc-950 px-4 pb-5 pt-4 motion-safe:animate-menu-drop lg:hidden"
             >
               {/* ===== Kat pwofil ===== */}
               {name && (
@@ -230,6 +231,11 @@ export function MobileMenu({
 
               {/* ===== Enstale app la + dekonekte ===== */}
               <div style={step(firstGrid + grid.length)} className={`${ITEM} mt-4 space-y-2 border-t border-zinc-800 pt-4`}>
+                {/* Mòd klè / sonb (sou òdinatè li nan header a) */}
+                <div className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[15px] font-semibold text-zinc-300">
+                  <span>{t("Mòd klè / sonb")}</span>
+                  <ThemeToggle />
+                </div>
                 <InstallAppButton />
                 {loggedIn && (
                   <form action={logout}>

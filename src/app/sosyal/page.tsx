@@ -67,7 +67,7 @@ export default async function SocialPage({ searchParams }: { searchParams: { q?:
           </Link>
         )}
 
-        <div className="sticky top-16 z-30 -mx-4 mt-6 flex gap-2 bg-zinc-950 px-4 py-3">
+        <div className="sticky top-[calc(7.125rem+env(safe-area-inset-top))] z-30 -mx-4 mt-6 flex gap-2 bg-zinc-950 px-4 py-3 lg:top-16">
           <SearchInput initial={q} placeholder={t("Chache nan pòs yo oswa yon atis…")} />
           <RefreshButton />
         </div>

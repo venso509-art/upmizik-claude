@@ -10,6 +10,7 @@ import { contestPublished } from "@/lib/contestServer";
 import { SideRail, type RailItem } from "@/components/SideRail";
 import { LineIcon } from "@/components/LineIcon";
 import { getT } from "@/lib/i18n/server";
+import { GuestMenu } from "@/components/GuestMenu";
 
 function Bell({ unread }: { unread: number }) {
   const t = getT();
@@ -76,6 +77,18 @@ export async function Header() {
     ...(admin ? [{ href: "/admin", label: t("Admin"), icon: "shield" as const, hint: t("Jesyon sit la"), tone: "admin" as const }] : []),
   ];
 
+  // Meni ☰ pou moun ki pa konekte
+  const guestItems: MenuItem[] = [
+    { href: "/enskri", label: t("Kreye kont gratis"), icon: "user", tone: "primary" },
+    { href: "/", label: t("Akèy"), icon: "home", hint: t("Nouvo mizik") },
+    { href: "/atis", label: t("Atis"), icon: "mic", hint: t("Tout atis yo") },
+    { href: "/sosyal", label: t("Sosyal"), icon: "chat", hint: t("Nouvèl atis yo") },
+    { href: "/live", label: t("Live yo"), icon: "live", hint: t("An dirèk kounye a"), tone: "live" },
+    { href: "/plan", label: t("Plan ak pri"), icon: "star", hint: t("Koutè, Starter, Pro") },
+    { href: "/telechaje", label: t("Mizik offline"), icon: "download", hint: t("San entènèt") },
+    { href: "/konekte", label: t("Konekte"), icon: "user", hint: t("Mwen gen kont deja") },
+  ];
+
   // Ba gòch la sou òdinatè: menm lyen yo, an 2 gwoup
   const railGroups: { title: string; items: RailItem[] }[] = [
     {
@@ -127,8 +140,8 @@ export async function Header() {
       {user && <NotificationListener userId={user.id} />}
       {/* Koutè yo: ti kat "Ou se atis? Vin atis" */}
       {user && !isArtist && <BecomeArtistPrompt />}
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
-        <Link href="/" className="flex shrink-0 items-center gap-2 text-lg font-bold tracking-tight lg:hidden" aria-label={t("UpMizik: paj akèy")}>
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 px-4 lg:h-16 lg:flex-nowrap">
+        <Link href="/" className="flex h-16 shrink-0 items-center gap-2 text-lg font-bold tracking-tight lg:hidden" aria-label={t("UpMizik: paj akèy")}>
           {/* Logo won UpMizik la */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.jpg" alt="" width={36} height={36} className="h-8 w-8 rounded-full bg-white object-cover" />
@@ -137,13 +150,13 @@ export async function Header() {
           </span>
         </Link>
 
-        {/* Ba rechèch la nan mitan (òdinatè), oswa bouton 🔍 (telefòn) */}
-        <div className="flex min-w-0 flex-1 justify-end md:justify-center md:px-4 lg:px-6">
+        {/* Ba rechèch la: nan mitan header a sou òdinatè; sou pwòp liy li anba logo a sou telefòn ak tablèt */}
+        <div className="order-last flex w-full min-w-0 pb-2.5 lg:order-none lg:w-auto lg:flex-1 lg:justify-center lg:px-6 lg:pb-0">
           <HeaderSearch />
         </div>
 
-        {/* ☀️ / 🌙 Mòd klè oswa sonb */}
-        <ThemeToggle />
+        {/* ☀️ / 🌙 Mòd klè oswa sonb: header a sou òdinatè, meni ☰ a sou telefòn */}
+        <ThemeToggle className="hidden lg:flex" />
 
         {user ? (
           <>
@@ -159,17 +172,11 @@ export async function Header() {
             </div>
           </>
         ) : (
-          <nav className="flex shrink-0 items-center gap-1 sm:gap-2 lg:hidden">
-            <Link href="/konekte" className="rounded-full px-3 py-1.5 text-sm font-semibold text-zinc-300 transition hover:text-white">
-              {t("Konekte")}
-            </Link>
-            <Link
-              href="/enskri"
-              className="btn-primary rounded-full px-4 py-1.5 text-sm"
-            >
-              {t("Enskri")}
-            </Link>
-          </nav>
+          // ===== TELEFÒN, pa konekte: ikòn moun (Konekte / Kreye kont) + meni ☰ =====
+          <div className="flex shrink-0 items-center gap-1 lg:hidden">
+            <GuestMenu />
+            <MobileMenu items={guestItems} name={null} loggedIn={false} role="listener" avatarUrl={null} />
+          </div>
         )}
       </div>
     </header>

@@ -910,4 +910,7 @@ export const FR: Record<string, string> = {
   "Non sa a rezève. Chwazi yon lòt.": "Ce nom est réservé. Choisissez-en un autre.",
   "Yon lòt atis deja pran non sa a.": "Un autre artiste a déjà pris ce nom.",
   "Ou chanje lyen ou 3 fwa nan 30 jou. Eseye ankò pita.": "Vous avez changé votre lien 3 fois en 30 jours. Réessayez plus tard.",
+  Kont: "Compte",
+  "Gratis pou koute, like ak kòmante.": "Gratuit pour écouter, aimer et commenter.",
+  "Mòd klè / sonb": "Mode clair / sombre",
 };

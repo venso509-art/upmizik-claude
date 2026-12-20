@@ -266,7 +266,7 @@ export function HeaderSearch() {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
       if (e.key !== "/" || el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) return;
-      if (window.matchMedia("(min-width: 768px)").matches) {
+      if (window.matchMedia("(min-width: 1024px)").matches) {
         e.preventDefault();
         inputRef.current?.focus();
       }
@@ -323,7 +323,7 @@ export function HeaderSearch() {
   return (
     <>
       {/* ===== ÒDINATÈ: ba won nan mitan header a ===== */}
-      <div ref={boxRef} className="relative hidden w-full max-w-md md:block">
+      <div ref={boxRef} className="relative hidden w-full max-w-md lg:block">
         <form onSubmit={submit} role="search">
           <div
             className={`group flex h-11 items-center gap-2 rounded-full border px-4 transition ${
@@ -380,23 +380,24 @@ export function HeaderSearch() {
         )}
       </div>
 
-      {/* ===== TELEFÒN: bouton 🔍 ki louvri yon ekran rechèch ===== */}
+      {/* ===== TELEFÒN AK TABLÈT: yon ba rechèch sou tout lajè a, ki louvri ekran rechèch la ===== */}
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
-        className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-200 transition hover:bg-zinc-800 md:hidden"
+        className="flex h-10 w-full items-center gap-2.5 rounded-full bg-zinc-900 px-4 text-left text-sm text-zinc-500 transition hover:bg-zinc-800 lg:hidden"
         aria-label={t("Chache")}
       >
-        <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
+        <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0 text-zinc-400" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" strokeLinecap="round" />
         </svg>
+        <span className="truncate">{t("Chache atis, chante, jan…")}</span>
       </button>
 
       {mobileOpen && (
         <Portal>
           <div
-            className="fixed inset-x-0 top-0 z-[70] flex h-[100dvh] flex-col overflow-hidden overscroll-contain bg-zinc-950 md:hidden"
+            className="fixed inset-x-0 top-0 z-[70] flex h-[100dvh] flex-col overflow-hidden overscroll-contain bg-zinc-950 lg:hidden"
             style={vvBox ? { top: vvBox.top, height: vvBox.height } : undefined}
             role="dialog"
             aria-modal
