@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { withdrawalAction } from "@/app/admin/actions";
 import { formatMicroUSD } from "@/lib/money";
+import { usePayRate } from "@/components/admin/PayDay";
 
 export type WithdrawalAdminRow = {
   id: string;
@@ -41,7 +42,9 @@ function Row({ w, canAct }: { w: WithdrawalAdminRow; canAct: boolean }) {
   const [rate, setRate] = useState("");
   const [reference, setReference] = useState("");
   const usd = formatMicroUSD(w.amount_micro);
-  const rateNum = Number(rate.replace(",", "."));
+  const dayRate = usePayRate();
+  // the row's own rate if typed, otherwise the rate of the day from the Jou peman box
+  const rateNum = rate ? Number(rate.replace(",", ".")) : dayRate ?? NaN;
   const htg = Number.isFinite(rateNum) && rateNum > 0 ? Math.round((w.amount_micro * rateNum) / 10_000) / 100 : null;
 
   function run(action: "approve" | "reject" | "fail" | "pay", opts: { note?: string; htgPerUsd?: number; reference?: string } = {}) {
@@ -62,7 +65,7 @@ function Row({ w, canAct }: { w: WithdrawalAdminRow; canAct: boolean }) {
 
   function pay() {
     if (!htg || !reference.trim()) {
-      setError("Mete to a ak referans lan.");
+      setError("Mete to a (oswa to jou a anlè) ak referans lan.");
       return;
     }
     const methodLabel = w.method === "moncash" ? "MonCash" : "NatCash";
@@ -108,7 +111,7 @@ function Row({ w, canAct }: { w: WithdrawalAdminRow; canAct: boolean }) {
           )}
           {w.status === "approved" && paying && (
             <>
-              <input value={rate} onChange={(e) => setRate(e.target.value.replace(/[^\d.,]/g, ""))} inputMode="decimal" placeholder="To HTG (egz: 131.5)"
+              <input value={rate} onChange={(e) => setRate(e.target.value.replace(/[^\d.,]/g, ""))} inputMode="decimal" placeholder={dayRate ? `To: ${dayRate}` : "To HTG (egz: 131.5)"}
                 className="w-40 rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-white" />
               <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={100} placeholder="Referans tranzaksyon"
                 className="w-44 rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-white" />
