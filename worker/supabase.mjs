@@ -14,7 +14,12 @@ export function createClient({ url, anonKey, email, password }) {
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT),
     });
-    if (!res.ok) throw new Error(`auth ${grant} failed: HTTP ${res.status}`);
+    if (!res.ok) {
+      // Supabase sends a short reason code (e.g. invalid_credentials, email_not_confirmed): log only that, never the body
+      const info = await res.json().catch(() => ({}));
+      const code = String(info.error_code ?? info.error ?? "").replace(/[^\w.-]/g, "").slice(0, 60);
+      throw new Error(`auth ${grant} failed: HTTP ${res.status}${code ? ` (${code})` : ""}`);
+    }
     const data = await res.json();
     session = {
       access_token: data.access_token,
