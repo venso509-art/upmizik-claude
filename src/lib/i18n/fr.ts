@@ -1848,4 +1848,10 @@ export const FR: Record<string, string> = {
   "Konpare tout plan yo": "Comparer tous les abonnements",
   "Kontinye: peye plan Pro a": "Continuer : payer l'abonnement Pro",
   "Pou aktive kont atis ou epi kòmanse pibliye mizik, chwazi plan ou (Starter oswa Pro), peye l epi voye prèv la. Ekip UpMizik la ap verifye l rapid.": "Pour activer votre compte artiste et commencer à publier, choisissez votre abonnement (Starter ou Pro), payez-le et envoyez la preuve. L'équipe UpMizik la vérifiera rapidement.",
+  "Koneksyon ak Google poko aktive. Itilize imèl ou pou kounye a.": "La connexion avec Google n'est pas encore activée. Utilisez votre e-mail pour le moment.",
+  "Google pa reponn. Eseye ankò.": "Google ne répond pas. Réessayez.",
+  "Tann yon ti moman…": "Un instant…",
+  "Kontinye ak Google": "Continuer avec Google",
+  "oswa ak imèl ou": "ou avec votre e-mail",
+  "Rekòmande": "Recommandé",
 };

@@ -43,7 +43,7 @@ export function SignupPlanPicker({
       {children}
     </label>
   );
-  const head = (icon: Parameters<typeof LineIcon>[0]["name"], title: string, price: React.ReactNode, hint: string) => (
+  const head = (icon: Parameters<typeof LineIcon>[0]["name"], title: React.ReactNode, price: React.ReactNode, hint: string) => (
     <span className="flex items-start gap-3">
       <LineIcon name={icon} className="mt-0.5 h-5 w-5 shrink-0 text-zinc-300" />
       <span className="min-w-0 flex-1">
@@ -77,7 +77,10 @@ export function SignupPlanPicker({
               <input type="radio" name="plan_choice" value={proCode} checked={proSelected} onChange={() => onChange(proCode)} className="sr-only" />
               {head(
                 "star",
-                t("Atis Pro"),
+                <span className="inline-flex items-center gap-2">
+                  {t("Atis Pro")}
+                  <span className="rounded-full bg-citron-400 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-zinc-950">{t("Rekòmande")}</span>
+                </span>,
                 <>
                   {usd(pro.amount_usd)}{" "}
                   <span className="font-normal text-zinc-400">{pro.months === 1 ? t("/ mwa") : t("/ {n} mwa", { n: pro.months })}</span>

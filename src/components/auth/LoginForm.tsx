@@ -7,6 +7,7 @@ import { useFormState } from "react-dom";
 import { checkPasswordReset, login } from "@/app/auth/actions";
 import { PasswordReset, type ResetStep } from "./PasswordReset";
 import { Field, FormMessage, SubmitButton, inputClass } from "./ui";
+import { GoogleButton, OrDivider } from "./GoogleButton";
 import { useT } from "@/components/LangProvider";
 
 const FAILS_BEFORE_RESET = 2; // apre 2 move modpas, nou pwopoze moun nan chanje l
@@ -36,6 +37,8 @@ export function LoginForm({ notice, startReset = false }: { notice?: string; sta
   return (
     <form action={formAction} className="space-y-5">
       <FormMessage message={notice} />
+      <GoogleButton />
+      <OrDivider />
 
       {hasCode && (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-100">
