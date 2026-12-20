@@ -1828,7 +1828,7 @@ export const FR: Record<string, string> = {
   "Retrè mwen yo": "Mes retraits",
   "Referans": "Référence",
   "Montan (USD)": "Montant (USD)",
-  "Ou resevwa lajan an an goud, ak to dola jou nou peye a.": "Vous recevez l'argent en gourdes, au taux du dollar du jour du paiement.",
+  "Peman yo fèt chak 15 nan mwa a. Ou resevwa lajan an an goud, ak to dola jou nou peye a.": "Les paiements sont faits le 15 de chaque mois. Vous recevez l'argent en gourdes, au taux du dollar du jour du paiement.",
   "Montan minimòm lan se {x}.": "Le montant minimum est de {x}.",
   "Montan an depase balans disponib ou ({x}).": "Le montant dépasse votre solde disponible ({x}).",
   "Apwouve, ap peye": "Approuvé, paiement en cours",

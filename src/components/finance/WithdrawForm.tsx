@@ -78,7 +78,7 @@ export function WithdrawForm({
         <input name="pin" type="password" inputMode="numeric" autoComplete="off" required pattern="\d{4,6}" maxLength={6} placeholder="••••" className={`${inputClass} tracking-[0.5em]`} />
       </Field>
 
-      <p className="text-xs text-zinc-500">{t("Ou resevwa lajan an an goud, ak to dola jou nou peye a.")}</p>
+      <p className="text-xs text-zinc-500">{t("Peman yo fèt chak 15 nan mwa a. Ou resevwa lajan an an goud, ak to dola jou nou peye a.")}</p>
 
       {tooLow && <FormMessage error={t("Montan minimòm lan se {x}.", { x: formatMicroUSD(minMicro) })} />}
       {tooHigh && <FormMessage error={t("Montan an depase balans disponib ou ({x}).", { x: formatMicroUSD(availableMicro) })} />}

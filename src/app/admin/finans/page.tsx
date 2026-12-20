@@ -6,6 +6,7 @@ import { AdminTabs } from "@/components/admin/AdminTabs";
 import { PayoutSettingsForm } from "@/components/admin/PayoutSettingsForm";
 import { WithdrawalQueue, type WithdrawalAdminRow } from "@/components/admin/WithdrawalQueue";
 import { CollaboratorStreamDues, type CollaboratorStreamDue } from "@/components/admin/CollaboratorStreamDues";
+import { PayDay, type PayDaySummary } from "@/components/admin/PayDay";
 import { formatMicroUSD, microToUsdInput } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Admin: Finans | UpMizik" };
@@ -84,9 +85,10 @@ export default async function AdminFinancePage() {
     supabase.rpc("is_finance_admin"),
     supabase.rpc("admin_finance_audit", { p_limit: 100 }),
   ]);
-  const [withdrawalsRes, duesRes] = await Promise.all([
+  const [withdrawalsRes, duesRes, summaryRes] = await Promise.all([
     supabase.rpc("admin_withdrawals", { p_limit: 100 }),
     supabase.rpc("admin_collaborator_stream_dues"),
+    supabase.rpc("admin_payout_day_summary"),
   ]);
   const dues = (duesRes.data ?? []) as CollaboratorStreamDue[];
   const withdrawals = (withdrawalsRes.data ?? []) as WithdrawalAdminRow[];
@@ -102,7 +104,8 @@ export default async function AdminFinancePage() {
       <h1 className="text-3xl font-extrabold tracking-tight text-white">Finans</h1>
       <p className="mt-1 text-zinc-400">Paramèt lajan streams yo ak retrè yo. Chak chanjman anrejistre nan jounal la.</p>
 
-      <section className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+      <PayDay summary={(summaryRes.data ?? null) as PayDaySummary | null} canPay={canEdit}>
+      <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
         <h2 className="text-lg font-bold text-white">Retrè USD {openCount > 0 && <span className="text-citron-300">({openCount} louvri)</span>}</h2>
         <p className="mt-0.5 text-sm text-zinc-500">
           Apwouve demann lan, voye lajan an sou MonCash/NatCash, epi make l peye ak to HTG jou a ak referans lan. Si w rejte oswa si l pa pase, lajan an retounen sou balans atis la.
@@ -133,6 +136,7 @@ export default async function AdminFinancePage() {
           )}
         </div>
       </section>
+      </PayDay>
 
       <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
         <h2 className="text-lg font-bold text-white">Ekspòte (CSV)</h2>
