@@ -89,3 +89,22 @@ export async function cleanOrphanFiles(): Promise<{ error?: string; removed?: nu
   revalidatePath("/admin/sekirite");
   return { removed, failed };
 }
+
+// Monthly close of stream earnings (payouts phase 4). The database checks the
+// finance_admin role and the 2FA session; this only forwards the call.
+export async function confirmStreamClose(month: string): Promise<{ error?: string; ok?: boolean }> {
+  if (!/^\d{4}-\d{2}-01$/.test(month)) return { error: "Mwa a pa bon." };
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
+  const { error } = await supabase.rpc("confirm_stream_close", { p_month: month });
+  if (error) {
+    if (error.code === "42501") return { error: "Se sèlman finance admin (ak 2FA) ki ka konfime yon mwa." };
+    if (error.message.includes("earlier months")) return { error: "Konfime mwa ki pi ansyen yo anvan." };
+    if (error.message.includes("budget")) return { error: "Mete yon bidjè streams pou mwa a anvan." };
+    if (error.message.includes("not over")) return { error: "Mwa a poko fini." };
+    return { error: error.message };
+  }
+  revalidatePath("/admin/streams");
+  return { ok: true };
+}

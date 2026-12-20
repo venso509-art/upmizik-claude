@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/admin";
 import { AdminTabs } from "@/components/admin/AdminTabs";
 import { formatMicroUSD } from "@/lib/money";
+import { ConfirmCloseButton } from "@/components/admin/ConfirmCloseButton";
 
 export const metadata: Metadata = { title: "Admin: Streams | UpMizik" };
 export const dynamic = "force-dynamic";
@@ -20,6 +21,28 @@ type Overview = {
   daily: { day: string; valid: number; review: number; owed_micro: number | string }[];
   top_artists: { artist_id: string; name: string; valid: number; owed_micro: number | string }[];
 };
+type CloseFigures = {
+  month: string;
+  status: "draft" | "confirmed" | "none";
+  confirmed_at: string | null;
+  confirmed_by: string | null;
+  budget_micro: number | null;
+  owed_micro: number;
+  factor: number;
+  streams: number;
+  artists_net_micro: number;
+  collaborators_net_micro: number;
+  artists: { artist_id: string; name: string | null; streams: number; gross_micro: number; net_micro: number }[];
+};
+type Closes = { can_confirm: boolean; previous_month: string; closes: CloseFigures[] };
+
+// A draft is late after the 5th of the month that follows it (Haiti time)
+function isLate(month: string) {
+  const [y, m] = month.split("-").map(Number);
+  const deadline = Date.UTC(y, m, 6, 5); // 6th 00:00 in Haiti ~ 05:00 UTC
+  return Date.now() >= deadline;
+}
+
 type Flagged = {
   id: string;
   validated_at: string;
@@ -72,6 +95,8 @@ export default async function AdminStreamsPage() {
     supabase.rpc("admin_stream_overview", { p_days: 30 }),
     supabase.rpc("admin_streams_under_review", { p_limit: 100 }),
   ]);
+  const closesRes = await supabase.rpc("admin_stream_closes", { p_limit: 12 });
+  const closes = (closesRes.data ?? null) as Closes | null;
 
   if (overviewRes.error) {
     return (
@@ -195,6 +220,88 @@ export default async function AdminStreamsPage() {
                 ))}
               </tbody>
             </table>
+          )}
+        </Panel>
+
+        <Panel
+          title="Fèmen mwa yo"
+          subtitle="Chak 1ye nan mwa a (6è maten), sistèm nan prepare kalkil mwa ki sot pase a. Finance admin nan konfime l anvan 5 an. Toutotan li pa konfime, lajan streams mwa a rete bloke pou atis yo."
+        >
+          {!closes ? (
+            <p className="py-4 text-center text-sm text-zinc-500">
+              {closesRes.error?.message.includes("admin_stream_closes") ? "Fonksyon an poko pare (migration 031)." : `Done yo pa chaje: ${closesRes.error?.message ?? ""}`}
+            </p>
+          ) : closes.closes.length === 0 ? (
+            <p className="py-4 text-center text-sm text-zinc-500">
+              Poko gen mwa pou fèmen. Premye kalkil la ap parèt 1ye mwa pwochen an, si gen lajan streams.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {closes.closes.map((c) => {
+                const label = dayLabel(c.month, { month: "long", year: "numeric" });
+                const factorPct = Math.round(Number(c.factor) * 1000) / 10;
+                const late = c.status === "draft" && isLate(c.month);
+                const summary = `${fmtInt(c.streams)} streams · dwe ${formatMicroUSD(c.owed_micro)} · bidjè ${formatMicroUSD(c.budget_micro ?? 0)} · faktè ${factorPct}% · atis ${formatMicroUSD(c.artists_net_micro)} · kolaboratè ${formatMicroUSD(c.collaborators_net_micro)}`;
+                return (
+                  <div key={c.month} className={`rounded-xl border p-4 ${late ? "border-red-500/50 bg-red-500/5" : "border-zinc-800"}`}>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="font-bold capitalize text-white">{label}</p>
+                        <p className="mt-0.5 text-xs">
+                          {c.status === "confirmed" ? (
+                            <span className="text-emerald-300">
+                              Konfime{c.confirmed_at && ` ${new Date(c.confirmed_at).toLocaleDateString("fr-HT", { day: "numeric", month: "short", timeZone: "America/Port-au-Prince" })}`}
+                              {c.confirmed_by && ` pa ${c.confirmed_by}`}
+                            </span>
+                          ) : late ? (
+                            <span className="text-red-300">An reta: lajan atis yo bloke toutotan mwa a pa konfime</span>
+                          ) : (
+                            <span className="text-amber-300">Ap tann konfimasyon (chif yo kalkile an dirèk)</span>
+                          )}
+                        </p>
+                      </div>
+                      {c.status === "draft" && closes.can_confirm && <ConfirmCloseButton month={c.month} label={label} summary={summary} />}
+                    </div>
+                    <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
+                      <div><dt className="text-xs text-zinc-500">Streams</dt><dd className="tabular-nums text-white">{fmtInt(c.streams)}</dd></div>
+                      <div><dt className="text-xs text-zinc-500">Dwe (to plen)</dt><dd className="tabular-nums text-white">{formatMicroUSD(c.owed_micro)}</dd></div>
+                      <div><dt className="text-xs text-zinc-500">Bidjè</dt><dd className="tabular-nums text-white">{formatMicroUSD(c.budget_micro ?? 0)}</dd></div>
+                      <div><dt className="text-xs text-zinc-500">Faktè</dt><dd className={`tabular-nums ${factorPct < 100 ? "text-amber-300" : "text-white"}`}>{factorPct}%</dd></div>
+                      <div><dt className="text-xs text-zinc-500">Pou atis yo</dt><dd className="tabular-nums text-citron-300">{formatMicroUSD(c.artists_net_micro)}</dd></div>
+                      <div><dt className="text-xs text-zinc-500">Pou kolaboratè yo</dt><dd className="tabular-nums text-white">{formatMicroUSD(c.collaborators_net_micro)}</dd></div>
+                    </dl>
+                    {c.artists.length > 0 && (
+                      <details className="mt-3">
+                        <summary className="cursor-pointer text-xs text-zinc-400 hover:text-zinc-200">Detay pa atis ({c.artists.length})</summary>
+                        <table className="mt-2 w-full text-left text-sm">
+                          <thead className="text-xs uppercase tracking-wider text-zinc-500">
+                            <tr className="border-b border-zinc-800">
+                              <th className="py-1.5 pr-3 font-medium">Atis</th>
+                              <th className="py-1.5 pr-3 text-right font-medium">Streams</th>
+                              <th className="py-1.5 pr-3 text-right font-medium">To plen</th>
+                              <th className="py-1.5 text-right font-medium">Apre faktè</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-zinc-800/70">
+                            {c.artists.map((a) => (
+                              <tr key={a.artist_id}>
+                                <td className="py-1.5 pr-3 text-white">{a.name ?? "Kont efase"}</td>
+                                <td className="py-1.5 pr-3 text-right tabular-nums text-zinc-300">{fmtInt(a.streams)}</td>
+                                <td className="py-1.5 pr-3 text-right tabular-nums text-zinc-300">{formatMicroUSD(a.gross_micro)}</td>
+                                <td className="py-1.5 text-right tabular-nums text-citron-300">{formatMicroUSD(a.net_micro)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </details>
+                    )}
+                  </div>
+                );
+              })}
+              {!closes.can_confirm && (
+                <p className="text-xs text-zinc-500">Ou ka wè kalkil yo, men se sèlman finance admin nan (ak 2FA) ki ka konfime yon mwa.</p>
+              )}
+            </div>
           )}
         </Panel>
 
