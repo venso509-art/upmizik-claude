@@ -36,16 +36,18 @@ function TreeIcon({ active }: { active: boolean }) {
   );
 }
 
-function ChatIcon({ active }: { active: boolean }) {
+// Twofe (Lucide "trophy", lisans ISC): Artist Contest
+function TrophyIcon({ active }: { active: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill={active ? "currentColor" : "none"} stroke="currentColor" strokeWidth={1.9} strokeLinejoin="round" aria-hidden>
-      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.6 3.8a.5.5 0 0 1-.8-.4V16.0A2.5 2.5 0 0 1 4 14V5.5Z" />
-      {!active && <path d="M8 8.5h8M8 11.5h5" strokeLinecap="round" />}
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M18 2H6v7a6 6 0 0 0 12 0V2z" fill={active ? "currentColor" : "none"} />
+      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
     </svg>
   );
 }
 
-const SOSYAL = { href: "/sosyal", label: tk("Sosyal"), Icon: ChatIcon, match: (p: string) => p.startsWith("/sosyal") };
+// Artist Contest pran plas Sosyal (Sosyal toujou nan meni ☰ a pou koutè ak vizitè yo)
+const CONTEST = { href: "/artist-contest", label: tk("Contest"), Icon: TrophyIcon, match: (p: string) => p.startsWith("/artist-contest") };
 const NWEL = { href: "/konkou", label: tk("Nwèl"), Icon: TreeIcon, match: (p: string) => p.startsWith("/konkou") };
 
 const ITEMS = [
@@ -54,11 +56,11 @@ const ITEMS = [
 ];
 
 // Ba navigasyon anba ekran an (telefòn sèlman)
-// contest = konkou Nwèl la limen: bouton 🎄 Nwèl la pran plas Sosyal (Sosyal toujou nan meni ☰ a)
+// contest = konkou Nwèl la limen: bouton 🎄 Nwèl la pran plas Artist Contest pandan l limen
 export function BottomNav({ contest = false }: { contest?: boolean }) {
   const { t } = useT();
   const pathname = usePathname();
-  const items = [...ITEMS, contest ? NWEL : SOSYAL];
+  const items = [...ITEMS, contest ? NWEL : CONTEST];
 
   return (
     <nav
