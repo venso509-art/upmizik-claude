@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fitText, storyLayout, endLayout, inSafeZone, textWidth, SAFE, STORY, ogLayout } from "./layout.ts";
-import { clipStart, normalizeSource, shareCaption, shareTitle, shortLinkDisplay, shortLinkUrl, isShareSlug, formatTime } from "./text.ts";
+import { clipStart, normalizeSource, shareCaption, shareTitle, shortLinkDisplay, shortLinkUrl, isShareSlug, formatTime, END_CARD_HEADLINE, END_CARD_SITE } from "./text.ts";
 
 const W = SAFE.right - SAFE.left;
 
@@ -58,10 +58,25 @@ test("every text box stays out of the TikTok zones, even for the longest texts",
     for (const [name, box] of Object.entries({ logo: l.logo, cover: l.cover, title: l.title.box, artist: l.artist.box, bar: l.bar, times: l.times })) {
       assert.ok(inSafeZone(box), `${name} in safe zone: ${JSON.stringify(box)}`);
     }
-    const e = endLayout("Koute l sou UpMizik.com", shortLinkDisplay("aB3xY7z"));
+    const e = endLayout(END_CARD_HEADLINE, END_CARD_SITE);
     for (const box of [e.logo, e.headline.box, e.link.box]) assert.ok(inSafeZone(box), JSON.stringify(box));
   }
   assert.ok(STORY.h - SAFE.bottom === 384);
+});
+
+test("the cover, the title and the end card are centered on the frame", () => {
+  const l = storyLayout("Bad Girl", "It’s Shakyy");
+  const mid = (b: { x: number; w: number }) => b.x + b.w / 2;
+  assert.equal(mid(l.cover), STORY.w / 2);
+  assert.equal(mid(l.title.box), STORY.w / 2);
+  assert.equal(mid(l.bar), STORY.w / 2);
+  const e = endLayout(END_CARD_HEADLINE, END_CARD_SITE);
+  assert.equal(mid(e.logo), STORY.w / 2);
+  assert.deepEqual(e.link.lines, ["www.upmizik.com"]);
+  // the block sits in the middle of the safe area (equal space above and below, within a pixel)
+  const top = l.logo.y - SAFE.top;
+  const bottom = SAFE.bottom - (l.times.y + l.times.h);
+  assert.ok(Math.abs(top - bottom) <= 1, `${top} vs ${bottom}`);
 });
 
 test("the OG card text fits its column", () => {

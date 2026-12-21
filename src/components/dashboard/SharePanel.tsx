@@ -88,7 +88,11 @@ export function SharePanel({ song, onClose }: { song: ShareSong; onClose: () => 
   const [caption, setCaption] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const [busyFile, setBusyFile] = useState(false);
+  const [shareHint, setShareHint] = useState<string>();
   const [canShareFiles, setCanShareFiles] = useState(false);
+  // The video file, downloaded as soon as it is ready: iPhones only open the share sheet
+  // if it is called right after the tap, without waiting for a download.
+  const fileRef = useRef<{ url: string; file: File } | null>(null);
 
   const duration = settings?.duration ?? song.durationSeconds ?? null;
   const timeline = Math.max(duration ?? 0, length); // seconds shown on the timeline
@@ -130,7 +134,23 @@ export function SharePanel({ song, onClose }: { song: ShareSong; onClose: () => 
   // Another length or moment means another video
   useEffect(() => {
     setVideo({ step: "idle" });
+    setShareHint(undefined);
   }, [length, savedStart]);
+
+  // Download the video in the background as soon as it is ready
+  useEffect(() => {
+    if (video.step !== "ready" || fileRef.current?.url === video.url) return;
+    let cancelled = false;
+    videoFile(video.url)
+      .then((file) => {
+        if (!cancelled) fileRef.current = { url: video.url, file };
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [video]);
 
   // Elapsed seconds while the video is being made
   useEffect(() => {
@@ -257,20 +277,33 @@ export function SharePanel({ song, onClose }: { song: ShareSong; onClose: () => 
     }
   }
 
-  // Phones: native share sheet with the file and the caption. Elsewhere: download + caption copied.
+  // Phones: native share sheet with the video only (TikTok and Instagram drop the file when text
+  // comes with it); the caption goes to the clipboard to paste. Elsewhere: download + caption copied.
   async function shareOrDownload(url: string, mode: "share" | "download") {
+    const ready = fileRef.current?.url === url ? fileRef.current.file : null;
+    if (mode === "share" && canShareFiles && ready) {
+      // No await before share(): the tap must still count as the user's action
+      navigator.clipboard?.writeText(caption).then(() => setCopied("caption")).catch(() => {});
+      try {
+        await navigator.share({ files: [ready] });
+      } catch (e) {
+        if ((e as Error).name !== "AbortError") setShareHint(t("Telefòn nan pa t louvri pataj la. Telechaje videyo a, answit pibliye l nan TikTok."));
+      }
+      return;
+    }
     setBusyFile(true);
     try {
-      const file = await videoFile(url);
+      const file = ready ?? (await videoFile(url));
+      fileRef.current = { url, file };
       if (mode === "share" && canShareFiles) {
-        await copy(caption, "caption"); // some apps (TikTok) ignore the text: it is ready to paste
-        await navigator.share({ files: [file], text: caption });
+        // The download took a moment: ask for one more tap so the phone accepts the share
+        setShareHint(t("Videyo a pare. Peze \"Pataje videyo a\" ankò."));
       } else {
         saveFile(file);
         await copy(caption, "caption");
       }
-    } catch (e) {
-      if ((e as Error).name !== "AbortError") setVideo({ step: "error", message: t("Nou pa ka telechaje videyo a. Eseye ankò.") });
+    } catch {
+      setVideo({ step: "error", message: t("Nou pa ka telechaje videyo a. Eseye ankò.") });
     } finally {
       setBusyFile(false);
     }
@@ -515,8 +548,11 @@ export function SharePanel({ song, onClose }: { song: ShareSong; onClose: () => 
                       {busyFile ? t("Ap prepare...") : t("Telechaje videyo a")}
                     </button>
                     <p className="text-xs text-zinc-500 sm:col-span-2">
-                      {t("Tèks la ap kopye otomatikman: kole l lè w ap pibliye videyo a.")}
+                      {canShareFiles
+                        ? t("Chwazi TikTok oswa Instagram nan lis la. Tèks la kopye: kole l lè w ap pibliye videyo a.")
+                        : t("Tèks la ap kopye otomatikman: kole l lè w ap pibliye videyo a.")}
                     </p>
+                    {shareHint && <p className="text-xs text-amber-300 sm:col-span-2" role="status">{shareHint}</p>}
                   </div>
                 )}
                 {video.step === "error" && (

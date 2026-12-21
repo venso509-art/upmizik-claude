@@ -2,7 +2,7 @@
 // Written with createElement (no JSX) so that scripts and tests can render them with plain Node too.
 import { createElement as h, type ReactElement } from "react";
 import { endLayout, ogLayout, storyLayout, OG, STORY, type Box } from "./layout.ts";
-import { formatTime } from "./text.ts";
+import { END_CARD_HEADLINE, END_CARD_SITE, formatTime } from "./text.ts";
 
 export const INK = "#0E0E0E";
 export const CARD = "#181818";
@@ -66,8 +66,9 @@ function backdrop(src: string | null, w: number, h0: number, dim = 0): ReactElem
   );
 }
 
+// Logo + "UpMizik", centered in its box
 function wordmark(logoSrc: string, b: Box, nameSize: number): ReactElement {
-  return h("div", { style: abs({ ...b, w: b.w * 6 }, { alignItems: "center", gap: Math.round(b.h * 0.26) }) },
+  return h("div", { style: abs(b, { alignItems: "center", justifyContent: "center", gap: Math.round(b.h * 0.26) }) },
     h("img", { src: logoSrc, width: b.h, height: b.h, style: { width: b.h, height: b.h, borderRadius: b.h, backgroundColor: PAPER } }),
     h("div", { style: { fontSize: nameSize, fontWeight: 800, color: PAPER, letterSpacing: "-0.02em" } }, "UpMizik"),
   );
@@ -90,15 +91,15 @@ export function storyCard(song: CardSong, mode: StoryMode, progress = 0.42, opaq
   const root = { width: STORY.w, height: STORY.h, display: "flex", position: "relative" as const, fontFamily: "Geist" };
 
   if (mode === "end") {
-    const e = endLayout("Koute l sou UpMizik.com", song.link);
+    const e = endLayout(END_CARD_HEADLINE, END_CARD_SITE);
     return h("div", { style: root },
       opaque ? backdrop(song.coverSrc, STORY.w, STORY.h, 0.9) : null,
       h("div", { style: abs(e.logo) },
         h("img", { src: song.logoSrc, width: e.logo.w, height: e.logo.h, style: { width: e.logo.w, height: e.logo.h, borderRadius: e.logo.w, backgroundColor: PAPER } })),
-      h("div", { style: abs(e.headline.box, { flexDirection: "column" }) },
+      h("div", { style: abs(e.headline.box, { flexDirection: "column", alignItems: "center" }) },
         ...lines(e.headline.lines, e.headline.size, e.headline.lineHeight, 800, PAPER, "-0.03em")),
-      h("div", { style: abs(e.link.box, { alignItems: "center" }) },
-        h("div", { style: { fontSize: e.link.size, fontWeight: 500, color: CITRON } }, song.link)),
+      h("div", { style: abs(e.link.box, { alignItems: "center", justifyContent: "center" }) },
+        h("div", { style: { fontSize: e.link.size, fontWeight: 800, color: CITRON, letterSpacing: "-0.02em" } }, e.link.lines[0])),
     );
   }
 
@@ -108,9 +109,9 @@ export function storyCard(song: CardSong, mode: StoryMode, progress = 0.42, opaq
     mode === "still" || opaque ? backdrop(song.coverSrc, STORY.w, STORY.h) : null,
     wordmark(song.logoSrc, l.logo, 52),
     h("div", { style: abs(l.cover) }, coverArt(song.coverSrc, l.cover.w, 44)),
-    h("div", { style: abs(l.title.box, { flexDirection: "column" }) },
+    h("div", { style: abs(l.title.box, { flexDirection: "column", alignItems: "center" }) },
       ...lines(l.title.lines, l.title.size, l.title.lineHeight, 800, PAPER, "-0.03em")),
-    h("div", { style: abs(l.artist.box, { alignItems: "center" }) },
+    h("div", { style: abs(l.artist.box, { alignItems: "center", justifyContent: "center" }) },
       h("div", { style: { fontSize: l.artist.size, fontWeight: 500, color: MIST, whiteSpace: "pre" } }, l.artist.lines[0])),
     // progress track; in "still" mode the fill is drawn here, in the clip ffmpeg draws it
     h("div", { style: abs(l.bar, { borderRadius: l.bar.h, backgroundColor: "rgba(255,255,255,0.22)", overflow: "hidden" }) },
