@@ -15,6 +15,39 @@ export function generateMetadata(): Metadata {
   return { title: `${t("Estatistik")} | UpMizik` };
 }
 
+type ListenRow = {
+  song_id: string;
+  title: string;
+  listens: number;
+  streams: number;
+  visitors: number;
+  visitors_30s: number;
+  short: number;
+  own: number;
+  daily_limit: number;
+  review: number;
+  other: number;
+  listened_seconds: number;
+  avg_seconds: number;
+  timed_listens: number;
+};
+
+// 3725 s -> "1 h 2 min", 125 s -> "2 min 5 s", 40 s -> "40 s"
+function longTime(total: number) {
+  const s = Math.max(0, Math.round(total));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h > 0) return `${h} h ${m} min`;
+  if (m > 0) return `${m} min ${s % 60} s`;
+  return `${s} s`;
+}
+
+// 95 s -> "1:35"
+function clock(total: number) {
+  const s = Math.max(0, Math.round(total));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
 function Metric({ icon, label, value, hint }: { icon: string; label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
@@ -39,10 +72,25 @@ export default async function ArtistStatsPage({ searchParams }: { searchParams: 
   const days = parseRange(searchParams.jou);
   // Avantaj Pro: estatistik avanse
   const { data: proAnalytics } = await supabase.rpc("has_pro_analytics", { p_user: user.id });
-  const [dailyRes, topRes] = await Promise.all([
+  const [dailyRes, topRes, listenRes] = await Promise.all([
     supabase.rpc("play_stats_daily", { p_days: days, p_artist_id: user.id }),
     supabase.rpc("top_songs_period", { p_days: days, p_artist_id: user.id, p_limit: 10 }),
+    supabase.rpc("my_song_listen_breakdown", { p_days: days }),
   ]);
+  const listenRows = ((listenRes.data ?? []) as ListenRow[]).map((r) => ({
+    ...r,
+    listens: Number(r.listens),
+    streams: Number(r.streams),
+    visitors: Number(r.visitors),
+    visitors_30s: Number(r.visitors_30s),
+    short: Number(r.short),
+    own: Number(r.own),
+    rest: Number(r.daily_limit) + Number(r.review) + Number(r.other),
+    listened_seconds: Number(r.listened_seconds),
+    avg_seconds: Number(r.avg_seconds),
+  }));
+  const totalSeconds = listenRows.reduce((sum, r) => sum + r.listened_seconds, 0);
+  const n = (v: number) => v.toLocaleString("fr-HT");
 
   const daily = summarizeDaily(dailyRes.data);
   const topSongs = (topRes.data ?? []) as TopSongRow[];
@@ -109,6 +157,72 @@ export default async function ArtistStatsPage({ searchParams }: { searchParams: 
           />
         </div>
       </section>
+
+      {!listenRes.error && (
+        <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-white">{t("Chak chante: ekout, stream ak tan")}</h2>
+              <p className="mt-0.5 text-sm text-zinc-500">{t("Kote chak ekout ale, dènye {n} jou", { n: days })}</p>
+            </div>
+            <p className="text-sm text-zinc-400">
+              {t("Tan moun koute mizik ou")}: <span className="font-bold text-white">{longTime(totalSeconds)}</span>
+            </p>
+          </div>
+
+          {listenRows.length === 0 ? (
+            <p className="py-6 text-center text-sm text-zinc-500">{t("Ou poko gen chante.")}</p>
+          ) : (
+            <div className="-mx-2 mt-5 overflow-x-auto">
+              <table className="w-full min-w-[760px] text-sm">
+                <thead>
+                  <tr className="border-b border-zinc-800 text-left text-xs text-zinc-500">
+                    <th className="px-2 py-2 font-medium">{t("Chante")}</th>
+                    <th className="px-2 py-2 text-right font-medium">{t("Ekout")}</th>
+                    <th className="px-2 py-2 text-right font-medium text-citron-400">{t("Stream")}</th>
+                    <th className="px-2 py-2 text-right font-medium">{t("Vizitè")}</th>
+                    <th className="px-2 py-2 text-right font-medium">{t("Mwens 30 s")}</th>
+                    <th className="px-2 py-2 text-right font-medium">{t("Ou menm")}</th>
+                    <th className="px-2 py-2 text-right font-medium">{t("Lòt")}</th>
+                    <th className="px-2 py-2 text-right font-medium">{t("Tan an tout")}</th>
+                    <th className="px-2 py-2 text-right font-medium">{t("Mwayèn")}</th>
+                  </tr>
+                </thead>
+                <tbody className="tabular-nums">
+                  {listenRows.map((r) => (
+                    <tr key={r.song_id} className="border-b border-zinc-800/60 last:border-0">
+                      <td className="max-w-[220px] truncate px-2 py-2.5">
+                        <a href={`/chante/${r.song_id}`} className="font-medium text-white hover:underline">{r.title}</a>
+                      </td>
+                      <td className="px-2 py-2.5 text-right text-white">{n(r.listens)}</td>
+                      <td className="px-2 py-2.5 text-right font-bold text-citron-400">{n(r.streams)}</td>
+                      <td className="px-2 py-2.5 text-right text-zinc-300">
+                        {n(r.visitors)}
+                        {r.visitors_30s > 0 && (
+                          <span className="block text-[11px] text-zinc-500">{t("{n} rive 30 s", { n: n(r.visitors_30s) })}</span>
+                        )}
+                      </td>
+                      <td className="px-2 py-2.5 text-right text-zinc-300">{n(r.short)}</td>
+                      <td className="px-2 py-2.5 text-right text-zinc-500">{n(r.own)}</td>
+                      <td className="px-2 py-2.5 text-right text-zinc-500">{n(r.rest)}</td>
+                      <td className="px-2 py-2.5 text-right text-zinc-300">{longTime(r.listened_seconds)}</td>
+                      <td className="px-2 py-2.5 text-right text-zinc-300">{r.avg_seconds > 0 ? clock(r.avg_seconds) : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <ul className="mt-4 space-y-1 text-xs text-zinc-500">
+            <li>{t("Ekout: chak fwa yon moun lanse chante a, konekte oswa non.")}</li>
+            <li>{t("Stream: yon moun konekte ki koute omwen 30 segonn. Se sèl yo ki ka rapòte w lajan.")}</li>
+            <li>{t("Vizitè: moun ki pa konekte. Menm si yo rive 30 s, yo pa peye: envite fanatik ou yo konekte.")}</li>
+            <li>{t("Lòt: plis pase 5 stream pa moun pa jou, an verifikasyon, oswa imèl pa konfime.")}</li>
+            <li>{t("Tan an mezire depi sistèm peman an te kòmanse: ansyen ekout yo pa gen tan.")}</li>
+          </ul>
+        </section>
+      )}
 
       {proAnalytics === true ? <AdvancedStats supabase={supabase} /> : <AdvancedStatsLocked />}
 

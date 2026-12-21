@@ -71,10 +71,15 @@ export default async function SongPage({ params }: Props) {
     supabase.from("songs").select("track_number, streams, release:releases(id, title, kind)").eq("id", song.id).maybeSingle(),
   ]);
   // 🛒 Vant: pri chante a, oswa pri pwojè a si atis la vann li an antye sèlman (null si migration vant lan poko kouri)
-  const [{ data: saleRow }, { data: canDl }] = await Promise.all([
+  const [{ data: saleRow }, { data: canDl }, { data: counts }] = await Promise.all([
     supabase.from("songs").select("sale_price, release:releases(id, title, sale_price, sell_tracks)").eq("id", song.id).maybeSingle(),
     supabase.rpc("can_download", { p_song: song.id }),
+    // ekout = every play; stream = 30 s+ by a logged-in listener (the ones that can pay)
+    supabase.rpc("song_public_counts", { p_song_ids: [song.id] }),
   ]);
+  const count = (Array.isArray(counts) ? counts[0] : null) as { listens: number; streams: number } | null;
+  const listens = count ? Number(count.listens) : song.play_count;
+  const streams = count ? Number(count.streams) : 0;
   type SaleRel = { id: string; title: string; sale_price: number | null; sell_tracks: boolean };
   const sale = saleRow as { sale_price: number | null; release: SaleRel | SaleRel[] | null } | null;
   const saleRel = sale ? (Array.isArray(sale.release) ? sale.release[0] : sale.release) : null;
@@ -114,8 +119,8 @@ export default async function SongPage({ params }: Props) {
             </Link>
             <FeaturingLinks artists={extras[song.id]?.featuring} className="font-semibold text-white" />
             {track.genre && <> · {track.genre}</>} · {formatDuration(track.durationSeconds)} ·{" "}
-            {t("{n} ekout", { n: song.play_count.toLocaleString("fr-HT") })}
-            {typeof relRow?.streams === "number" && relRow.streams > 0 && <> · {t("{n} stream", { n: relRow.streams.toLocaleString("fr-HT") })}</>}
+            {t("{n} ekout", { n: listens.toLocaleString("fr-HT") })}
+            {streams > 0 && <> · {t("{n} stream", { n: streams.toLocaleString("fr-HT") })}</>}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
             <PlayAllButton tracks={[track]} label={tk("Jwe")} />
