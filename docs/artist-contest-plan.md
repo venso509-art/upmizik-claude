@@ -46,4 +46,4 @@ Objektif: chak atis mennen fanatik li yo sou UpMizik pou yo sipòte l pandan yon
 2. ✅ Dashboard atis: antre + chwazi chante + pwogrè.
 3. ✅ Paj piblik /artist-contest + bouton Sipòte (sèvi ak fenèt don ki deja la a).
 4. ✅ Admin: valide don konkou yo, fèmen mwa a, wè rezilta yo.
-5. Tès, revizyon sekirite, pibliye anvan 1 janvye 2027.
+5. ✅ Revizyon kòd + sekirite (migration 044: pa chanje chante apre don, chante nan achiv san bouton Sipòte). Rete: tès an dirèk 1 janvye 2027.

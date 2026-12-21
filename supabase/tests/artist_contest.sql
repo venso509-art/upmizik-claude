@@ -1,5 +1,5 @@
 -- =====================================================================
--- TESTS: Artist Contest (migrations 20270101000042 and 043)
+-- TESTS: Artist Contest (migrations 20270101000042, 043 and 044)
 -- Run in the Supabase SQL Editor AFTER the migration.
 -- Everything happens inside a transaction that is rolled back: nothing is saved.
 -- Success = the last result says 'ALL CONTEST TESTS PASSED'.
@@ -221,6 +221,46 @@ begin
   perform pg_temp.check(public.contest_join(f.a2) is not null, 'another song is fine');
   perform pg_temp.check((select entry_id from public.my_contest_status()) is not null, 'my_contest_status shows the new entry');
   perform pg_temp.check((select last_tier from public.my_contest_status()) = 2, 'my_contest_status shows last month''s result');
+  reset role;
+end $$;
+
+-- ---------- 5. archived contest song (migration 044) ----------
+do $$
+declare f record; ok boolean; e2 uuid;
+begin
+  select * into f from fx;
+  -- B joins this month with B1... (B used B1 last month: use a new song)
+  insert into public.songs (artist_id, title, audio_path, duration_seconds) values (f.b, 'Chante B2', f.b || '/2.mp3', 200);
+  insert into public.songs (artist_id, title, audio_path, duration_seconds) values (f.b, 'Chante B3', f.b || '/3.mp3', 200);
+  perform pg_temp.as_user(f.b);
+  set local role authenticated;
+  e2 := public.contest_join((select id from public.songs where artist_id = f.b and title = 'Chante B2'));
+  reset role;
+
+  -- a fan supports B2, then B archives it: B cannot switch songs
+  perform pg_temp.as_user(f.fan2);
+  set local role authenticated;
+  perform pg_temp.give(f.b, e2, 20, f.fan2);
+  reset role;
+  update public.songs set archived_at = now() where artist_id = f.b and title = 'Chante B2';
+  perform pg_temp.check((select song_id from public.contest_leaderboard() where entry_id = e2) is null, 'the leaderboard hides an archived contest song');
+  perform pg_temp.check(not exists (select 1 from public.contest_active_entry(f.b)), 'no Support button for an archived contest song');
+  perform pg_temp.as_user(f.b);
+  set local role authenticated;
+  begin
+    perform public.contest_join((select id from public.songs where artist_id = f.b and title = 'Chante B3'));
+    ok := false;
+  exception when others then ok := sqlerrm like 'Chante konkou ou a nan achiv%';
+  end;
+  perform pg_temp.check(ok, 'no song switch after fans supported the archived song');
+  reset role;
+
+  -- with no contest donations yet, switching after archiving is allowed
+  delete from public.donations where contest_entry_id = e2;
+  perform pg_temp.as_user(f.b);
+  set local role authenticated;
+  perform pg_temp.check(public.contest_join((select id from public.songs where artist_id = f.b and title = 'Chante B3')) = e2,
+                        'switching is allowed when nobody supported the archived song');
   reset role;
 end $$;
 
