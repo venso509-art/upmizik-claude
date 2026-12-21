@@ -32,7 +32,8 @@ Plan konplè a: [tiktok-share-plan.md](tiktok-share-plan.md).
 
 - [x] Règ yo chwazi (2026-12-21). Plan an: [artist-contest-plan.md](artist-contest-plan.md)
 - [x] Etap 1 (baz done) ak etap 2 (kare nan dashboard la).
-- [ ] Etap 3 (paj piblik /artist-contest + bouton Sipòte), etap 4 (admin), etap 5 (tès final), anvan 1 janvye 2027.
+- [x] Etap 3 (paj piblik /artist-contest + bouton Sipòte + meni).
+- [ ] Etap 4 (admin), etap 5 (tès final), anvan 1 janvye 2027.
 
 ## 2. Lajan ak peman
 

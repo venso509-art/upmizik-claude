@@ -35,12 +35,15 @@ export function DonateModal({
   artistName,
   songId,
   songTitle,
+  contestEntryId = null,
   onClose,
 }: {
   artistId: string;
   artistName: string;
   songId: string | null;
   songTitle: string | null;
+  // Artist Contest: don an konte pou konkou mwa a (lajan sèlman, pa kado)
+  contestEntryId?: string | null;
   onClose: () => void;
 }) {
   const { t } = useT();
@@ -130,6 +133,7 @@ export function DonateModal({
         message: message.trim() || null,
         proof_path: proofPath,
         donor_id: user?.id ?? null,
+        ...(contestEntryId ? { contest_entry_id: contestEntryId } : {}),
       });
       if (insertError) throw new Error(`Don an pa anrejistre: ${insertError.message}`);
 
@@ -175,7 +179,11 @@ export function DonateModal({
               <h2 id="donate-title" className="text-lg font-bold text-white">
                 {t("Sipòte {name}", { name: artistName })}
               </h2>
-              {songTitle && <p className="truncate text-sm text-fuchsia-100">pou « {songTitle} »</p>}
+              {contestEntryId ? (
+                <p className="truncate text-sm text-fuchsia-100">{t("nan Artist Contest la")}</p>
+              ) : (
+                songTitle && <p className="truncate text-sm text-fuchsia-100">pou « {songTitle} »</p>
+              )}
             </div>
           </div>
           {step < 4 && mode === "cash" && (
@@ -188,7 +196,7 @@ export function DonateModal({
         </div>
 
         <div className="p-6">
-          {step === 1 && !giftSent && (
+          {step === 1 && !giftSent && !contestEntryId && (
             <div className="mb-5 grid grid-cols-2 gap-1 rounded-2xl bg-zinc-950 p-1" role="tablist">
               {([
                 ["cash", t("Lajan"), "MonCash · NatCash"],
