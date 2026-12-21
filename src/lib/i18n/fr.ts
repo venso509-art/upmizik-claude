@@ -1917,4 +1917,10 @@ export const FR: Record<string, string> = {
   "Telefòn nan pa t louvri pataj la. Telechaje videyo a, answit pibliye l nan TikTok.": "Le téléphone n'a pas ouvert le partage. Téléchargez la vidéo, puis publiez-la dans TikTok.",
   "Videyo a pare. Peze \"Pataje videyo a\" ankò.": "La vidéo est prête. Appuyez de nouveau sur « Partager la vidéo ».",
   "Chwazi TikTok oswa Instagram nan lis la. Tèks la kopye: kole l lè w ap pibliye videyo a.": "Choisissez TikTok ou Instagram dans la liste. Le texte est copié : collez-le en publiant la vidéo.",
+  "Lyen san platfòm": "Lien sans plateforme",
+  "Kote moun k ap koute w yo soti": "D'où viennent vos auditeurs",
+  "Moun ki klike sou lyen ou pataje yo (bouton Pataje nan lis chante ou yo), dènye {n} jou": "Personnes venues par vos liens partagés (bouton Partager dans la liste de vos morceaux), {n} derniers jours",
+  "Poko gen moun ki vini pa lyen ou yo. Klike sou Pataje bò kote yon chante, kopye lyen TikTok, Instagram oswa WhatsApp la, epi mete l nan pòs ou yo.": "Personne n'est encore venu par vos liens. Cliquez sur Partager à côté d'un morceau, copiez le lien TikTok, Instagram ou WhatsApp, puis ajoutez-le à vos publications.",
+  "{v} vizit · {p} ekout · {s} stream": "{v} visites · {p} écoutes · {s} streams",
+  "Vizit": "Visites",
 };

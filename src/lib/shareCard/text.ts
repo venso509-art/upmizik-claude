@@ -20,6 +20,23 @@ export function normalizeSource(raw: string | null | undefined): ShareSource | n
   return (SHARE_SOURCES as readonly string[]).includes(s) ? (s as ShareSource) : "other";
 }
 
+// The source to send with a play: only when the cookie was set for this same song.
+// cookieHeader is document.cookie ("a=1; um_src=<song id>%3Atiktok; ...").
+export function sourceFromCookie(cookieHeader: string, songId: string): ShareSource | null {
+  const prefix = `${SOURCE_COOKIE}=`;
+  const raw = cookieHeader.split(/;\s*/).find((c) => c.startsWith(prefix));
+  if (!raw) return null;
+  let value = raw.slice(prefix.length);
+  try {
+    value = decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+  const cut = value.lastIndexOf(":");
+  if (cut < 1 || value.slice(0, cut) !== songId) return null;
+  return normalizeSource(value.slice(cut + 1));
+}
+
 const SLUG_RE = /^[A-Za-z0-9]{7}$/;
 export function isShareSlug(slug: string): boolean {
   return SLUG_RE.test(slug);
