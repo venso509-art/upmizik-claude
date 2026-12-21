@@ -1,8 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useState } from "react";
 import { updateProfile } from "@/app/pwofil/actions";
 import { createClient } from "@/lib/supabase/client";
 import { IMAGE_TYPES, fileExtension } from "@/lib/upload";
@@ -66,7 +65,7 @@ function TextArea({ name, defaultValue, max, rows, placeholder }: { name: string
 export function ProfileForm({ profile }: { profile: EditableProfile }) {
   const { t } = useT();
   const router = useRouter();
-  const [state, formAction] = useFormState(updateProfile, undefined);
+  const [state, formAction] = useActionState(updateProfile, undefined);
   const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarError, setAvatarError] = useState<string>();

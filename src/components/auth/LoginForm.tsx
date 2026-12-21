@@ -2,8 +2,7 @@
 
 import { PasswordField } from "@/components/auth/PasswordField";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useEffect, useState } from "react";
 import { checkPasswordReset, login } from "@/app/auth/actions";
 import { PasswordReset, type ResetStep } from "./PasswordReset";
 import { Field, FormMessage, SubmitButton, inputClass } from "./ui";
@@ -14,7 +13,7 @@ const FAILS_BEFORE_RESET = 2; // apre 2 move modpas, nou pwopoze moun nan chanje
 
 export function LoginForm({ notice, startReset = false }: { notice?: string; startReset?: boolean }) {
   const { t } = useT();
-  const [state, formAction] = useFormState(login, undefined);
+  const [state, formAction] = useActionState(login, undefined);
   const [email, setEmail] = useState("");
   const [fails, setFails] = useState(0);
   const [hasCode, setHasCode] = useState(false); // imèl la gen yon demann kòd aktif

@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useEffect, useState } from "react";
 import { sendAdminMessage } from "@/app/admin/mesaj/actions";
 import { Field, FormMessage, SubmitButton, inputClass } from "@/components/auth/ui";
 
 export type Recipient = { id: string; name: string; email: string };
 
 export function MessageComposer({ artists, listeners = [] }: { artists: Recipient[]; listeners?: Recipient[] }) {
-  const [state, formAction] = useFormState(sendAdminMessage, undefined);
+  const [state, formAction] = useActionState(sendAdminMessage, undefined);
   const [to, setTo] = useState("artists");
   const groupSize: Record<string, number> = {
     artists: artists.length,

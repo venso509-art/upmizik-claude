@@ -1,13 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { quickLogin, quickSignup } from "@/app/auth/actions";
+import { quickLogin } from "@/app/auth/actions";
 import { createClient } from "@/lib/supabase/client";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { Portal } from "@/components/Portal";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { inputClass } from "@/components/auth/ui";
+import { GoogleButton } from "@/components/auth/GoogleButton";
 import { useT } from "@/components/LangProvider";
 
 const LISTEN_SECONDS = 15; // pop-up la parèt apre 15 segonn koute
@@ -15,12 +16,12 @@ const SHOWN_KEY = "upmizik-auth-prompt"; // yon sèl fwa pa sesyon
 
 type Mode = "signup" | "login";
 
-// Pop-up "Enskri kòm Koutè": moun ki pa konekte k ap koute mizik la kreye yon kont an 3 chan
-// (non, imèl, modpas) oswa li konekte, san li pa kite paj la (mizik la kontinye jwe).
-// Pa gen imèl pou tann: kont lan aktive touswit.
+// Pop-up "Enskri kòm Koutè": moun ki pa konekte k ap koute mizik la kreye yon kont ak Google
+// (sèl fason pou yon nouvo koutè), oswa li konekte ak imèl + modpas si l gen yon ansyen kont.
 export function ListenerAuthPrompt() {
   const { t } = useT();
   const router = useRouter();
+  const pathname = usePathname();
   const { isPlaying, current } = usePlayer();
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
@@ -71,7 +72,7 @@ export function ListenerAuthPrompt() {
     setError(undefined);
     setMessage(undefined);
     startTransition(async () => {
-      const res = mode === "signup" ? await quickSignup(fd) : await quickLogin(fd);
+      const res = await quickLogin(fd);
       if (res.error) return setError(res.error);
       if (res.message) return setMessage(res.message);
       // Konekte! Sesyon an nan cookies yo: mete header a, like yo, kòmantè yo... ajou
@@ -116,7 +117,7 @@ export function ListenerAuthPrompt() {
             </h2>
             <p className="mt-1 text-sm text-white/85">
               {signup
-                ? t("Enskri kòm Koutè gratis pou w ka like, pataje epi kòmante. Sa pran 30 segonn.")
+                ? t("Enskri kòm Koutè gratis ak kont Google ou pou w ka like, pataje epi kòmante.")
                 : t("Konekte pou w ka like, pataje epi kòmante.")}
             </p>
           </div>
@@ -143,37 +144,35 @@ export function ListenerAuthPrompt() {
             ))}
           </div>
 
+          {signup ? (
+            <div className="space-y-3 p-6">
+              <GoogleButton next={pathname || "/"} />
+              <p className="text-center text-xs text-zinc-500">{t("Pa gen modpas pou sonje. Mizik la ap kontinye jwe apre.")}</p>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="w-full pt-1 text-center text-sm text-zinc-500 hover:text-zinc-300"
+              >
+                {t("Pita, kontinye koute")}
+              </button>
+            </div>
+          ) : (
           <form key={mode} onSubmit={submit} className="space-y-3 p-6">
-            {signup && (
-              <input
-                name="display_name"
-                required
-                minLength={2}
-                maxLength={60}
-                autoComplete="name"
-                placeholder={t("Non ou")}
-                aria-label={t("Non ou")}
-                className={inputClass}
-              />
-            )}
             <input name="email" type="email" required autoComplete="email" placeholder={t("imel@egzanp.com")} aria-label={t("Imèl ou")} className={inputClass} />
             <PasswordField
-              autoComplete={signup ? "new-password" : "current-password"}
-              placeholder={signup ? t("Modpas (8 karaktè, lèt + chif)") : t("Modpas ou")}
-              showStrength={signup}
+              autoComplete="current-password"
+              placeholder={t("Modpas ou")}
             />
 
-            {!signup && (
-              <a href="/konekte?modpas=1" className="block text-right text-sm text-zinc-400 hover:text-white">
-                {t("Mwen bliye modpas mwen")}
-              </a>
-            )}
+            <a href="/konekte?modpas=1" className="block text-right text-sm text-zinc-400 hover:text-white">
+              {t("Mwen bliye modpas mwen")}
+            </a>
 
             {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
             {message && <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">{message}</p>}
 
             <button type="submit" disabled={pending} className="btn-primary w-full rounded-xl px-4 py-3 disabled:opacity-60">
-              {pending ? (signup ? t("Ap kreye kont ou…") : t("Ap konekte…")) : signup ? t("Enskri kòm Koutè") : t("Konekte")}
+              {pending ? t("Ap konekte…") : t("Konekte")}
             </button>
 
             <button
@@ -185,6 +184,7 @@ export function ListenerAuthPrompt() {
               {t("Pita, kontinye koute")}
             </button>
           </form>
+          )}
         </div>
       </div>
     </Portal>

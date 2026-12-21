@@ -1,8 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { changePassword } from "@/app/sekirite/actions";
 import { Field, FormMessage, SubmitButton, inputClass } from "@/components/auth/ui";
 
@@ -31,7 +30,7 @@ function PasswordInput({ name, autoComplete, placeholder }: { name: string; auto
 }
 
 export function ChangePasswordForm() {
-  const [state, formAction] = useFormState(changePassword, undefined);
+  const [state, formAction] = useActionState(changePassword, undefined);
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
 

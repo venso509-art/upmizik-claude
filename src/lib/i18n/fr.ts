@@ -1980,4 +1980,6 @@ export const FR: Record<string, string> = {
   "Chante a pa disponib kounye a": "Morceau indisponible pour le moment",
   "Sipòte atis sa a nan Artist Contest UpMizik la": "Soutenez cet artiste dans l'Artist Contest UpMizik",
   "Contest": "Concours",
+  "Enskri kòm Koutè gratis ak kont Google ou pou w ka like, pataje epi kòmante.": "Inscrivez-vous gratuitement comme auditeur avec votre compte Google pour aimer, partager et commenter.",
+  "Pa gen modpas pou sonje. Mizik la ap kontinye jwe apre.": "Aucun mot de passe à retenir. La musique continue de jouer après.",
 };

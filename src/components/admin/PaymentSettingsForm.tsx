@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useState } from "react";
 import { updatePaymentSettings } from "@/app/admin/peman/actions";
 import { formatHTG, formatUSD } from "@/lib/donations";
 import { monthlyFeeHtg, registrationFeeHtg, usdToHtg, type AppSettings } from "@/lib/settings";
@@ -17,7 +16,7 @@ function Preview({ label, value }: { label: string; value: string }) {
 }
 
 export function PaymentSettingsForm({ initial }: { initial: AppSettings }) {
-  const [state, formAction] = useFormState(updatePaymentSettings, undefined);
+  const [state, formAction] = useActionState(updatePaymentSettings, undefined);
   const [s, setS] = useState<AppSettings>(initial);
   const set = (key: keyof AppSettings, numeric: boolean) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setS((prev) => ({ ...prev, [key]: numeric ? Number(e.target.value.replace(",", ".")) || 0 : e.target.value }));

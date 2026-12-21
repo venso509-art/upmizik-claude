@@ -33,39 +33,8 @@ function translateError(error: AuthError): string {
   }
 }
 
-// Enskripsyon KOUTÈ (atis yo pase pa signupArtist anba a)
-export async function signup(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-  const displayName = String(formData.get("display_name") ?? "").trim();
-
-  if (!email || !displayName) return { error: tk("Ranpli tout chan yo.") };
-  const pwProblem = passwordProblem(password);
-  if (pwProblem) return { error: pwProblem };
-
-  const origin = (await headers()).get("origin") ?? "";
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      // Trigger handle_new_user() nan baz done a li valè sa yo pou kreye profile la
-      data: { display_name: displayName, role: "listener" },
-      emailRedirectTo: `${origin}/auth/callback`,
-    },
-  });
-
-  if (error) return { error: translateError(error) };
-
-  // Si konfimasyon imèl dezaktive, itilizatè a konekte touswit
-  if (data.session) {
-    revalidatePath("/", "layout");
-    redirect("/");
-  }
-
-  return { message: `Nou voye yon lyen konfimasyon bay ${email}. Klike sou li pou w aktive kont ou.` };
-}
-
+// Koutè yo kreye kont ak Google sèlman (GoogleButton). Baz done a refize
+// nouvo kont imèl ki pa atis (migration 20270101000045).
 export type ArtistSignupResult = { error?: string; ok?: boolean; email?: string; needsEmailConfirmation?: boolean };
 
 const PROOF_TYPES: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
@@ -230,33 +199,6 @@ export async function quickLogin(formData: FormData): Promise<QuickAuthResult> {
   return { ok: true };
 }
 
-export async function quickSignup(formData: FormData): Promise<QuickAuthResult> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const password = String(formData.get("password") ?? "");
-  const displayName = String(formData.get("display_name") ?? "").trim().replace(/\s+/g, " ");
-
-  if (displayName.length < 2 || displayName.length > 60) return { error: tk("Mete non ou (2 a 60 karaktè).") };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: tk("Mete yon imèl valid.") };
-  const pwProblem = passwordProblem(password);
-  if (pwProblem) return { error: pwProblem };
-
-  const origin = (await headers()).get("origin") ?? "";
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: { data: { display_name: displayName, role: "listener" }, emailRedirectTo: `${origin}/auth/callback` },
-  });
-  if (error) return { error: translateError(error) };
-  if (data.user && data.user.identities?.length === 0) return { error: tk("Gen yon kont ki deja egziste ak imèl sa a. Klike « Mwen gen kont deja ».") };
-
-  // "Confirm email" dezaktive: moun nan konekte touswit
-  if (data.session) {
-    revalidatePath("/", "layout");
-    return { ok: true };
-  }
-  return { message: `Nou voye yon lyen konfimasyon bay ${email}. Klike sou li pou w aktive kont ou.` };
-}
 
 // ===== Mwen bliye modpas mwen: kòd 6 chif ekip UpMizik la voye sou WhatsApp oswa pa imèl =====
 // (fonksyon SQL yo nan migration 20261205000000_password_reset_codes.sql)

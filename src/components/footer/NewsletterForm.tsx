@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useEffect, useRef } from "react";
+import { useFormStatus } from "react-dom";
 import { subscribeNewsletter } from "@/app/newsletter/actions";
 import { useT } from "@/components/LangProvider";
 
@@ -20,7 +20,7 @@ function SubscribeButton() {
 }
 
 export function NewsletterForm() {
-  const [state, formAction] = useFormState(subscribeNewsletter, undefined);
+  const [state, formAction] = useActionState(subscribeNewsletter, undefined);
   const formRef = useRef<HTMLFormElement>(null);
   const { t } = useT();
 
