@@ -1978,4 +1978,6 @@ export const FR: Record<string, string> = {
   "nan Artist Contest la": "dans l'Artist Contest",
   "Sipòte atis yo chak mwa": "Soutenez les artistes chaque mois",
   "Chante a pa disponib kounye a": "Morceau indisponible pour le moment",
+  "Sipòte atis sa a nan Artist Contest UpMizik la": "Soutenez cet artiste dans l'Artist Contest UpMizik",
+  "Contest": "Concours",
 };

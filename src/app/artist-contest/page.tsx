@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { DonateButton } from "@/components/donate/DonateButton";
+import { ContestCard, type ContestCardData } from "@/components/contest/ContestCard";
+import { SONG_SELECT, toTrack, type SongRow } from "@/lib/songs";
 import { VerifiedCorner } from "@/components/VerifiedCorner";
 import { getT } from "@/lib/i18n/server";
 
-// ===== Artist Contest: paj piblik la (klasman mwa a + bouton "Sipòte") =====
+// ===== Artist Contest: paj piblik la (kat "pochèt vinil" yo, nan lòd klasman an) =====
 // ?atis=<id>: lyen atis la pataje a. Atis sa a parèt an premye epi fenèt sipò a louvri touswit.
 
 export const dynamic = "force-dynamic";
@@ -50,16 +51,6 @@ function Avatar({ row, size = "h-12 w-12" }: { row: Row; size?: string }) {
   );
 }
 
-// Ba $0 → $100 ak mak $50 la
-function Bar({ total }: { total: number }) {
-  return (
-    <span className="relative block h-1.5 rounded-full bg-zinc-800" aria-hidden>
-      <span className="block h-full rounded-full bg-citron-400" style={{ width: `${Math.min(100, total)}%` }} />
-      <span className="absolute left-1/2 top-1/2 h-3 w-0.5 -translate-y-1/2 rounded bg-zinc-600" />
-    </span>
-  );
-}
-
 export default async function ArtistContestPage({ searchParams }: { searchParams: { atis?: string; demo?: string } }) {
   const t = getT();
   const supabase = createClient();
@@ -92,6 +83,35 @@ export default async function ArtistContestPage({ searchParams }: { searchParams
   const focusId = searchParams.atis && /^[0-9a-f-]{36}$/i.test(searchParams.atis) ? searchParams.atis : null;
   const focus = focusId ? rows.find((r) => r.artist_id === focusId) : undefined;
 
+  // Kouvèti chante yo
+  const songIds = rows.map((r) => r.song_id).filter((id): id is string => !!id);
+  const { data: songRows } = !demo && songIds.length
+    ? await supabase.from("songs").select(SONG_SELECT).in("id", songIds).returns<SongRow[]>()
+    : { data: [] as SongRow[] };
+  const covers = new Map((songRows ?? []).map((s) => [s.id, toTrack(supabase, s).coverUrl]));
+  const cards: { c: ContestCardData; rank: number }[] = rows.map((r, i) => ({
+    rank: i + 1,
+    c: {
+      entryId: r.entry_id,
+      artistId: r.artist_id,
+      artistName: r.artist_name,
+      verified: r.is_verified,
+      songId: r.song_id,
+      songTitle: r.song_title,
+      coverUrl: demo ? "/logo.jpg" : r.song_id ? (covers.get(r.song_id) ?? null) : null,
+      totalUsd: Number(r.total_usd),
+    },
+  }));
+  // Atis ki nan lyen an parèt an premye
+  if (focus) cards.sort((a, b) => (a.c.artistId === focus.artist_id ? -1 : b.c.artistId === focus.artist_id ? 1 : 0));
+  const labels = {
+    share: t("Pataje"),
+    support: t("Sipòte"),
+    comment: t("Kòmante"),
+    unavailable: t("Chante a pa disponib kounye a"),
+    shareTitle: t("Sipòte atis sa a nan Artist Contest UpMizik la"),
+  };
+
   // Jou ki rete, lè Ayiti
   const todayHt = new Date().toLocaleDateString("en-CA", { timeZone: "America/Port-au-Prince" });
   const [ty, tm, td] = todayHt.split("-").map(Number);
@@ -99,21 +119,8 @@ export default async function ArtistContestPage({ searchParams }: { searchParams
   const daysToStart = Math.max(0, Math.round((Date.parse(`${startMonth}T00:00:00Z`) - Date.UTC(ty, tm - 1, td)) / 86400000));
   const monthName = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("fr-HT", { month: "long", year: "numeric" });
 
-  const support = (r: Row, open = false) => (
-    <DonateButton
-      artistId={r.artist_id}
-      artistName={r.artist_name}
-      songId={r.song_id}
-      songTitle={r.song_title}
-      contestEntryId={r.entry_id}
-      defaultOpen={open}
-      label={t("Sipòte")}
-      className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-citron-400 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-citron-300"
-    />
-  );
-
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-10">
       <header>
         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Artist Contest</h1>
         <p className="mt-2 text-zinc-400">
@@ -127,32 +134,6 @@ export default async function ArtistContestPage({ searchParams }: { searchParams
           {t("Chak mwa, atis yo antre ak yon chante epi fanatik yo sipòte yo. Lè yon atis rive $50, chante l la jwenn 2 jou Boost. Lè l rive $100, li jwenn 90 % sou tout lajan konkou a ak 7 jou Boost.")}
         </p>
       </header>
-
-      {/* Atis ki nan lyen an */}
-      {focus && (
-        <section aria-label={focus.artist_name} className="mt-8 rounded-2xl border border-citron-400/50 bg-zinc-900 p-5">
-          <div className="flex items-center gap-4">
-            <Avatar row={focus} size="h-16 w-16" />
-            <div className="min-w-0 flex-1">
-              <Link href={`/atis/${focus.artist_id}`} className="block truncate text-lg font-bold text-white hover:underline">
-                {focus.artist_name}
-              </Link>
-              {focus.song_id && (
-                <Link href={`/chante/${focus.song_id}`} className="block truncate text-sm text-zinc-400 hover:text-white">
-                  {focus.song_title}
-                </Link>
-              )}
-            </div>
-            {focus.song_id && support(focus, true)}
-          </div>
-          <p className="mt-4 text-2xl font-bold text-white tabular-nums">
-            {usd(focus.total_usd)} <span className="text-base font-normal text-zinc-500">/ $100</span>
-          </p>
-          <div className="mt-2">
-            <Bar total={Number(focus.total_usd)} />
-          </div>
-        </section>
-      )}
 
       {!started ? (
         <section className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6">
@@ -170,9 +151,9 @@ export default async function ArtistContestPage({ searchParams }: { searchParams
             <h2 id="klasman" className="text-lg font-bold text-white">
               {t("Klasman mwa a")}
             </h2>
-            <span className="text-sm text-zinc-500">{t("{n} atis", { n: rows.length })}</span>
+            <span className="text-sm text-zinc-500">{t("{n} atis", { n: cards.length })}</span>
           </div>
-          {rows.length === 0 ? (
+          {cards.length === 0 ? (
             <div className="py-12 text-center">
               <p className="text-zinc-300">{t("Poko gen atis nan konkou mwa sa a.")}</p>
               <Link href="/dashboard#konkou" className="mt-3 inline-block text-sm font-semibold text-citron-300 underline-offset-4 hover:underline">
@@ -180,35 +161,13 @@ export default async function ArtistContestPage({ searchParams }: { searchParams
               </Link>
             </div>
           ) : (
-            <ol>
-              {rows.map((r, i) => (
-                <li key={r.entry_id} className="flex items-center gap-3 border-b border-zinc-800/70 py-4 sm:gap-4">
-                  <span className="w-6 shrink-0 text-right text-sm font-semibold text-zinc-500 tabular-nums">{i + 1}</span>
-                  <Avatar row={r} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <Link href={`/atis/${r.artist_id}`} className="truncate font-semibold text-white hover:underline">
-                        {r.artist_name}
-                      </Link>
-                      <span className="shrink-0 font-semibold text-white tabular-nums">{usd(r.total_usd)}</span>
-                    </div>
-                    {r.song_id ? (
-                      <Link href={`/chante/${r.song_id}`} className="block truncate text-sm text-zinc-500 hover:text-zinc-300">
-                        {r.song_title}
-                      </Link>
-                    ) : (
-                      <span className="block text-sm text-zinc-600">{t("Chante a pa disponib kounye a")}</span>
-                    )}
-                    <div className="mt-2">
-                      <Bar total={Number(r.total_usd)} />
-                    </div>
-                  </div>
-                  {r.song_id && support(r)}
-                </li>
+            <div className="mt-8 grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+              {cards.map(({ c, rank }) => (
+                <ContestCard key={c.entryId} c={c} rank={rank} focus={c.artistId === focus?.artist_id} labels={labels} />
               ))}
-            </ol>
+            </div>
           )}
-          <p className="mt-4 text-xs text-zinc-500">{t("Total yo konte don ki fin valide yo sèlman. Ba a: mak la nan mitan an se $50, bout la se $100.")}</p>
+          <p className="mt-10 text-xs text-zinc-500">{t("Total yo konte don ki fin valide yo sèlman. Ba a: mak la nan mitan an se $50, bout la se $100.")}</p>
         </section>
       )}
 
