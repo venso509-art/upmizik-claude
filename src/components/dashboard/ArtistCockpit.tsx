@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import localFont from "next/font/local";
 import { useState } from "react";
 import { shareLink } from "@/lib/share";
 import { formatMicroUSD } from "@/lib/money";
@@ -9,6 +10,9 @@ import { useT } from "@/components/LangProvider";
 
 // ===== Tèt dashboard atis la ("Apèsi"): akèy, grafik 30 jou an fòm waveform, chif yo, balans, objektif =====
 // Desen: yon sèl gwo eleman (waveform la an sitwon), tout rès la trankil (zinc + liy fen).
+
+// Font salitasyon an (Bonjou / Bon apremidi / Bonswa): Playfair, menm fichye ak stati yo (lisans OFL)
+const playfair = localFont({ src: "../../app/fonts/status/playfair.woff2", weight: "700", display: "swap" });
 
 type Props = {
   artistId: string;
@@ -151,8 +155,9 @@ export function ArtistCockpit(p: Props) {
             )}
           </span>
           <div className="min-w-0">
-            <h1 className="break-words text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl">
-              {p.greeting}, {p.name}
+            <h1 className="break-words">
+              <span className={`${playfair.className} block text-xl italic leading-tight text-citron-400 sm:text-2xl`}>{p.greeting},</span>
+              <span className="block text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl">{p.name}</span>
             </h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-zinc-400">
               {p.verified && (
@@ -162,7 +167,6 @@ export function ArtistCockpit(p: Props) {
                 </span>
               )}
               {p.pro && <span className="rounded border border-citron-400/50 px-1.5 py-px text-xs font-semibold text-citron-300">{t("Pro")}</span>}
-              <span>{t(lvl.current.name)}</span>
               {p.memberCode && (
                 <Link href="/manm/dashboard" className="text-zinc-400 underline decoration-zinc-700 underline-offset-4 hover:text-white hover:decoration-zinc-400">
                   {t("Manm")}: {p.memberCode}
