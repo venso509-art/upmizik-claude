@@ -1,0 +1,47 @@
+# UpMizik: sa ki rete pou fè
+
+Lis sa a sonje tout sa nou te di n ap fè men nou poko fini. Claude li l pou l ka raple w yo.
+Lè yon bagay fini, li soti nan lis la. Dènye mizajou: 2026-12-21.
+
+## 1. Pataj videyo TikTok (pwojè kounye a)
+
+Plan konplè a: [tiktok-share-plan.md](tiktok-share-plan.md).
+
+- [x] Faz 1: baz done (migrasyon 038).
+- [x] Faz 2: imaj pataj, imaj pou rezo sosyal yo (OG), lyen kout `/s/…`.
+- [x] Faz 3: worker videyo a (`upmizik-worker` nan Coolify).
+- [x] Faz 4: bouton **Pataje** nan dashboard atis la (migrasyon 039).
+  - [ ] **Ou menm:** teste l sou telefòn. Èske "Pataje videyo a" louvri TikTok ak videyo a nan editè a?
+  - [ ] **Ou menm:** voye yon foto panèl la sou telefòn ak sou òdinatè pou nou fini design lan.
+- [ ] Faz 5: konte ekout ki soti nan chak lyen (TikTok, Instagram…), ak seksyon
+      "Kote moun k ap koute w yo soti" nan estatistik dashboard la.
+- [ ] Faz 6: bouton **"Voye l sou TikTok"**: videyo a ale nan bwat TikTok atis la.
+  - [ ] **Ou menm:** kreye app la sou developers.tiktok.com (etap yo nan seksyon 11 plan an).
+  - [ ] **Ou menm:** mete `TIKTOK_CLIENT_KEY` ak `TIKTOK_CLIENT_SECRET` nan Coolify (sit la). Pa voye yo nan chat la.
+  - [ ] Teste nan Sandbox, answit voye app la bay TikTok pou yo egzamine l (videyo demo).
+  - "Direct Post" rete fèmen jiskaske w di wi.
+- [ ] Faz 7: revizyon kòd, tcheke sekirite, rezime an kreyòl.
+
+## 2. Lajan ak peman
+
+- [ ] **MonCash API**: lè w gen kont biznis MonCash la. N ap kòmanse an "sandbox" (tès).
+- [x] Poukisa yon chante ki gen 12 stream pa parèt nan lajan an (2026-12-21): "stream" ki sou paj chante a
+      se yon kontè piblik (nenpòt moun, 5 segonn). Lajan an soti sèlman nan "stream peye" yo (30 s, moun konekte…).
+- [x] Paj chante a: "ekout" = tout koute, "stream" = sèlman koute 30 s pa moun konekte (migrasyon 040).
+      Top 10 ak nivo atis yo pa chanje.
+- [x] Estatistik: tablo pa chante (ekout, stream, vizitè, mwens 30 s, ou menm, tan an tout, mwayèn).
+- [ ] Paj atis la ak paj albòm yo toujou montre ansyen chif "ekout" la (moun inik): mete yo menm jan ak paj chante a?
+- [ ] Ankouraje moun koute yo konekte: pi fò koute yo soti nan vizitè ki pa konekte, e sa pa peye.
+
+## 3. Imèl
+
+- [ ] Mete yon sèvis imèl (Resend oswa Brevo) nan Supabase, answit relimen "Confirm email".
+
+## 4. Lòt bagay nou te pale de yo
+
+- [ ] Efase kont fanatik (koute) yo: bouton efase a la sèlman pou atis yo kounye a.
+- [ ] Netwaye fichye kont ki efase yo nan Storage.
+- [ ] Verifye notifikasyon push yo sou yon vre telefòn: ou poko janm konfime youn rive.
+- [ ] Lyen Facebook ak X nan pye paj la, lè w kreye kont yo.
+- [ ] Repo GitHub la **piblik** kounye a. Deside si w vle l prive. Si w chanje l, worker la ak sit la ap bezwen yon "deploy key" oswa "GitHub App" nan Coolify.
+- [ ] Coolify montre "Update available": mete l ajou yon jou ki kalm (pa pandan yon gwo chanjman).
