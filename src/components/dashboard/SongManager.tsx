@@ -19,12 +19,14 @@ import { Field, FormMessage, inputClass } from "@/components/auth/ui";
 import { Portal } from "@/components/Portal";
 import type { ReleaseKind } from "@/lib/releases";
 import { useT } from "@/components/LangProvider";
+import { SharePanel } from "@/components/dashboard/SharePanel";
 
 export type ManagedSong = {
   id: string;
   title: string;
   genre: string | null;
   coverUrl: string | null;
+  audioUrl?: string;
   plays: number;
   comments: number;
   durationSeconds: number | null;
@@ -36,14 +38,14 @@ export type ManagedSong = {
   trackNumber?: number | null;
 };
 
-function Modal({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
+function Modal({ children, onClose, wide = false }: { children: React.ReactNode; onClose: () => void; wide?: boolean }) {
   return (
     <Portal>
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl"
+        className={`max-h-[90vh] w-full ${wide ? "max-w-3xl" : "max-w-lg"} overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}
@@ -66,10 +68,11 @@ function Cover({ url }: { url: string | null }) {
   );
 }
 
-export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSong[]; artistId: string; pro?: boolean }) {
+export function SongManager({ songs, artistId, artistName = "", pro = false }: { songs: ManagedSong[]; artistId: string; artistName?: string; pro?: boolean }) {
   const { t } = useT();
   const [editing, setEditing] = useState<ManagedSong | null>(null);
   const [deleting, setDeleting] = useState<ManagedSong | null>(null);
+  const [sharing, setSharing] = useState<ManagedSong | null>(null);
   const [error, setError] = useState<string>();
   const [splits, setSplits] = useState<Split[] | null>(null);
   const [featuring, setFeaturing] = useState<Featuring[] | null>(null);
@@ -276,6 +279,21 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
               <p className="text-xs text-zinc-500">{t("kòmantè")}</p>
             </div>
             <div className="flex gap-1">
+              {!s.archived && s.audioUrl && (
+                <button
+                  onClick={() => setSharing(s)}
+                  className="rounded-lg px-3 py-2 text-sm text-zinc-300 transition hover:bg-zinc-800 hover:text-[#FFD700]"
+                  aria-label={t("Pataje {title}", { title: s.title })}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="inline h-4 w-4 -translate-y-px fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="18" cy="5" r="3" />
+                    <circle cx="6" cy="12" r="3" />
+                    <circle cx="18" cy="19" r="3" />
+                    <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+                  </svg>{" "}
+                  <span className="hidden md:inline">{t("Pataje")}</span>
+                </button>
+              )}
               <button
                 onClick={() => openEdit(s)}
                 className="rounded-lg px-3 py-2 text-sm text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
@@ -440,6 +458,15 @@ export function SongManager({ songs, artistId, pro = false }: { songs: ManagedSo
           }}
           onCancel={() => setCropFile(null)}
         />
+      )}
+
+      {sharing && sharing.audioUrl && (
+        <Modal onClose={() => setSharing(null)} wide>
+          <SharePanel
+            song={{ id: sharing.id, title: sharing.title, artistName, coverUrl: sharing.coverUrl, audioUrl: sharing.audioUrl, durationSeconds: sharing.durationSeconds }}
+            onClose={() => setSharing(null)}
+          />
+        </Modal>
       )}
 
       {deleting && (

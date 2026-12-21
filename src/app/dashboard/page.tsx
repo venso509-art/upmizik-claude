@@ -214,6 +214,7 @@ export default async function DashboardPage() {
     title: s.title,
     genre: s.genre,
     coverUrl: toTrack(supabase, s).coverUrl,
+    audioUrl: toTrack(supabase, s).audioUrl,
     plays: s.play_count,
     comments: commentCount(s),
     durationSeconds: s.duration_seconds,
@@ -337,7 +338,7 @@ export default async function DashboardPage() {
           {/* ===== CHANTE YO ===== */}
           <div id="chante" className="mt-6 scroll-mt-24">
             <Panel title={t("Chante ou yo")} subtitle={t("{n} chante sou platfòm lan", { n: songs.length })}>
-              <SongManager songs={managed} artistId={user.id} pro={isProArtist} />
+              <SongManager songs={managed} artistId={user.id} artistName={profile.display_name} pro={isProArtist} />
             </Panel>
           </div>
         </>
