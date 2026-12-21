@@ -45,5 +45,5 @@ Objektif: chak atis mennen fanatik li yo sou UpMizik pou yo sipòte l pandan yon
 1. ✅ Baz done (migration 042 + 043, tès yo pase): tab `artist_contest_entries` (mwa, atis, chante), don yo konnen pou ki antre yo ye, règ "pa menm chante 2 mwa swit", règ "atis la pa ka sipòte tèt li", fonksyon klasman piblik la, fonksyon "fèmen mwa a" (bonis 5 % + Boost). Tès SQL.
 2. ✅ Dashboard atis: antre + chwazi chante + pwogrè.
 3. ✅ Paj piblik /artist-contest + bouton Sipòte (sèvi ak fenèt don ki deja la a).
-4. Admin: valide don konkou yo, fèmen mwa a, wè rezilta yo.
+4. ✅ Admin: valide don konkou yo, fèmen mwa a, wè rezilta yo.
 5. Tès, revizyon sekirite, pibliye anvan 1 janvye 2027.

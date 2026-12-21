@@ -24,6 +24,7 @@ export type AdminDonation = {
   artistName: string;
   songTitle: string | null;
   proofUrl: string | null;
+  contest?: boolean; // don pou Artist Contest la
 };
 
 function DonationCard({ d }: { d: AdminDonation }) {
@@ -66,6 +67,9 @@ function DonationCard({ d }: { d: AdminDonation }) {
           <span className={`rounded-md bg-gradient-to-r px-2 py-0.5 text-xs font-bold text-white ${DONATION_METHODS[d.method].color}`}>
             {DONATION_METHODS[d.method].label}
           </span>
+          {d.contest && (
+            <span className="rounded-md border border-citron-400/60 px-2 py-0.5 text-xs font-bold text-citron-300">Artist Contest</span>
+          )}
         </div>
 
         <dl className="grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1 text-sm">

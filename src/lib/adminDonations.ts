@@ -20,6 +20,7 @@ type Row = {
   created_at: string;
   artist: { display_name: string } | null;
   song: { title: string } | null;
+  contest_entry_id?: string | null;
 };
 
 // Chaje don yo pou admin nan, ak lyen tanporè (1 è) pou wè foto prèv yo (bucket la prive)
@@ -35,8 +36,9 @@ export async function loadAdminDonations(supabase: SupabaseClient, status: Donat
       .order("created_at", { ascending: status === "pending" })
       .limit(limit)
       .returns<Row[]>();
-  // Ak rezon refi a (admin_note); si migration nan poko kouri, chaje san li
-  const first = await query(`${COLS}, admin_note`);
+  // Ak rezon refi a (admin_note) ak Artist Contest (contest_entry_id); si yon migration poko kouri, chaje san yo
+  const full = await query(`${COLS}, admin_note, contest_entry_id`);
+  const first = full.error ? await query(`${COLS}, admin_note`) : full;
   const data = first.error ? (await query(COLS)).data : first.data;
 
   const rows = data ?? [];
@@ -61,6 +63,7 @@ export async function loadAdminDonations(supabase: SupabaseClient, status: Donat
     artistName: r.artist?.display_name ?? "Atis enkoni",
     songTitle: r.song?.title ?? null,
     proofUrl: proofUrls.get(r.proof_path) ?? null,
+    contest: Boolean(r.contest_entry_id),
   }));
 }
 
