@@ -124,7 +124,7 @@ export function PostCard({
           {daysLeftLabel(post.expires_at, now, t)}
         </span>
       </header>
-      <p className="mt-4 whitespace-pre-line break-words text-[15px] leading-relaxed text-zinc-200">
+      <p className="mt-4 select-text whitespace-pre-line break-words text-[15px] leading-relaxed text-zinc-200">
         <Linkified text={post.content} />
       </p>
       {post.image_url && (

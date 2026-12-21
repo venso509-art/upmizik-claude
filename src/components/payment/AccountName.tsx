@@ -17,7 +17,7 @@ export function AccountName({ compact = false }: { compact?: boolean }) {
       </span>
       <div className="min-w-0">
         <p className="text-xs text-emerald-200/80">{t("Non ki sou kont lan")}</p>
-        <p className="truncate text-lg font-bold text-white">{accountName}</p>
+        <p className="select-text truncate text-lg font-bold text-white">{accountName}</p>
       </div>
       <span className="ml-auto shrink-0 text-xl text-emerald-300" aria-hidden>
         ✓

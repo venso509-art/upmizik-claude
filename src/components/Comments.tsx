@@ -116,7 +116,7 @@ function CommentRow({
             )}
             {c.authorIsArtist && <span className="ml-1.5 rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-300">{t("Atis")}</span>}
           </p>
-          <p className="mt-0.5 whitespace-pre-line break-words text-[15px] text-zinc-200">{c.body}</p>
+          <p className="mt-0.5 select-text whitespace-pre-line break-words text-[15px] text-zinc-200">{c.body}</p>
         </div>
         <div className="mt-1 flex items-center gap-4 px-2">
           <span className="text-xs text-zinc-500">{timeAgo(c.createdAt, t, lang)}</span>

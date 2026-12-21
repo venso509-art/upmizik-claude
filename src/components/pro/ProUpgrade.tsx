@@ -250,7 +250,7 @@ function ProModal({ renewing, onClose }: { renewing: boolean; onClose: () => voi
                   Voye <span className="font-semibold text-white">{formatHTG(priceHtg)}</span> sou{" "}
                   <span className="font-semibold text-white">{DONATION_METHODS[method].label}</span> nan nimewo sa a:
                   <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-zinc-900 px-4 py-3">
-                    <span className="text-2xl font-bold tracking-wider text-white tabular-nums">{number}</span>
+                    <span className="select-text text-2xl font-bold tracking-wider text-white tabular-nums">{number}</span>
                     <button type="button" onClick={copyNumber} className="rounded-lg bg-zinc-800 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-700">
                       {copied ? "✓ Kopye" : "Kopye"}
                     </button>

@@ -19,7 +19,8 @@ export async function AdminTabs() {
     countPending("subscriptions"),
   ]);
   return (
-    <div className="mb-8">
+    // data-admin-page: paj admin yo kite tèks seleksyone (globals.css)
+    <div className="mb-8" data-admin-page>
       <NavTabs
         tabs={[
           { href: "/admin", label: "🛡️ Apèsi" },
