@@ -14,6 +14,7 @@ import { PostComposer, type MyPost } from "@/components/social/PostComposer";
 import { StatusComposer } from "@/components/status/StatusComposer";
 import { DailyQuoteStudio } from "@/components/quotes/DailyQuoteStudio";
 import { ArtistCockpit } from "@/components/dashboard/ArtistCockpit";
+import { ArtistContestCard, type ContestStatus } from "@/components/dashboard/ArtistContestCard";
 import type { QuoteTemplate } from "@/lib/dailyQuotes";
 import { postImageUrl } from "@/lib/posts";
 import { donateShareText } from "@/lib/shareMessages";
@@ -205,6 +206,35 @@ export default async function DashboardPage() {
         quote: { teks: quoteRow.teks, kategori: quoteRow.kategori, etiket: quoteRow.etiket, sous: quoteRow.sous },
       }
     : null;
+  // Artist Contest: eta atis la + dat kòmansman (erè = migration an poko kouri → kare a pa parèt)
+  const [{ data: contestRows, error: contestError }, { data: contestStart }] = await Promise.all([
+    supabase.rpc("my_contest_status"),
+    supabase.rpc("contest_start_month"),
+  ]);
+  const cRow = ((contestRows ?? []) as {
+    month: string; entry_id: string | null; song_id: string | null; verified_usd: number; pending_usd: number;
+    donations: number; last_month_song: string | null; last_tier: number | null; last_total_usd: number | null;
+  }[])[0];
+  const contestStatus: ContestStatus | null = cRow
+    ? {
+        month: String(cRow.month).slice(0, 10),
+        entryId: cRow.entry_id,
+        songId: cRow.song_id,
+        verifiedUsd: Number(cRow.verified_usd),
+        pendingUsd: Number(cRow.pending_usd),
+        donations: Number(cRow.donations),
+        lastMonthSong: cRow.last_month_song,
+        lastTier: cRow.last_tier,
+        lastTotalUsd: cRow.last_total_usd == null ? null : Number(cRow.last_total_usd),
+      }
+    : null;
+  // Jodi a, lè Ayiti (YYYY-MM-DD) → jou ki rete nan mwa a, ak jou ki rete anvan premye konkou a
+  const todayHt = new Date().toLocaleDateString("en-CA", { timeZone: "America/Port-au-Prince" });
+  const [ty, tm, td] = todayHt.split("-").map(Number);
+  const daysLeft = new Date(Date.UTC(ty, tm, 0)).getUTCDate() - td + 1;
+  const startMonth = typeof contestStart === "string" ? contestStart.slice(0, 10) : "2027-01-01";
+  const daysToStart = Math.max(0, Math.round((Date.parse(`${startMonth}T00:00:00Z`) - Date.UTC(ty, tm - 1, td)) / 86400000));
+
   // Jan mizik prensipal atis la (pou ti liy "Atis Konpa · sou UpMizik" la)
   const genreCount = new Map<string, number>();
   for (const s of songs) if (s.genre) genreCount.set(s.genre, (genreCount.get(s.genre) ?? 0) + 1);
@@ -265,6 +295,21 @@ export default async function DashboardPage() {
         memberCode={memberRow?.status === "approved" ? (memberRow.pseudo_referral ?? null) : null}
         shareText={donateShareText(profile.display_name, true)}
       />
+
+      {/* ===== ARTIST CONTEST ===== */}
+      {!contestError && (
+        <div className="mt-6">
+          <ArtistContestCard
+            artistId={user.id}
+            artistName={profile.display_name}
+            startMonth={startMonth}
+            daysLeft={daysLeft}
+            daysToStart={daysToStart}
+            status={contestStatus}
+            songs={songs.filter((s) => !s.archived_at).map((s) => ({ id: s.id, title: s.title, coverUrl: toTrack(supabase, s).coverUrl }))}
+          />
+        </div>
+      )}
 
       {/* ===== BOOST GRATIS PRO (1 pa mwa) ===== */}
       {freeBoostRow && (

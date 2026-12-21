@@ -3,6 +3,7 @@ import { DailyQuoteCard } from "@/components/quotes/DailyQuoteCard";
 import { ExportTest } from "./ExportTest";
 import { DailyQuoteStudio } from "@/components/quotes/DailyQuoteStudio";
 import { ArtistCockpit } from "@/components/dashboard/ArtistCockpit";
+import { ArtistContestCard } from "@/components/dashboard/ArtistContestCard";
 import { TEMPLATE_NAMES, type QuoteFormat, type QuoteTemplate } from "@/lib/dailyQuotes";
 
 // Paj tès (devlopman sèlman): 6 desen × Feed/Story ak sitasyon ki pi long lan ak yon non long.
@@ -17,8 +18,31 @@ const SAMPLES = [
   { teks: "Dèyè mòn gen mòn.", sous: "Pwovèb ayisyen", name: "Rasin Kreyòl", genre: null },
 ];
 
-export default function DevQuotesPage({ searchParams }: { searchParams: { s?: string; f?: string; ekspo?: string; foto?: string; studio?: string; pro?: string; kokpit?: string } }) {
+export default function DevQuotesPage({ searchParams }: { searchParams: { s?: string; f?: string; ekspo?: string; foto?: string; studio?: string; pro?: string; kokpit?: string; konkou?: string } }) {
   if (process.env.ENABLE_DEV_PAGES !== "1") notFound();
+  // ?konkou=1: kare Artist Contest la nan 3 eta li yo, ak done egzanp
+  if (searchParams.konkou) {
+    const songs = [
+      { id: "11111111-1111-1111-1111-111111111111", title: "Lanmou Lakay", coverUrl: "/logo.jpg" },
+      { id: "22222222-2222-2222-2222-222222222222", title: "Bèl Ti Chante", coverUrl: null },
+    ];
+    const base = { month: "2027-01-01", entryId: null, songId: null, verifiedUsd: 0, pendingUsd: 0, donations: 0, lastMonthSong: null, lastTier: null, lastTotalUsd: null };
+    return (
+      <div style={{ maxWidth: 1000, margin: "0 auto", padding: 16, display: "grid", gap: 24 }}>
+        <ArtistContestCard artistId="x" artistName="Melodi Lakay" startMonth="2027-01-01" daysLeft={11} daysToStart={11} status={base} songs={songs} />
+        <ArtistContestCard artistId="x" artistName="Melodi Lakay" startMonth="2027-01-01" daysLeft={31} daysToStart={0} status={base} songs={songs} />
+        <ArtistContestCard
+          artistId="x"
+          artistName="Melodi Lakay"
+          startMonth="2027-01-01"
+          daysLeft={12}
+          daysToStart={0}
+          status={{ ...base, entryId: "e", songId: songs[0].id, verifiedUsd: 65, pendingUsd: 15, donations: 7 }}
+          songs={songs}
+        />
+      </div>
+    );
+  }
   // ?kokpit=1&pro=1: tèt dashboard atis la ak done egzanp
   if (searchParams.kokpit) {
     const daily = Array.from({ length: 30 }, (_, i) => ({

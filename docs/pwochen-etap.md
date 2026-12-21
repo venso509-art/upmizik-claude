@@ -28,6 +28,12 @@ Plan konplè a: [tiktok-share-plan.md](tiktok-share-plan.md).
   - "Direct Post" rete fèmen jiskaske w di wi.
 - [ ] Faz 7: revizyon kòd, tcheke sekirite, rezime an kreyòl.
 
+## 1b. Artist Contest (nouvo, objektif: 1 janvye 2027)
+
+- [x] Règ yo chwazi (2026-12-21). Plan an: [artist-contest-plan.md](artist-contest-plan.md)
+- [x] Etap 1 (baz done) ak etap 2 (kare nan dashboard la).
+- [ ] Etap 3 (paj piblik /artist-contest + bouton Sipòte), etap 4 (admin), etap 5 (tès final), anvan 1 janvye 2027.
+
 ## 2. Lajan ak peman
 
 - [ ] **MonCash API**: lè w gen kont biznis MonCash la. N ap kòmanse an "sandbox" (tès).
