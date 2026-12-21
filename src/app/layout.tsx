@@ -70,7 +70,7 @@ export default async function RootLayout({
   // 🎄 Konkou Nwèl limen? (bouton Nwèl nan ba anba a)
   const contestOn = await contestPublished().catch(() => false);
   // Lang moun nan (Kreyòl / Français): chwa footer a, sinon lang navigatè a
-  const lang = getLang();
+  const lang = await getLang();
 
   return (
     // suppressHydrationWarning: script splash la ka ajoute yon klas sou <html> anvan React chaje

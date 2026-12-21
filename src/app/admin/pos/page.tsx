@@ -31,8 +31,9 @@ type Row = {
   profiles: { display_name: string; avatar_url: string | null; is_verified?: boolean } | { display_name: string; avatar_url: string | null; is_verified?: boolean }[] | null;
 };
 
-export default async function AdminPostsPage({ searchParams }: { searchParams: { f?: string; q?: string } }) {
-  const supabase = createClient();
+export default async function AdminPostsPage(props: { searchParams: Promise<{ f?: string; q?: string }> }) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

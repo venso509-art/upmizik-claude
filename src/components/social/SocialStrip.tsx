@@ -5,8 +5,8 @@ import { timeAgo, type FeedPost } from "@/lib/posts";
 import { getT } from "@/lib/i18n/server";
 
 // Dènye pòs Sosyal yo sou paj akèy la: kat ki woule de goch a dwat
-export function SocialStrip({ posts, now }: { posts: FeedPost[]; now: number }) {
-  const t = getT();
+export async function SocialStrip({ posts, now }: { posts: FeedPost[]; now: number }) {
+  const t = await getT();
   return (
     <section className="mx-auto max-w-6xl px-4 pb-20" aria-labelledby="sosyal-titre">
       <div className="flex flex-wrap items-end justify-between gap-3">

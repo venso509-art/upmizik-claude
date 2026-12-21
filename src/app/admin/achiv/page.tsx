@@ -23,7 +23,7 @@ type Item = { id: string; label: string; sub: string; href?: string; archivedAt:
 const DONATION_STATUS: Record<string, string> = { verified: "✅ Apwouve", rejected: "❌ Rejte" };
 
 async function loadItems(entity: ArchiveEntity): Promise<Item[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   switch (entity) {
     case "songs": {
       const { data } = await supabase
@@ -116,8 +116,9 @@ function ItemList({ items, entity, archived, empty }: { items: Item[]; entity: A
   );
 }
 
-export default async function AdminArchivePage({ searchParams }: { searchParams: { tip?: string } }) {
-  const supabase = createClient();
+export default async function AdminArchivePage(props: { searchParams: Promise<{ tip?: string }> }) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

@@ -8,17 +8,18 @@ import { SearchInput } from "@/components/search/SearchInput";
 import { ZigZagGrid } from "@/components/ZigZagGrid";
 import { getT } from "@/lib/i18n/server";
 
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   return { title: `${t("Atis")} | UpMizik`, description: t("Tout atis UpMizik yo.") };
 }
 
 type ArtistRow = { id: string; display_name: string; avatar_url: string | null; is_verified: boolean; location: string | null; pro?: boolean };
 
-export default async function ArtistsPage({ searchParams }: { searchParams: { q?: string } }) {
-  const t = getT();
+export default async function ArtistsPage(props: { searchParams: Promise<{ q?: string }> }) {
+  const searchParams = await props.searchParams;
+  const t = await getT();
   const q = (searchParams.q ?? "").trim().slice(0, 100);
-  const supabase = createClient();
+  const supabase = await createClient();
 
   // Ak rechèch: fonksyon san aksan an. San rechèch: tout atis apwouve yo pa non.
   let artists: ArtistRow[] = [];

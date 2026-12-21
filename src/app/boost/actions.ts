@@ -9,7 +9,7 @@ export type BoostResult = { error?: string };
 
 // Atis la mande yon boost: foto prèv peman an monte nan folder li, epi demann nan ap tann admin nan.
 export async function requestBoost(formData: FormData): Promise<BoostResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Ou dwe konekte." };
 
@@ -47,7 +47,7 @@ export async function requestBoost(formData: FormData): Promise<BoostResult> {
 
 // Admin: aktive boost la (jodi a + jou yo) oswa refize l
 export async function reviewBoost(id: string, approve: boolean, note: string): Promise<BoostResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = await supabase.rpc("review_boost", { p_id: id, p_approve: approve, p_note: note.trim().slice(0, 500) });
   if (error) return { error: error.message };
   revalidatePath("/admin/boost");
@@ -61,7 +61,7 @@ export type PlanInput = { id?: string; label: string; days: number; price_htg: n
 
 // Admin: kreye oswa modifye yon plan boost (non, kantite jou, pri). RLS la: admin sèlman.
 export async function saveBoostPlan(plan: PlanInput): Promise<BoostResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const label = plan.label.trim().slice(0, 40);
   const days = Math.round(Number(plan.days));
   const price = Math.round(Number(plan.price_htg));
@@ -85,7 +85,7 @@ export async function saveBoostPlan(plan: PlanInput): Promise<BoostResult> {
 
 // Admin: efase yon plan (demann ki te itilize l yo kenbe montan ak jou yo)
 export async function deleteBoostPlan(id: string): Promise<BoostResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = await supabase.from("boost_plans").delete().eq("id", id);
   if (error) return { error: error.message };
   revalidatePath("/admin/boost");
@@ -95,7 +95,7 @@ export async function deleteBoostPlan(id: string): Promise<BoostResult> {
 
 // Avantaj Pro: 1 boost 24 è gratis chak mwa, aktive touswit (baz done a verifye Pro + limit la)
 export async function claimProFreeBoost(type: "mizik" | "profil", targetId: string | null): Promise<BoostResult & { until?: string }> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Ou dwe konekte." };
   const { data, error } = await supabase.rpc("claim_pro_free_boost", { p_type: type, p_target: type === "mizik" ? targetId : user.id });

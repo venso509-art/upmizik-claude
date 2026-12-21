@@ -12,9 +12,10 @@ import { ShareLinkButton } from "@/components/donate/ShareLinkButton";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const data = await loadContest();
   const t = data?.teams.find((x) => x.id === params.id);
   if (!t) return { title: "Konkou Nwèl | UpMizik" };
@@ -34,8 +35,9 @@ const initials = (s: string) =>
     .toUpperCase();
 
 // Paj yon ekip: foto, eslogan, elèv yo, chante a (faz 2), klasman, bouton vòt
-export default async function ContestTeamPage({ params }: Props) {
-  const tr = getT();
+export default async function ContestTeamPage(props: Props) {
+  const params = await props.params;
+  const tr = await getT();
   const data = await loadContest();
   if (!data) notFound();
   const { contest, teams } = data;

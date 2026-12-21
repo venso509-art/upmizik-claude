@@ -69,8 +69,9 @@ function Panel({ title, subtitle, children }: { title: string; subtitle?: string
   );
 }
 
-export default async function AdminSecurityPage({ searchParams }: { searchParams: { koneksyon?: string; q?: string } }) {
-  const supabase = createClient();
+export default async function AdminSecurityPage(props: { searchParams: Promise<{ koneksyon?: string; q?: string }> }) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

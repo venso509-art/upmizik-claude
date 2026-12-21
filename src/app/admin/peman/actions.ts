@@ -11,7 +11,7 @@ function num(formData: FormData, key: string) {
 }
 
 export async function updatePaymentSettings(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka chanje paramèt yo." };
 

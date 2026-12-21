@@ -3,8 +3,8 @@ import { RANGES, type Range } from "@/lib/stats";
 import { getT } from "@/lib/i18n/server";
 
 // Bouton 7 / 30 / 90 jou (paramèt ?jou= nan adrès la)
-export function RangeFilter({ basePath, current }: { basePath: string; current: Range }) {
-  const t = getT();
+export async function RangeFilter({ basePath, current }: { basePath: string; current: Range }) {
+  const t = await getT();
   return (
     <div className="inline-flex rounded-full bg-zinc-800 p-1">
       {RANGES.map((r) => (

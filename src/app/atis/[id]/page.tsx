@@ -30,7 +30,7 @@ import { getT } from "@/lib/i18n/server";
 import { getLang } from "@/lib/i18n/server";
 import { locale } from "@/lib/i18n/core";
 
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -59,7 +59,7 @@ const EXTRA_COLUMNS = "location, influences, vision, youtube_url, instagram_url"
 
 async function getArtist(id: string): Promise<Artist | null> {
   if (!UUID_RE.test(id)) return null;
-  const supabase = createClient();
+  const supabase = await createClient();
   const query = (columns: string) =>
     supabase.from("profiles").select(columns).eq("id", id).eq("role", "artist").is("archived_at", null).maybeSingle<Artist>();
 
@@ -87,8 +87,9 @@ function initialsOf(name: string) {
 }
 
 // SEO + aperçu WhatsApp/Facebook: foto kouvèti a (oswa avatar la) parèt lè moun pataje lyen an
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const t = getT();
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
+  const t = await getT();
   const artist = await getArtist(params.id);
   if (!artist) return { title: `${t("Atis pa jwenn")} | UpMizik` };
   const title = `${artist.display_name} | UpMizik`;
@@ -137,12 +138,13 @@ function Empty({ isOwner, text, cta, href }: { isOwner: boolean; text: string; c
   );
 }
 
-export default async function ArtistPage({ params }: Props) {
-  const t = getT();
+export default async function ArtistPage(props: Props) {
+  const params = await props.params;
+  const t = await getT();
   const artist = await getArtist(params.id);
   if (!artist) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: rows }, { data: { user } }, { data: trophyRows }, { data: releaseRows }] = await Promise.all([
     supabase
       .from("songs")
@@ -336,7 +338,7 @@ export default async function ArtistPage({ params }: Props) {
                 <span>
                   {t("Pwochen live:")}{" "}
                   <span className="font-semibold text-white">
-                    {new Date(nextLiveAt).toLocaleString(locale(getLang()), { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "America/Port-au-Prince" })}
+                    {new Date(nextLiveAt).toLocaleString(locale(await getLang()), { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "America/Port-au-Prince" })}
                   </span>
                   {nextLive?.next_live_title && <> · {nextLive.next_live_title}</>}
                 </span>

@@ -70,7 +70,7 @@ function describe(row: AuditRow): string {
 }
 
 export default async function AdminFinancePage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

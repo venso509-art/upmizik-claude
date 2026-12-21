@@ -22,8 +22,8 @@ import { ContestBubbles } from "@/components/contest/ContestBubbles";
 import { getT } from "@/lib/i18n/server";
 
 // SEO paj akèy la (ak aperçu lè yon moun pataje lyen an), nan lang moun nan
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   const description = t("Mizik nou. Atis nou. Platfòm nou. Premye platfòm mizik 100% ayisyen: koute ak sipòte atis ayisyen yo gratis.");
   return {
     description,
@@ -38,8 +38,9 @@ export function generateMetadata(): Metadata {
 }
 
 // Wotè ak reta chak ba nan egalizè a (pou yo pa danse ansanm)
-export default async function Home({ searchParams }: { searchParams: { jan?: string } }) {
-  const t = getT();
+export default async function Home(props: { searchParams: Promise<{ jan?: string }> }) {
+  const searchParams = await props.searchParams;
+  const t = await getT();
   // Gwo fraz anlè a: yon lòt chak 6 èdtan
   const slogan = sloganForNow();
   // 🎄 Konkou Nwèl (null si migration an poko kouri)
@@ -47,7 +48,7 @@ export default async function Home({ searchParams }: { searchParams: { jan?: str
   // ?jan=Konpa → montre sèlman chante jan sa a (jiska 24); san jan → 8 dènye chante yo
   // Jan nan lis la OSWA yon jan atis yo ekri yo menm (egz: ?jan=Dancehall)
   const genre = normalizeGenre(searchParams.jan) ?? null;
-  const supabase = createClient();
+  const supabase = await createClient();
   let songsQuery = supabase.from("songs").select(SONG_SELECT).is("archived_at", null).order("created_at", { ascending: false });
   if (genre) songsQuery = songsQuery.eq("genre", genre);
   // 🔥 Boost: mizik ak pwofil ki peye pou parèt an premye (boost la poko ekspire)

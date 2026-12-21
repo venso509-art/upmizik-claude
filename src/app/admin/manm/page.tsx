@@ -43,8 +43,9 @@ type Row = {
 };
 
 // Manm afilye yo: apwouve (pseudo otomatik), bloke, wè pwogrè yo, epi anrejistre peman chak mwa
-export default async function AdminMembersPage({ searchParams }: { searchParams: { status?: string } }) {
-  const supabase = createClient();
+export default async function AdminMembersPage(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

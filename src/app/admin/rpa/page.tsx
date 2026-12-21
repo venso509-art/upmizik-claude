@@ -9,7 +9,7 @@ import { PromoForm, PromoList, type AdminPromo, type ArtistOption } from "@/comp
 export const metadata: Metadata = { title: "Admin: RPA | UpMizik" };
 
 export default async function AdminPromosPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

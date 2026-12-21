@@ -40,11 +40,6 @@ const nextConfig = {
     // Enskripsyon atis la voye foto prèv peman an (jiska 5 MB) atravè yon Server Action
     serverActions: { bodySizeLimit: "6mb" },
   },
-  eslint: {
-    // Nou tcheke kòd la ak "npm run lint" sou òdinatè a; pa refè l pandan build Docker la
-    // (sa evite pwoblèm ak modil natif ESLint sou Linux)
-    ignoreDuringBuilds: true,
-  },
   // upmizik.com/@non → paj atis la (avantaj Pro: lyen pwofil pa w)
   async rewrites() {
     return [{ source: "/@:handle", destination: "/h/:handle" }];

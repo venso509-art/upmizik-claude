@@ -15,7 +15,7 @@ export async function sendAdminMessage(_prev: SendState, formData: FormData): Pr
 
   // Fonksyon SQL yo verifye dwa admin nan
   const groups: Record<string, string> = { artists: "atis", listeners: "koutè", everyone: "moun" };
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } =
     to in groups
       ? await supabase.rpc("send_admin_broadcast", { p_audience: to, p_title: title, p_body: body })
@@ -29,7 +29,7 @@ export async function sendAdminMessage(_prev: SendState, formData: FormData): Pr
 // Voye yon mesaj dirèk bay yon sèl atis (nan bwat mesaj li sou sit la)
 export async function sendDirectMessage(userId: string, title: string, body: string): Promise<SendState> {
   if (!title.trim() || !body.trim()) return { error: "Mesaj la bezwen yon tit ak yon kontni." };
-  const { error } = await createClient().rpc("send_admin_message", { p_user_id: userId, p_title: title.trim(), p_body: body.trim() });
+  const { error } = await (await createClient()).rpc("send_admin_message", { p_user_id: userId, p_title: title.trim(), p_body: body.trim() });
   if (error) return { error: error.message };
   return { message: "Mesaj la voye nan bwat atis la. ✅" };
 }

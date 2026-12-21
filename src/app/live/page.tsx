@@ -4,8 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { formatCount, liveDuration } from "@/lib/live";
 import { getT } from "@/lib/i18n/server";
 
-export function generateMetadata(): Metadata {
-  return { title: "Live | UpMizik", description: getT()("Atis ayisyen k ap fè live kounye a sou UpMizik.") };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: "Live | UpMizik", description: (await getT())("Atis ayisyen k ap fè live kounye a sou UpMizik.") };
 }
 export const dynamic = "force-dynamic";
 
@@ -13,8 +13,8 @@ type LiveNow = { live_id: string; artist_id: string; title: string | null; start
 
 // Tout live k ap fèt kounye a + bouton pou atis Pro yo kòmanse youn
 export default async function LivesPage() {
-  const t = getT();
-  const supabase = createClient();
+  const t = await getT();
+  const supabase = await createClient();
   const [{ data: rows }, { data: { user } }] = await Promise.all([supabase.rpc("live_now"), supabase.auth.getUser()]);
   const lives = (rows ?? []) as LiveNow[];
   const ids = lives.map((l) => l.artist_id);

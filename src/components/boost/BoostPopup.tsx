@@ -75,7 +75,7 @@ export function BoostPopup() {
   const [visible, setVisible] = useState(false);
   const [opening, setOpening] = useState(false); // anvlòp kado a ap louvri
   const lastClosed = useRef(0);
-  const giftTimer = useRef<ReturnType<typeof setTimeout>>();
+  const giftTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const skip = SKIP.some((p) => pathname.startsWith(p));
 
   // Chaje boost aktif yo (sèlman pou vizitè ki pa konekte)

@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 // Achiv rapò revni yo: chak reset kreye yon rapò jele (pa ka modifye ni efase).
 // Klike sou yon rapò pou l dewoule epi montre tout detay yo jan yo te ye a.
 export default async function ArchivedReportsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

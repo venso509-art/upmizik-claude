@@ -9,14 +9,14 @@ import { InstallAppButton } from "@/components/InstallAppPrompt";
 import { HandleForm } from "@/components/profile/HandleForm";
 import { getT } from "@/lib/i18n/server";
 
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   return { title: `${t("Modifye pwofil")} | UpMizik` };
 }
 
 export default async function ProfilePage() {
-  const t = getT();
-  const supabase = createClient();
+  const t = await getT();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
 

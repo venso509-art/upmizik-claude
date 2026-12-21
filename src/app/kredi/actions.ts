@@ -10,7 +10,7 @@ export type CreditResult = { error?: string; ok?: boolean };
 
 // Achte kredi: foto prèv la monte nan donation-proofs/credits/<id>/, epi demann nan ap tann validasyon admin
 export async function requestCreditPurchase(formData: FormData): Promise<CreditResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Ou dwe konekte." };
 

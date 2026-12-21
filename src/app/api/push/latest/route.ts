@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 // Service worker a rele sa lè yon push rive: dènye notifikasyon moun nan (RLS: pwòp notifikasyon li sèlman)
 export async function GET() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({}, { headers: { "Cache-Control": "no-store" } });
   const { data } = await supabase
@@ -19,7 +19,7 @@ export async function GET() {
     .limit(1)
     .maybeSingle();
   if (data) {
-    const lang = getLang();
+    const lang = await getLang();
     data.title = translateNotification(data.title, lang);
     data.body = translateNotification(data.body, lang);
   }

@@ -6,15 +6,18 @@ import { SignupForm } from "@/components/auth/SignupForm";
 import { getT } from "@/lib/i18n/server";
 import { isArtistPlan, loadQuotes } from "@/lib/plans";
 
-export function generateMetadata(): Metadata {
-  return { title: `${getT()("Enskri")} | UpMizik` };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: `${(await getT())("Enskri")} | UpMizik` };
 }
 
-export default async function SignupPage({ searchParams }: { searchParams: { wol?: string; ref?: string; plan?: string } }) {
-  const t = getT();
+export default async function SignupPage(
+  props: { searchParams: Promise<{ wol?: string; ref?: string; plan?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const t = await getT();
   const chosenPlan = isArtistPlan(searchParams.plan) ? searchParams.plan : null;
   const wantsArtist = searchParams.wol === "atis" || !!chosenPlan;
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   // Deja konekte: yon koutè ki vle vin atis ale ranpli rès kondisyon yo
   // (lyen ?ref= yon manm: pseudo a swiv li sou /vin-atis)

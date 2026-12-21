@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
   const { id } = (await request.json().catch(() => ({}))) as { id?: string };
   if (!id || !UUID_RE.test(id)) return NextResponse.json({ error: "id pa valid" }, { status: 400 });
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase.rpc("push_targets", { p_notification: id, p_secret: secret });
   const endpoints = ((data ?? []) as { endpoint: string }[]).map((r) => r.endpoint);
   const results = await Promise.all(endpoints.map((e) => sendEmptyPush(e)));

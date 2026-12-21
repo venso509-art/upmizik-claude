@@ -32,8 +32,9 @@ const dateTime = (iso: string) =>
   new Date(iso).toLocaleString("fr-HT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Port-au-Prince" });
 
 // Admin: rezilta Artist Contest chak mwa (antre yo, kòb valide / ap tann, rekonpans yo)
-export default async function AdminArtistContestPage({ searchParams }: { searchParams: { mwa?: string } }) {
-  const supabase = createClient();
+export default async function AdminArtistContestPage(props: { searchParams: Promise<{ mwa?: string }> }) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

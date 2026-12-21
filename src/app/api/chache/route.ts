@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   const empty: Suggestions = { artists: [], songs: [] };
   if (q.length < 2) return NextResponse.json(empty);
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [artistRes, songRes] = await Promise.all([
     supabase.rpc("search_artists", { p_q: q, p_limit: 4 }),
     supabase.rpc("search_songs", { p_q: q, p_limit: 6 }),

@@ -27,7 +27,7 @@ const card = "rounded-3xl bg-zinc-900/70 p-5 ring-1 ring-white/10";
 
 // Espas manm afilye a: objektif mwa a, pseudo a, kòb mwa a, atis li fè enskri yo, mwa anvan yo
 export default async function MemberDashboard() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   const { data: member } = await supabase
@@ -56,7 +56,7 @@ export default async function MemberDashboard() {
   const earn = monthEarnings(count, objective);
   const htg = earn.usd * settings.htgPerUsd;
   const nextPay = new Date(now.getFullYear(), now.getMonth() + 1, 5);
-  const origin = headers().get("origin") ?? `https://${headers().get("host") ?? "upmizik.com"}`;
+  const origin = (await headers()).get("origin") ?? `https://${(await headers()).get("host") ?? "upmizik.com"}`;
   const firstName = member.nickname || member.full_name.split(/\s+/)[0];
   // Yon atis ka manm tou: li gen 2 espas (Dashboard atis + Espas manm)
   const { data: me } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();

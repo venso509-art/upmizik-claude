@@ -6,8 +6,8 @@ import { getT } from "@/lib/i18n/server";
 
 type EventRow = { kind: LevelKind; threshold: number; reached_at: string; plaque_shipped_at: string | null };
 
-function LevelBar({ title, kind, value, format }: { title: string; kind: LevelKind; value: number; format: (n: number) => string }) {
-  const tr = getT();
+async function LevelBar({ title, kind, value, format }: { title: string; kind: LevelKind; value: number; format: (n: number) => string }) {
+  const tr = await getT();
   const { current, next, progress } = progressFor(kind, value);
   return (
     <div className="rounded-2xl border border-zinc-800 bg-zinc-950/60 p-5">
@@ -40,8 +40,8 @@ function LevelBar({ title, kind, value, format }: { title: string; kind: LevelKi
 }
 
 export async function LevelsCard({ artistId, verified }: { artistId: string; verified: boolean }) {
-  const tr = getT();
-  const supabase = createClient();
+  const tr = await getT();
+  const supabase = await createClient();
   const [{ data: totals }, { data: events }] = await Promise.all([
     supabase.rpc("my_level_totals", { p_artist_id: artistId }),
     supabase

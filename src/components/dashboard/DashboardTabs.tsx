@@ -1,8 +1,8 @@
 import { NavTabs } from "@/components/NavTabs";
 import { getT } from "@/lib/i18n/server";
 
-export function DashboardTabs() {
-  const t = getT();
+export async function DashboardTabs() {
+  const t = await getT();
   return (
     <div className="mb-8">
       <NavTabs

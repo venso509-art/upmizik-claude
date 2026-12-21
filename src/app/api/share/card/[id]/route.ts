@@ -15,7 +15,8 @@ export const runtime = "nodejs";
 // shown under the bar, and the layer response carries the bar box in X-Share-Bar ("x,y,w,h").
 const KINDS = new Set(["og", "still", "layer", "end"]);
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const url = new URL(req.url);
   const kind = url.searchParams.get("kind") ?? "og";
   const len = url.searchParams.get("len") === "30" ? 30 : 15;

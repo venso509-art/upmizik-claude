@@ -17,7 +17,7 @@ export async function requestPayout(_prev: FormState, formData: FormData): Promi
   if (!Number.isFinite(amount) || amount < MIN_PAYOUT_HTG) return { error: `Montan minimòm lan se ${MIN_PAYOUT_HTG} goud.` };
   if (!/^\d{4,6}$/.test(pin)) return { error: "Mete PIN retrè ou (4 a 6 chif)." };
 
-  const supabase = createClient();
+  const supabase = await createClient();
   // Fonksyon SQL la verifye PIN nan, règ 3 mwa a ak balans lan; li retounen { ok, error }
   const { data, error } = await supabase.rpc("request_payout", {
     p_method: method,
@@ -42,7 +42,7 @@ export async function setWithdrawalPin(_prev: FormState, formData: FormData): Pr
   if (!/^\d{4,6}$/.test(pin)) return { error: "PIN nan dwe gen 4 a 6 chif." };
   if (pin !== confirmPin) return { error: "2 PIN yo pa menm." };
 
-  const { error } = await createClient().rpc("set_withdrawal_pin", { p_new_pin: pin, p_current_pin: current });
+  const { error } = await (await createClient()).rpc("set_withdrawal_pin", { p_new_pin: pin, p_current_pin: current });
   if (error) return { error: error.message };
 
   revalidatePath("/dashboard/finans");
@@ -62,7 +62,7 @@ export async function requestWithdrawal(_prev: FormState, formData: FormData): P
   if (amountMicro % 10_000 !== 0) return { error: "Montan an ka gen 2 chif apre vigil pi plis." };
   if (!/^\d{4,6}$/.test(pin)) return { error: "Mete PIN retrè ou (4 a 6 chif)." };
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.rpc("request_withdrawal", {
     p_amount_micro: amountMicro,
     p_method: method,

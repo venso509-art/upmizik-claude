@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/admin";
 
 async function processPayout(id: string, update: Record<string, string>): Promise<{ error?: string }> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
 
@@ -43,7 +43,7 @@ export async function markCollaboratorPaid(artistId: string, name: string, phone
   const ref = reference.trim();
   if (!ref) return { error: "Mete nimewo referans transfè a." };
 
-  const supabase = createClient();
+  const supabase = await createClient();
   // Fonksyon SQL la verifye dwa admin nan
   const { error } = await supabase.rpc("mark_collaborator_paid", {
     p_artist_id: artistId,

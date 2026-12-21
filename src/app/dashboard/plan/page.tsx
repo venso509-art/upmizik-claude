@@ -10,8 +10,8 @@ import { ProBadge } from "@/components/pro/ProBadge";
 import { formatHTG } from "@/lib/donations";
 import { isActiveUntil, usd } from "@/lib/plans";
 
-export function generateMetadata(): Metadata {
-  return { title: `${getT()("Plan mwen")} | UpMizik` };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: `${(await getT())("Plan mwen")} | UpMizik` };
 }
 
 type Sub = {
@@ -44,9 +44,9 @@ const STATUS: Record<Sub["status"], { label: string; cls: string }> = {
 };
 
 export default async function MyPlanPage() {
-  const t = getT();
-  const lang = getLang();
-  const supabase = createClient();
+  const t = await getT();
+  const lang = await getLang();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
 

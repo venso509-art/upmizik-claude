@@ -4,18 +4,20 @@ import { notFound } from "next/navigation";
 import { TUTORIALS } from "@/lib/tutorials";
 
 // Paj yon tuto: atis la rive la lè l peze « Wè detay » nan mesaj yon manm voye ba li
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 
 export function generateStaticParams() {
   return TUTORIALS.map((t) => ({ id: t.id }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const t = TUTORIALS.find((x) => x.id === params.id);
   return { title: t ? `${t.question} | UpMizik` : "Tuto | UpMizik", description: t?.intro };
 }
 
-export default function TutorialPage({ params }: Props) {
+export default async function TutorialPage(props: Props) {
+  const params = await props.params;
   const index = TUTORIALS.findIndex((x) => x.id === params.id);
   if (index < 0) notFound();
   const t = TUTORIALS[index];

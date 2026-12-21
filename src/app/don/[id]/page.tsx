@@ -11,13 +11,13 @@ import { ARTIST_SHARE_PERCENT } from "@/lib/finance";
 import { getT } from "@/lib/i18n/server";
 import { tk } from "@/lib/i18n/core";
 
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function getArtist(id: string) {
   if (!UUID_RE.test(id)) return null;
-  const { data } = await createClient()
+  const { data } = await (await createClient())
     .from("profiles")
     .select("id, display_name, avatar_url, is_verified")
     .eq("id", id)
@@ -28,7 +28,8 @@ async function getArtist(id: string) {
   return data;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const artist = await getArtist(params.id);
   return artist
     ? { title: `Sipòte ${artist.display_name} | UpMizik`, description: `Fè yon don bay ${artist.display_name} ak MonCash oswa NatCash.` }
@@ -43,8 +44,9 @@ const STEPS = [
 ];
 
 // Paj don apa pou yon atis: lyen sa a ka pataje sou WhatsApp, Instagram...
-export default async function DonatePage({ params }: Props) {
-  const t = getT();
+export default async function DonatePage(props: Props) {
+  const params = await props.params;
+  const t = await getT();
   const artist = await getArtist(params.id);
   if (!artist) notFound();
 

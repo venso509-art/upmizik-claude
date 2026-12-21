@@ -23,10 +23,11 @@ const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g,
 // Telechaje yon chante moun nan achte (oswa yon chante ki pa an vant).
 // Baz done a verifye dwa a (can_download). Pou MP3 yo, nou mete enfòmasyon yo andedan fichye a:
 // tit, atis + feat., album, nimewo, ane, jan, pochèt. Non fichye a: « Atis feat. X - Tit.mp3 ».
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   if (!UUID_RE.test(params.id)) return NextResponse.json({ error: "Chante a pa valid" }, { status: 400 });
   const origin = siteOrigin(request);
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.redirect(new URL("/konekte", origin));
 

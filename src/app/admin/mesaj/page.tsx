@@ -8,7 +8,7 @@ import { MessageComposer, type Recipient } from "@/components/admin/MessageCompo
 export const metadata: Metadata = { title: "Admin: Mesaj | UpMizik" };
 
 export default async function AdminMessagesPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

@@ -13,7 +13,7 @@ export type SongActionResult = { error?: string };
 
 // Chache chante a SÈLMAN si li pou itilizatè ki konekte a
 async function getOwnSong(songId: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { supabase, user: null, song: null };
 
@@ -46,7 +46,7 @@ export type FeaturingInput = { artistId: string; percentage: number };
 
 // Featuring chante a (pou fenèt Modifye a): RLS la kite sèlman owner a li yo
 export async function getSongFeaturing(songId: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("song_artists")
     .select("artist_id, split_percentage, created_at, profiles!song_artists_artist_id_fkey(display_name, avatar_url, is_verified)")
@@ -195,7 +195,7 @@ export async function updateSong(
 }
 
 export async function getSongSplits(songId: string): Promise<Split[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("song_splits")
     .select("collaborator_name, collaborator_role, collaborator_email, collaborator_phone, collaborator_method, percentage")

@@ -10,7 +10,8 @@ const BOT_RE = /bot|crawler|spider|crawling|facebookexternalhit|facebot|whatsapp
 
 // upmizik.com/s/<slug>?src=tiktok → counts the visit by source (no personal data),
 // remembers the source for 7 days so the plays can be attributed, then opens the song page.
-export async function GET(req: NextRequest, { params }: { params: { slug: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const url = req.nextUrl;
   const origin = siteOrigin(req);
   const home = new URL("/", origin);

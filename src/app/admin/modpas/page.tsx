@@ -30,8 +30,9 @@ type Row = {
 };
 
 // Moun ki bliye modpas yo mande yon kòd; admin nan voye l ba yo sou WhatsApp oswa pa imèl
-export default async function AdminPasswordResetsPage({ searchParams }: { searchParams: { status?: string } }) {
-  const supabase = createClient();
+export default async function AdminPasswordResetsPage(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

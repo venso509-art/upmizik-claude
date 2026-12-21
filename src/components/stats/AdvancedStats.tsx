@@ -20,8 +20,8 @@ function Card({ title, subtitle, children }: { title: string; subtitle?: string;
 }
 
 // Atis ki pa Pro yo: yon apèsi bloke ki montre sa yo ta jwenn
-export function AdvancedStatsLocked() {
-  const t = getT();
+export async function AdvancedStatsLocked() {
+  const t = await getT();
   const items = [t("Ki jou ak ki lè fanatik ou yo koute plis"), t("Ayiti vs dyaspora: ki peyi y ap koute w"), t("Nouvo fanatik vs fanatik fidèl, ak 10 pi gwo fanatik ou yo"), t("Pwogrè chak chante semenn sa a")];
   return (
     <section className="mt-6 rounded-2xl border border-citron-400/40 bg-zinc-900 p-6">
@@ -49,8 +49,8 @@ export function AdvancedStatsLocked() {
 }
 
 export async function AdvancedStats({ supabase }: { supabase: SupabaseClient }) {
-  const t = getT();
-  const lang = getLang();
+  const t = await getT();
+  const lang = await getLang();
   const nf = (n: number) => n.toLocaleString(locale(lang));
 
   const [hoursRes, tzRes, listenersRes, fansRes, weekRes] = await Promise.all([

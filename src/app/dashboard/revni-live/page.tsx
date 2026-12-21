@@ -8,8 +8,8 @@ import { formatCount, liveDuration } from "@/lib/live";
 import { LiveThanks, type Gifter } from "@/components/live/LiveThanks";
 import { getT } from "@/lib/i18n/server";
 
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   return { title: `${t("Revni live")} | UpMizik` };
 }
 export const dynamic = "force-dynamic";
@@ -45,9 +45,10 @@ function Tile({ icon, label, value, hint }: { icon: string; label: string; value
 }
 
 // Revni live yo, apa revni mizik ak don yo: total, ak istwa chak live (blòk ki dewoule)
-export default async function LiveRevenuePage({ searchParams }: { searchParams: { live?: string } }) {
-  const t = getT();
-  const supabase = createClient();
+export default async function LiveRevenuePage(props: { searchParams: Promise<{ live?: string }> }) {
+  const searchParams = await props.searchParams;
+  const t = await getT();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();

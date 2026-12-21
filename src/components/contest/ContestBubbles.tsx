@@ -3,8 +3,8 @@ import type { TeamView } from "@/lib/contestServer";
 import { getT } from "@/lib/i18n/server";
 
 // Paj akèy: ekip Konkou Nwèl yo an ti wonn (menm jan ak "Atis popilè yo"), klase dapre vòt
-export function ContestBubbles({ teams, phase }: { teams: TeamView[]; phase: number }) {
-  const t = getT();
+export async function ContestBubbles({ teams, phase }: { teams: TeamView[]; phase: number }) {
+  const t = await getT();
   if (teams.length === 0) return null;
   return (
     <section className="mx-auto max-w-6xl px-4 pt-6">

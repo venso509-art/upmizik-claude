@@ -12,8 +12,8 @@ import { LineIcon } from "@/components/LineIcon";
 import { getT } from "@/lib/i18n/server";
 import { GuestMenu } from "@/components/GuestMenu";
 
-function Bell({ unread }: { unread: number }) {
-  const t = getT();
+async function Bell({ unread }: { unread: number }) {
+  const t = await getT();
   return (
     <Link
       href="/mesaj"
@@ -32,8 +32,8 @@ function Bell({ unread }: { unread: number }) {
 
 
 export async function Header() {
-  const supabase = createClient();
-  const t = getT();
+  const supabase = await createClient();
+  const t = await getT();
   const { data: { user } } = await supabase.auth.getUser();
 
   const { data: profile } = user

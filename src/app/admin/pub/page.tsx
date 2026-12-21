@@ -8,7 +8,7 @@ import { AdForm, AdList, type AdminAd } from "@/components/admin/AdsManager";
 export const metadata: Metadata = { title: "Admin: Piblisite | UpMizik" };
 
 export default async function AdminAdsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

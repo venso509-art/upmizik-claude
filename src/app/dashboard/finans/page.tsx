@@ -21,8 +21,8 @@ import { monthlyFeeHtg } from "@/lib/settings";
 import { getT } from "@/lib/i18n/server";
 import { formatMicroUSD } from "@/lib/money";
 
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   return { title: `${t("Revni & Finans")} | UpMizik` };
 }
 
@@ -99,8 +99,8 @@ function Panel({ title, subtitle, children }: { title: string; subtitle?: string
 }
 
 export default async function FinancePage() {
-  const t = getT();
-  const supabase = createClient();
+  const t = await getT();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
 

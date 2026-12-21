@@ -33,7 +33,7 @@ function FooterLinks({ title, links }: { title: string; accent?: string; links: 
 }
 
 export async function Footer() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const { data: profile } = user
     ? await supabase.from("profiles").select("display_name, role").eq("id", user.id).single()
@@ -42,7 +42,7 @@ export async function Footer() {
   const isArtist = profile?.role === "artist";
   // Kat envitasyon an: yon lòt mesaj chak 2 èdtan
   const promo = promoForNow(isArtist ? ARTIST_PROMOS : VISITOR_PROMOS);
-  const t = getT();
+  const t = await getT();
 
   return (
     // pb-24: pou ba lektè a (fiks anba ekran an) pa kouvri dènye liy lan; pb-44 sou telefòn pou ba navigasyon an tou

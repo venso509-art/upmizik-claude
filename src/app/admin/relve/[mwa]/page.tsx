@@ -29,10 +29,11 @@ type Row = {
   live_htg: number;
 };
 
-export default async function AdminMonthReportPage({ params }: { params: { mwa: string } }) {
+export default async function AdminMonthReportPage(props: { params: Promise<{ mwa: string }> }) {
+  const params = await props.params;
   const month = parseMonthParam(params.mwa);
   if (!month) notFound();
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

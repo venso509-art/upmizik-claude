@@ -32,7 +32,7 @@ type Row = {
 const STATUS: Record<Row["status"], string> = { pending: "⏳ An atant", approved: "", blocked: "⛔ Bloke" };
 
 export default async function AdminArtistAccountsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

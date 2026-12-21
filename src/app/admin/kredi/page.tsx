@@ -29,8 +29,9 @@ type Row = {
 };
 
 // Acha kredi yo: verifye prèv la, epi valide l pou kredi yo antre nan bous moun nan
-export default async function AdminCreditsPage({ searchParams }: { searchParams: { status?: string } }) {
-  const supabase = createClient();
+export default async function AdminCreditsPage(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

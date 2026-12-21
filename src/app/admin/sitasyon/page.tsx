@@ -13,8 +13,11 @@ export const dynamic = "force-dynamic";
 const PER_PAGE = 50;
 
 // Mesaj jounen an: sitasyon yo (ajoute, modifye, dezaktive, efase) + sijè chak jou
-export default async function AdminQuotesPage({ searchParams }: { searchParams: { q?: string; kat?: string; paj?: string } }) {
-  const supabase = createClient();
+export default async function AdminQuotesPage(
+  props: { searchParams: Promise<{ q?: string; kat?: string; paj?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

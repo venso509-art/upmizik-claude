@@ -9,8 +9,8 @@ import { tk } from "@/lib/i18n/core";
 import { Rich } from "@/components/Rich";
 import { isArtistPlan, loadQuotes } from "@/lib/plans";
 
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   return { title: `${t("Vin atis")} | UpMizik` };
 }
 
@@ -22,9 +22,10 @@ const PERKS = [
 ];
 
 // Yon koutè ki konekte vin atis (san li pa kreye yon nouvo kont)
-export default async function BecomeArtistPage({ searchParams }: { searchParams: { ref?: string; plan?: string } }) {
-  const t = getT();
-  const supabase = createClient();
+export default async function BecomeArtistPage(props: { searchParams: Promise<{ ref?: string; plan?: string }> }) {
+  const searchParams = await props.searchParams;
+  const t = await getT();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
     const q = new URLSearchParams({ wol: "atis" });

@@ -35,8 +35,9 @@ type Row = {
 };
 
 // Demann boost yo: verifye prèv peman an, epi "Aktive" (is_boosted + jodi a + jou yo) oswa "Refize"
-export default async function AdminBoostPage({ searchParams }: { searchParams: { status?: string } }) {
-  const supabase = createClient();
+export default async function AdminBoostPage(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");
