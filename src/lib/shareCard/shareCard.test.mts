@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fitText, storyLayout, endLayout, inSafeZone, textWidth, SAFE, STORY, ogLayout } from "./layout.ts";
-import { clipStart, normalizeSource, shareCaption, shareTitle, shortLinkDisplay, shortLinkUrl, isShareSlug, formatTime, END_CARD_HEADLINE, END_CARD_SITE } from "./text.ts";
+import { clipStart, normalizeSource, shareCaption, shareTitle, shortLinkDisplay, shortLinkUrl, isShareSlug, formatTime, END_CARD_HEADLINE, END_CARD_SITE, sourceFromCookie } from "./text.ts";
 
 const W = SAFE.right - SAFE.left;
 
@@ -116,4 +116,14 @@ test("titles, captions and short links", () => {
   assert.ok(isShareSlug("aB3xY7z"));
   assert.ok(!isShareSlug("../etc/"));
   assert.equal(formatTime(75), "1:15");
+});
+
+test("the play source comes from the cookie only for the same song", () => {
+  const id = "fefb961b-def3-4b4f-82ef-4561bb7df1e8";
+  assert.equal(sourceFromCookie(`a=1; um_src=${id}%3Atiktok; b=2`, id), "tiktok");
+  assert.equal(sourceFromCookie(`um_src=${id}:whatsapp`, id), "whatsapp");
+  assert.equal(sourceFromCookie(`um_src=${id}%3Aevil`, id), "other");
+  assert.equal(sourceFromCookie(`um_src=other-song%3Atiktok`, id), null);
+  assert.equal(sourceFromCookie("a=1", id), null);
+  assert.equal(sourceFromCookie("um_src=%E0%A4%A", id), null);
 });

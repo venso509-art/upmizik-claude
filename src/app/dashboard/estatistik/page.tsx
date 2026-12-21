@@ -72,11 +72,26 @@ export default async function ArtistStatsPage({ searchParams }: { searchParams: 
   const days = parseRange(searchParams.jou);
   // Avantaj Pro: estatistik avanse
   const { data: proAnalytics } = await supabase.rpc("has_pro_analytics", { p_user: user.id });
-  const [dailyRes, topRes, listenRes] = await Promise.all([
+  const [dailyRes, topRes, listenRes, sourceRes] = await Promise.all([
     supabase.rpc("play_stats_daily", { p_days: days, p_artist_id: user.id }),
     supabase.rpc("top_songs_period", { p_days: days, p_artist_id: user.id, p_limit: 10 }),
     supabase.rpc("my_song_listen_breakdown", { p_days: days }),
+    supabase.rpc("artist_share_sources", { p_days: Math.min(days, 365) }),
   ]);
+  type SourceRow = { source: string; visits: number; plays: number; valid_streams: number };
+  const SOURCE_LABELS: Record<string, string> = {
+    tiktok: "TikTok",
+    instagram: "Instagram",
+    whatsapp: "WhatsApp",
+    facebook: "Facebook",
+    other: t("Lòt kote"),
+    direct: t("Lyen san platfòm"),
+  };
+  const sources = ((sourceRes.data ?? []) as SourceRow[])
+    .map((r) => ({ source: r.source, visits: Number(r.visits), plays: Number(r.plays), streams: Number(r.valid_streams) }))
+    .filter((r) => r.visits + r.plays > 0)
+    .sort((a, b) => b.visits + b.plays - (a.visits + a.plays));
+  const maxSource = Math.max(1, ...sources.map((r) => Math.max(r.visits, r.plays)));
   const listenRows = ((listenRes.data ?? []) as ListenRow[]).map((r) => ({
     ...r,
     listens: Number(r.listens),
@@ -221,6 +236,42 @@ export default async function ArtistStatsPage({ searchParams }: { searchParams: 
             <li>{t("Lòt: plis pase 5 stream pa moun pa jou, an verifikasyon, oswa imèl pa konfime.")}</li>
             <li>{t("Tan an mezire depi sistèm peman an te kòmanse: ansyen ekout yo pa gen tan.")}</li>
           </ul>
+        </section>
+      )}
+
+      {!sourceRes.error && (
+        <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+          <h2 className="text-lg font-bold text-white">{t("Kote moun k ap koute w yo soti")}</h2>
+          <p className="mt-0.5 text-sm text-zinc-500">
+            {t("Moun ki klike sou lyen ou pataje yo (bouton Pataje nan lis chante ou yo), dènye {n} jou", { n: Math.min(days, 365) })}
+          </p>
+
+          {sources.length === 0 ? (
+            <p className="mt-5 rounded-xl bg-zinc-800/40 p-4 text-sm text-zinc-400">
+              {t("Poko gen moun ki vini pa lyen ou yo. Klike sou Pataje bò kote yon chante, kopye lyen TikTok, Instagram oswa WhatsApp la, epi mete l nan pòs ou yo.")}
+            </p>
+          ) : (
+            <div className="mt-5 space-y-4">
+              {sources.map((r) => (
+                <div key={r.source}>
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="font-semibold text-white">{SOURCE_LABELS[r.source] ?? r.source}</span>
+                    <span className="tabular-nums text-zinc-400">
+                      {t("{v} vizit · {p} ekout · {s} stream", { v: n(r.visits), p: n(r.plays), s: n(r.streams) })}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 space-y-1" aria-hidden="true">
+                    <div className="h-2 rounded-full bg-zinc-600" style={{ width: `${Math.max(2, (r.visits / maxSource) * 100)}%` }} />
+                    <div className="h-2 rounded-full bg-citron-400" style={{ width: `${Math.max(2, (r.plays / maxSource) * 100)}%` }} />
+                  </div>
+                </div>
+              ))}
+              <div className="flex gap-4 pt-1 text-xs text-zinc-500">
+                <span className="flex items-center gap-1.5"><span className="h-2 w-4 rounded-full bg-zinc-600" />{t("Vizit")}</span>
+                <span className="flex items-center gap-1.5"><span className="h-2 w-4 rounded-full bg-citron-400" />{t("Ekout")}</span>
+              </div>
+            </div>
+          )}
         </section>
       )}
 

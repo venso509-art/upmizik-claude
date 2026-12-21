@@ -11,9 +11,9 @@ Plan konplè a: [tiktok-share-plan.md](tiktok-share-plan.md).
 - [x] Faz 2: imaj pataj, imaj pou rezo sosyal yo (OG), lyen kout `/s/…`.
 - [x] Faz 3: worker videyo a (`upmizik-worker` nan Coolify).
 - [x] Faz 4: bouton **Pataje** nan dashboard atis la (migrasyon 039).
-  - [ ] **Ou menm:** teste l sou telefòn. Èske "Pataje videyo a" louvri TikTok ak videyo a nan editè a?
-  - [ ] **Ou menm:** voye yon foto panèl la sou telefòn ak sou òdinatè pou nou fini design lan.
-- [ ] Faz 5: konte ekout ki soti nan chak lyen (TikTok, Instagram…), ak seksyon
+  - [x] Teste sou telefòn: "Pataje videyo a" louvri TikTok ak videyo a (2026-12-21).
+  - [x] Design videyo a: kouvèti a nan mitan, kat fen "Al koute mizik sa a sou www.upmizik.com" (migrasyon 041).
+- [x] Faz 5: konte ekout ki soti nan chak lyen (TikTok, Instagram…), ak seksyon
       "Kote moun k ap koute w yo soti" nan estatistik dashboard la.
 - [ ] Faz 6: bouton **"Voye l sou TikTok"**: videyo a ale nan bwat TikTok atis la.
   - [ ] **Ou menm:** kreye app la sou developers.tiktok.com (etap yo nan seksyon 11 plan an).

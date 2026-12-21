@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { createClient } from "@/lib/supabase/client";
 import { OFFLINE_EVENT, listOffline, offlineObjectUrl } from "@/lib/offline";
 import { SONG_SELECT, toTrack, type SongRow } from "@/lib/songs";
+import { sourceFromCookie } from "@/lib/shareCard/text";
 
 export type Track = {
   id: string;
@@ -330,7 +331,11 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     // Nou itilize playRef (pa "current"): onPlay ka rive anvan React fin mete current ajou
     const play = playRef.current;
     if (!play.trackId || play.playId) return;
-    play.playId = Promise.resolve(createClient().rpc("start_play", { p_song_id: play.trackId, p_visitor: visitorId() })).then(
+    // Came from a shared link (/s/<slug>?src=tiktok)? Tag the play with that source
+    const source = typeof document === "undefined" ? null : sourceFromCookie(document.cookie, play.trackId);
+    play.playId = Promise.resolve(
+      createClient().rpc("start_play", { p_song_id: play.trackId, p_visitor: visitorId(), ...(source ? { p_source: source } : {}) }),
+    ).then(
       ({ data }) => (data as string | null) ?? null,
       () => null,
     );
