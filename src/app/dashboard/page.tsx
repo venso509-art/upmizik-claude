@@ -24,13 +24,13 @@ import type { ReleaseKind } from "@/lib/releases";
 import { ProFreeBoost } from "@/components/boost/ProFreeBoost";
 import { getT } from "@/lib/i18n/server";
 
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   return { title: `${t("Dashboard")} | UpMizik` };
 }
 
-function greeting() {
-  const t = getT();
+async function greeting() {
+  const t = await getT();
   const hour = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "America/Port-au-Prince" }));
   if (hour < 12) return t("Bonjou");
   if (hour < 18) return t("Bon apremidi");
@@ -48,8 +48,8 @@ function Panel({ title, subtitle, children }: { title: string; subtitle?: string
 }
 
 export default async function DashboardPage() {
-  const t = getT();
-  const supabase = createClient();
+  const t = await getT();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
 
@@ -284,7 +284,7 @@ export default async function DashboardPage() {
         avatarUrl={profile.avatar_url ?? null}
         verified={profile.is_verified}
         pro={isProArtist}
-        greeting={greeting()}
+        greeting={await greeting()}
         totalPlays={totalPlays}
         songs={songs.length}
         comments={totalComments}

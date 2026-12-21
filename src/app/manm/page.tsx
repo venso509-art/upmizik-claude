@@ -20,7 +20,7 @@ const PERKS = [
 
 // Paj "Vin manm afilye": prezantasyon + fòm demann nan
 export default async function MemberPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const [{ data: member }, { data: profile }] = user
     ? await Promise.all([

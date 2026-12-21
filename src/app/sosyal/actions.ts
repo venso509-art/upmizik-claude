@@ -17,7 +17,7 @@ function refresh() {
 // Atis la pibliye yon nouvo pòs (dire 30 jou, 60 pou atis Pro; kalkile pa baz done a).
 // Pòs la dwe gen yon imaj (deja monte nan post-images/<atis>/...) OSWA yon lyen, plis tèks la.
 export async function createPost(input: { content: string; imagePath: string | null; linkUrl: string | null }): Promise<PostResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Ou dwe konekte." };
 
@@ -47,7 +47,7 @@ export async function createPost(input: { content: string; imagePath: string | n
 
 // Atis la retire pwòp pòs li
 export async function removeMyPost(postId: string): Promise<{ error?: string }> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Ou dwe konekte." };
 
@@ -59,7 +59,7 @@ export async function removeMyPost(postId: string): Promise<{ error?: string }> 
 }
 
 async function requireAdmin() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const ok = !!user && (await isAdmin(supabase, user.id));
   return { supabase, ok };

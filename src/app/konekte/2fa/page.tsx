@@ -6,13 +6,14 @@ import { MfaCodeForm } from "@/components/auth/MfaCodeForm";
 import { needsMfaCode, safeNext } from "@/lib/mfa";
 import { getT } from "@/lib/i18n/server";
 
-export function generateMetadata(): Metadata {
-  return { title: `${getT()("Kòd 2FA")} | UpMizik` };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: `${(await getT())("Kòd 2FA")} | UpMizik` };
 }
 
-export default async function MfaPage({ searchParams }: { searchParams: { next?: string } }) {
-  const t = getT();
-  const supabase = createClient();
+export default async function MfaPage(props: { searchParams: Promise<{ next?: string }> }) {
+  const searchParams = await props.searchParams;
+  const t = await getT();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
 

@@ -26,7 +26,7 @@ function toCsv(header: string[], rows: Cell[][]): string {
 const usd = (micro: number | string | null | undefined) => (micro === null || micro === undefined ? "" : microToUsdInput(BigInt(micro)));
 
 export async function GET(req: NextRequest) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !(await isAdmin(supabase, user.id))) return new NextResponse("Forbidden", { status: 403 });
 

@@ -4,8 +4,8 @@ import { getT } from "@/lib/i18n/server";
 import { PlanCards, type Viewer } from "@/components/plans/PlanCards";
 import { isActiveUntil, loadQuotes } from "@/lib/plans";
 
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   return {
     title: `${t("Plan yo")} | UpMizik`,
     description: t("Koute gratis. Pibliye mizik ou ak Atis Starter oswa Atis Pro."),
@@ -13,8 +13,8 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function PlansPage() {
-  const t = getT();
-  const supabase = createClient();
+  const t = await getT();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
   const [quotes, profileRes, pendingRes] = await Promise.all([

@@ -7,7 +7,7 @@ import { isAdmin } from "@/lib/admin";
 export type AccountStatus = "pending" | "approved" | "blocked";
 
 export async function setUserStatus(userId: string, status: AccountStatus): Promise<{ error?: string }> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
   if (userId === user.id && status !== "approved") return { error: "Ou pa ka bloke pwòp kont ou." };
@@ -23,7 +23,7 @@ export async function setUserStatus(userId: string, status: AccountStatus): Prom
 
 // Demann "Mwen bliye modpas mwen": admin nan make kòd la "voye" oswa li anile demann lan
 export async function setPasswordResetStatus(id: string, status: "sent" | "cancelled"): Promise<{ error?: string }> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = await supabase.rpc("admin_set_password_reset", { p_id: id, p_status: status });
   if (error) return { error: `Aksyon an echwe: ${error.message}` };
   revalidatePath("/admin/modpas");
@@ -39,7 +39,7 @@ export async function deleteAccount(
 ): Promise<{ error?: string; name?: string; filesRemoved?: number; filesFailed?: number }> {
   if (confirm.trim().toUpperCase() !== "SIPRIME") return { error: "Ekri SIPRIME pou konfime." };
   if (!word.trim()) return { error: "Ekri mo sekrè a." };
-  const supabase = createClient();
+  const supabase = await createClient();
 
   // Lis fichye kont lan AVAN nou siprime l (apre sa, nou pa ka konnen kiyès ki pou li ankò)
   const { data: files } = await supabase.rpc("admin_account_files", { p_user: userId });
@@ -59,7 +59,7 @@ export async function deleteAccount(
 type StorageFile = { bucket: string; path: string };
 
 // Efase fichye pa bucket, 100 pa 100
-async function removeStorageFiles(supabase: ReturnType<typeof createClient>, files: StorageFile[]) {
+async function removeStorageFiles(supabase: Awaited<ReturnType<typeof createClient>>, files: StorageFile[]) {
   const byBucket = new Map<string, string[]>();
   for (const f of files) byBucket.set(f.bucket, [...(byBucket.get(f.bucket) ?? []), f.path]);
   let removed = 0;
@@ -80,7 +80,7 @@ async function removeStorageFiles(supabase: ReturnType<typeof createClient>, fil
 
 // Netwaye fichye kont ki te deja efase yo (fichye òfelen)
 export async function cleanOrphanFiles(): Promise<{ error?: string; removed?: number; failed?: number }> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
   const { data, error } = await supabase.rpc("admin_orphan_files", { p_limit: 1000 });
@@ -94,7 +94,7 @@ export async function cleanOrphanFiles(): Promise<{ error?: string; removed?: nu
 // finance_admin role and the 2FA session; this only forwards the call.
 export async function confirmStreamClose(month: string): Promise<{ error?: string; ok?: boolean }> {
   if (!/^\d{4}-\d{2}-01$/.test(month)) return { error: "Mwa a pa bon." };
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
   const { error } = await supabase.rpc("confirm_stream_close", { p_month: month });
@@ -126,7 +126,7 @@ function financeError(error: { code?: string; message: string }): string {
 }
 
 export async function updatePayoutSettings(input: PayoutSettingsInput): Promise<{ error?: string; ok?: boolean }> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
   const ints = [input.ratePer1000Micro, input.minSeconds, input.perDay, input.minWithdrawalMicro, input.budgetMicro];
@@ -151,7 +151,7 @@ export async function updatePayoutSettings(input: PayoutSettingsInput): Promise<
 export async function reviewStreams(ids: string[], action: "approve" | "reject", note?: string): Promise<{ error?: string; count?: number }> {
   if (ids.length === 0 || ids.length > 500) return { error: "Chwazi ant 1 ak 500 streams." };
   if (action !== "approve" && action !== "reject") return { error: "Aksyon an pa bon." };
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
   const { data, error } = await supabase.rpc("admin_review_streams", { p_ids: ids, p_action: action, p_note: note ?? null });
@@ -167,7 +167,7 @@ export async function withdrawalAction(
   opts: { note?: string; htgPerUsd?: number; reference?: string } = {},
 ): Promise<{ error?: string; ok?: boolean }> {
   if (!["approve", "reject", "fail", "pay"].includes(action)) return { error: "Aksyon an pa bon." };
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
   const { error } = await supabase.rpc("admin_withdrawal_action", {
@@ -200,7 +200,7 @@ export async function payCollaborator(
 ): Promise<{ error?: string; ok?: boolean }> {
   if (!/^[0-9a-f]{32}$/.test(key)) return { error: "Kolaboratè a pa bon." };
   if (!Number.isSafeInteger(expectedMicro) || expectedMicro <= 0) return { error: "Montan an pa bon." };
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !(await isAdmin(supabase, user.id))) return { error: "Se sèlman admin ki ka fè sa." };
   const { error } = await supabase.rpc("admin_pay_collaborator", {

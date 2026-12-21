@@ -5,13 +5,16 @@ import { AuthCard } from "@/components/auth/ui";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { getT } from "@/lib/i18n/server";
 
-export function generateMetadata(): Metadata {
-  return { title: `${getT()("Konekte")} | UpMizik` };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: `${(await getT())("Konekte")} | UpMizik` };
 }
 
-export default async function LoginPage({ searchParams }: { searchParams: { konfime?: string; bloke?: string; modpas?: string } }) {
-  const t = getT();
-  const supabase = createClient();
+export default async function LoginPage(
+  props: { searchParams: Promise<{ konfime?: string; bloke?: string; modpas?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const t = await getT();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (user) redirect("/");
 

@@ -11,8 +11,8 @@ import { getT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   return {
     title: "Artist Contest | UpMizik",
     description: t("Chak mwa, atis ayisyen yo antre ak yon chante epi fanatik yo sipòte yo. Rive $50 oswa $100 pou yo jwenn plis lajan ak plis vizibilite sou UpMizik."),
@@ -51,9 +51,10 @@ function Avatar({ row, size = "h-12 w-12" }: { row: Row; size?: string }) {
   );
 }
 
-export default async function ArtistContestPage({ searchParams }: { searchParams: { atis?: string; demo?: string } }) {
-  const t = getT();
-  const supabase = createClient();
+export default async function ArtistContestPage(props: { searchParams: Promise<{ atis?: string; demo?: string }> }) {
+  const searchParams = await props.searchParams;
+  const t = await getT();
+  const supabase = await createClient();
   const [{ data: monthRaw }, { data: startRaw }] = await Promise.all([
     supabase.rpc("contest_current_month"),
     supabase.rpc("contest_start_month"),

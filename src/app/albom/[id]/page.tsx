@@ -14,7 +14,7 @@ import { BuyButton } from "@/components/sales/BuyButton";
 import { loadSaleMap } from "@/lib/sales";
 import { getT } from "@/lib/i18n/server";
 
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -29,7 +29,7 @@ type ReleaseRow = {
 
 async function getRelease(id: string) {
   if (!UUID_RE.test(id)) return null;
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: release } = await supabase
     .from("releases")
     .select("id, title, kind, created_at, artist_id, artist:profiles!releases_artist_id_fkey(display_name, is_verified)")
@@ -57,8 +57,9 @@ async function getRelease(id: string) {
   return { release, artist, sale, songSales, userId: user?.id ?? null, owned: !!bought, songs: rows ?? [], tracks: (rows ?? []).map((s) => toTrack(supabase, s)) };
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const t = getT();
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
+  const t = await getT();
   const data = await getRelease(params.id);
   if (!data) return { title: `${t("Piblikasyon pa jwenn")} | UpMizik` };
   const label = RELEASE_LABELS[data.release.kind].label;
@@ -68,8 +69,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title, description, openGraph: { title, description, images: [{ url: image ?? "/og.jpg" }] } };
 }
 
-export default async function ReleasePage({ params }: Props) {
-  const t = getT();
+export default async function ReleasePage(props: Props) {
+  const params = await props.params;
+  const t = await getT();
   const data = await getRelease(params.id);
   if (!data) notFound();
   const { release, artist, songs, tracks, sale, songSales, userId, owned } = data;

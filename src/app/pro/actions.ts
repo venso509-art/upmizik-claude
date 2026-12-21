@@ -10,7 +10,7 @@ export type ProResult = { error?: string; proUntil?: string };
 // Atis la voye prèv peman Pro a: foto a monte nan folder li, epi demann nan ap tann.
 // Li vin Pro SÈLMAN lè admin apwouve l sou /admin/pro.
 export async function requestPro(formData: FormData): Promise<ProResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Ou dwe konekte." };
 
@@ -48,7 +48,7 @@ export async function requestPro(formData: FormData): Promise<ProResult> {
 
 // Chante an vedèt sou CV a (atis Pro sèlman; baz done a verifye l)
 export async function setFeaturedSong(songId: string | null): Promise<ProResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Ou dwe konekte." };
   const { error } = await supabase.from("profiles").update({ featured_song_id: songId }).eq("id", user.id);
@@ -62,7 +62,7 @@ export type ProDecision = "approve" | "reject" | "revoke";
 
 // Admin: apwouve (atis la vin Pro), rejte (peman pa vre), oswa retire yon Pro aktif
 export async function decidePro(requestId: string, action: ProDecision, note: string): Promise<ProResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = await supabase.rpc("decide_pro", { p_request_id: requestId, p_action: action, p_note: note.trim().slice(0, 500) });
   if (error) return { error: error.message };
   revalidatePath("/admin/pro");

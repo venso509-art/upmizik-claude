@@ -9,7 +9,7 @@ import { PaymentSettingsForm } from "@/components/admin/PaymentSettingsForm";
 export const metadata: Metadata = { title: "Admin: Peman | UpMizik" };
 
 export default async function AdminPaymentSettingsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

@@ -8,7 +8,7 @@ import { MfaSetup } from "@/components/admin/MfaSetup";
 export const metadata: Metadata = { title: "Admin: 2FA | UpMizik" };
 
 export default async function AdminMfaPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

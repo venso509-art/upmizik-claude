@@ -18,7 +18,10 @@ const SAMPLES = [
   { teks: "Dèyè mòn gen mòn.", sous: "Pwovèb ayisyen", name: "Rasin Kreyòl", genre: null },
 ];
 
-export default function DevQuotesPage({ searchParams }: { searchParams: { s?: string; f?: string; ekspo?: string; foto?: string; studio?: string; pro?: string; kokpit?: string; konkou?: string } }) {
+export default async function DevQuotesPage(
+  props: { searchParams: Promise<{ s?: string; f?: string; ekspo?: string; foto?: string; studio?: string; pro?: string; kokpit?: string; konkou?: string }> }
+) {
+  const searchParams = await props.searchParams;
   if (process.env.ENABLE_DEV_PAGES !== "1") notFound();
   // ?konkou=1: kare Artist Contest la nan 3 eta li yo, ak done egzanp
   if (searchParams.konkou) {

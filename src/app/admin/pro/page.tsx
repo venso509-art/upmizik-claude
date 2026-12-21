@@ -32,8 +32,9 @@ type Row = {
 };
 
 // Atis yo voye prèv peman Pro a; yo vin Pro SÈLMAN lè admin apwouve demann nan isit la
-export default async function AdminProPage({ searchParams }: { searchParams: { status?: string } }) {
-  const supabase = createClient();
+export default async function AdminProPage(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   const { liveId } = (await req.json().catch(() => ({}))) as { liveId?: string };
   if (!liveId || !UUID_RE.test(liveId)) return NextResponse.json({ error: "Live sa a pa valid." }, { status: 400 });
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: { user } }, { data: live }] = await Promise.all([
     supabase.auth.getUser(),
     supabase.from("lives").select("id, artist_id, status, last_seen_at").eq("id", liveId).maybeSingle(),

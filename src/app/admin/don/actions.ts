@@ -7,7 +7,7 @@ import { isAdmin } from "@/lib/admin";
 export type AdminResult = { error?: string };
 
 async function requireAdmin() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!(await isAdmin(supabase, user?.id))) return { supabase, user: null };
   return { supabase, user };

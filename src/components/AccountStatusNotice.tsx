@@ -2,8 +2,8 @@ import Link from "next/link";
 import { getT } from "@/lib/i18n/server";
 
 // Mesaj pou atis ki poko apwouve oswa ki bloke
-export function AccountStatusNotice({ status }: { status: "pending" | "blocked" }) {
-  const t = getT();
+export async function AccountStatusNotice({ status }: { status: "pending" | "blocked" }) {
+  const t = await getT();
   if (status === "blocked") {
     return (
       <div className="flex gap-4 rounded-2xl border border-red-900/60 bg-red-950/40 p-5">

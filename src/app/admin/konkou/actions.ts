@@ -18,7 +18,7 @@ export async function saveContest(
 ): Promise<Result> {
   if (!(input.price >= 1)) return { error: "Pri yon vòt la pa valid." };
   if (!(input.goal1 >= 1 && input.goal2 >= 1 && input.goal3 >= 1 && input.finalists >= 1)) return { error: "Objektif yo pa valid." };
-  const { error } = await createClient()
+  const { error } = await (await createClient())
     .from("contests")
     .update({
       title: clip(input.title, 120),
@@ -41,7 +41,7 @@ export async function saveContest(
 
 // Pase nan yon lòt faz (1 → 2: kalifye otomatik; 2 → 3: 5 premye yo vin finalis)
 export async function setPhase(contestId: string, phase: number): Promise<Result> {
-  const { error } = await createClient().rpc("contest_set_phase", { p_contest: contestId, p_phase: phase });
+  const { error } = await (await createClient()).rpc("contest_set_phase", { p_contest: contestId, p_phase: phase });
   if (error) return { error: error.message };
   done();
   return {};
@@ -49,7 +49,7 @@ export async function setPhase(contestId: string, phase: number): Promise<Result
 
 // Pibliye 🥇🥈🥉 (3 premye yo nan vòt final la) epi fèmen vòt yo
 export async function publishWinners(contestId: string): Promise<Result> {
-  const { error } = await createClient().rpc("contest_publish_winners", { p_contest: contestId });
+  const { error } = await (await createClient()).rpc("contest_publish_winners", { p_contest: contestId });
   if (error) return { error: error.message };
   done();
   return {};
@@ -83,7 +83,7 @@ const teamRow = (t: TeamInput) => ({
 
 export async function saveTeam(contestId: string, teamId: string | null, input: TeamInput): Promise<Result> {
   if (input.school_name.trim().length < 2 || input.team_name.trim().length < 2) return { error: "Mete non lekòl la ak non gwoup la." };
-  const supabase = createClient();
+  const supabase = await createClient();
   const res = teamId
     ? await supabase.from("contest_teams").update(teamRow(input)).eq("id", teamId).select("id").single()
     : await supabase.from("contest_teams").insert({ ...teamRow(input), contest_id: contestId }).select("id").single();
@@ -93,7 +93,7 @@ export async function saveTeam(contestId: string, teamId: string | null, input: 
 }
 
 export async function deleteTeam(teamId: string): Promise<Result> {
-  const { error } = await createClient().from("contest_teams").delete().eq("id", teamId);
+  const { error } = await (await createClient()).from("contest_teams").delete().eq("id", teamId);
   if (error) return { error: error.message };
   done();
   return {};
@@ -107,7 +107,7 @@ export async function saveMembers(teamId: string, members: MemberInput[]): Promi
     .filter((m) => m.display_name.trim().length >= 2)
     .slice(0, 6)
     .map((m, i) => ({ team_id: teamId, display_name: clip(m.display_name, 60), role: clip(m.role, 40) || null, bio: clip(m.bio, 300) || null, photo_url: m.photo_url, sort: i }));
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error: delErr } = await supabase.from("contest_members").delete().eq("team_id", teamId);
   if (delErr) return { error: delErr.message };
   if (clean.length) {
@@ -119,7 +119,7 @@ export async function saveMembers(teamId: string, members: MemberInput[]): Promi
 }
 
 export async function reviewVote(voteId: string, approve: boolean, note: string): Promise<Result> {
-  const { error } = await createClient().rpc("review_contest_vote", { p_vote: voteId, p_approve: approve, p_note: note || null });
+  const { error } = await (await createClient()).rpc("review_contest_vote", { p_vote: voteId, p_approve: approve, p_note: note || null });
   if (error) return { error: error.message };
   done();
   return {};

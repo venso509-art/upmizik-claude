@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 // 🎄 Konkou Nwèl: paramèt, ekip yo, vòt k ap tann, ak total yo
 export default async function AdminContestPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

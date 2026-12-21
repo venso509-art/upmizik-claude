@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function reviewRegistration(id: string, approve: boolean, note = ""): Promise<{ error?: string }> {
   if (!approve && !note.trim()) return { error: "Eksplike poukisa w rejte l (atis la ap wè rezon sa a)." };
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = await supabase.rpc("review_artist_registration", {
     p_id: id,
     p_approve: approve,

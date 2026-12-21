@@ -9,9 +9,10 @@ import { SONG_SELECT, getSongExtras, toTrack, type SongRow } from "@/lib/songs";
 
 export const metadata: Metadata = { title: "Chache | UpMizik" };
 
-export default async function SearchPage({ searchParams }: { searchParams: { q?: string } }) {
+export default async function SearchPage(props: { searchParams: Promise<{ q?: string }> }) {
+  const searchParams = await props.searchParams;
   const q = (searchParams.q ?? "").trim().slice(0, 100);
-  const supabase = createClient();
+  const supabase = await createClient();
   const searching = q.length >= 2;
 
   let artists: BubbleArtist[] = [];

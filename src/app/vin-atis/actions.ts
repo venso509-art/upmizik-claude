@@ -10,7 +10,7 @@ const PROOF_TYPES: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jp
 // Yon koutè ki konekte vin atis: telefòn, zòn, PIN + prèv frè enskripsyon an.
 // Kont lan rete koutè jiskaske admin apwouve demann nan (fonksyon SQL request_artist_upgrade).
 export async function becomeArtist(formData: FormData): Promise<ArtistSignupResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Ou dwe konekte." };
 

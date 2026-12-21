@@ -5,7 +5,7 @@ import { DEFAULT_SETTINGS, SETTINGS_SELECT, SETTINGS_SELECT_BASE, SETTINGS_SELEC
 // Li paramèt yo yon sèl fwa pa demann (cache React), pou tout paj yo ak layout la
 export const getSettings = cache(async (): Promise<AppSettings> => {
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const pro = await supabase.from("settings").select(SETTINGS_SELECT_PRO).eq("id", true).maybeSingle<SettingsRow>();
     if (!pro.error) return toSettings(pro.data);
     const full = await supabase.from("settings").select(SETTINGS_SELECT).eq("id", true).maybeSingle<SettingsRow>();

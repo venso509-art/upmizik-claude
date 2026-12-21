@@ -16,8 +16,9 @@ const TABS: { status: DonationStatus; label: string }[] = [
   { status: "rejected", label: "❌ Rejte" },
 ];
 
-export default async function AdminDonationsPage({ searchParams }: { searchParams: { status?: string } }) {
-  const supabase = createClient();
+export default async function AdminDonationsPage(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

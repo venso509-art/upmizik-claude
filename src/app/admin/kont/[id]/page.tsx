@@ -54,9 +54,13 @@ function emptyMonth(month: string, artistId: string): MonthRow {
   };
 }
 
-export default async function AdminArtistAccountPage({ params, searchParams }: { params: { id: string }; searchParams: { mwa?: string; tout?: string } }) {
+export default async function AdminArtistAccountPage(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ mwa?: string; tout?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   if (!UUID_RE.test(params.id)) notFound();
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

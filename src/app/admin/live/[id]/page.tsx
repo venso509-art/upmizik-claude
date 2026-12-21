@@ -32,8 +32,9 @@ function Stat({ icon, label, value }: { icon: string; label: string; value: stri
 }
 
 // Tout detay yon live pou admin: espektatè, kado, moun ki te monte sou sèn nan
-export default async function AdminLiveDetailPage({ params }: { params: { id: string } }) {
-  const supabase = createClient();
+export default async function AdminLiveDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

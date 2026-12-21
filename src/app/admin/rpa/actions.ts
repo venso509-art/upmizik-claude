@@ -9,7 +9,7 @@ import { youtubeId } from "@/lib/youtube";
 type Result = { error?: string };
 
 async function adminClient() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   return (await isAdmin(supabase, user?.id)) ? { supabase, user: user! } : null;
 }

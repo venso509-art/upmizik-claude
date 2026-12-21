@@ -9,7 +9,7 @@ import { countComments, loadComments } from "@/lib/comments";
 import { loadPostLikes, loadPostShares, postImageUrl, type FeedPost } from "@/lib/posts";
 import { getT } from "@/lib/i18n/server";
 
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -28,7 +28,7 @@ type Row = {
 // RLS la montre sèlman pòs aktif yo (atis la ak admin wè pa yo tou)
 async function getPost(id: string): Promise<FeedPost | null> {
   if (!UUID_RE.test(id)) return null;
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("posts")
     .select("id, content, image_path, link_url, created_at, expires_at, status, artist_id, profiles!posts_artist_id_fkey(display_name, avatar_url, is_verified)")
@@ -45,15 +45,16 @@ async function getPost(id: string): Promise<FeedPost | null> {
     created_at: data.created_at,
     expires_at: data.expires_at,
     artist_id: data.artist_id,
-    artist_name: p?.display_name ?? getT()("Atis"),
+    artist_name: p?.display_name ?? (await getT())("Atis"),
     artist_avatar: p?.avatar_url ?? null,
     artist_verified: p?.is_verified ?? false,
   };
 }
 
 // Aperçu WhatsApp/Facebook lè yon moun pataje pòs la
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const t = getT();
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
+  const t = await getT();
   const post = await getPost(params.id);
   if (!post) return { title: `${t("Pòs pa jwenn")} | UpMizik` };
   const title = t("{name} sou UpMizik Sosyal", { name: post.artist_name });
@@ -67,12 +68,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PostPage({ params }: Props) {
-  const t = getT();
+export default async function PostPage(props: Props) {
+  const params = await props.params;
+  const t = await getT();
   const post = await getPost(params.id);
   if (!post) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const [comments, admin, likes, shares] = await Promise.all([
     loadComments(supabase, { type: "post", id: post.id }, user?.id ?? null),

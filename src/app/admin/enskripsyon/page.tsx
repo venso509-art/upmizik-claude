@@ -32,8 +32,9 @@ type Row = {
   artist: { display_name: string } | null;
 };
 
-export default async function AdminRegistrationsPage({ searchParams }: { searchParams: { status?: string } }) {
-  const supabase = createClient();
+export default async function AdminRegistrationsPage(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

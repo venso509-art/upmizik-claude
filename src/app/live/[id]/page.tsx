@@ -6,24 +6,26 @@ import { LiveRoom } from "@/components/live/LiveRoom";
 import { LIVE_COLUMNS, formatCount, liveDuration, type GiftType, type LiveGuest, type LiveMessage, type LiveRow } from "@/lib/live";
 import { getT } from "@/lib/i18n/server";
 
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   if (!UUID_RE.test(params.id)) return { title: "Live | UpMizik" };
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: live } = await supabase.from("lives").select("artist_id, title").eq("id", params.id).maybeSingle();
   const { data: a } = live ? await supabase.from("profiles").select("display_name, avatar_url").eq("id", live.artist_id).maybeSingle() : { data: null };
-  const t = getT();
+  const t = await getT();
   const title = t("{name} an live sou UpMizik", { name: a?.display_name ?? "Live" });
   return { title, description: live?.title ?? t("Vin gade live la, like epi voye yon kado!"), openGraph: { title, images: [{ url: a?.avatar_url ?? "/og.jpg" }] } };
 }
 
 // Salkèl live la
-export default async function LivePage({ params }: Props) {
-  const t = getT();
+export default async function LivePage(props: Props) {
+  const params = await props.params;
+  const t = await getT();
   if (!UUID_RE.test(params.id)) notFound();
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: live }, { data: { user } }, { data: gifts }] = await Promise.all([
     supabase.from("lives").select(LIVE_COLUMNS).eq("id", params.id).maybeSingle<LiveRow>(),
     supabase.auth.getUser(),

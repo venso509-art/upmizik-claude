@@ -9,7 +9,7 @@ export type PasswordState = { error?: string; message?: string; loggedOut?: bool
 const MIN_LENGTH = 8;
 
 // Apre 3 echèk: dekonekte kont lan sou TOUT aparèy yo (si se yon vòlè, li pèdi aksè touswit)
-async function lockOut(supabase: ReturnType<typeof createClient>): Promise<PasswordState> {
+async function lockOut(supabase: Awaited<ReturnType<typeof createClient>>): Promise<PasswordState> {
   await supabase.auth.signOut({ scope: "global" });
   return {
     loggedOut: true,
@@ -17,14 +17,14 @@ async function lockOut(supabase: ReturnType<typeof createClient>): Promise<Passw
   };
 }
 
-async function failure(supabase: ReturnType<typeof createClient>, what: string): Promise<PasswordState> {
+async function failure(supabase: Awaited<ReturnType<typeof createClient>>, what: string): Promise<PasswordState> {
   const { data: left } = await supabase.rpc("register_security_failure");
   if (Number(left) <= 0) return lockOut(supabase);
   return { error: `${what} Ou gen ${left} tantativ ki rete.` };
 }
 
 export async function changePassword(_prev: PasswordState, formData: FormData): Promise<PasswordState> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user?.email) return { error: "Ou dwe konekte." };
 

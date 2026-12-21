@@ -25,8 +25,9 @@ const SORTS = [
 
 type Row = SongRow & { created_at: string; archived_at: string | null; youtube_url: string | null };
 
-export default async function AdminSongsPage({ searchParams }: { searchParams: { f?: string; t?: string; q?: string } }) {
-  const supabase = createClient();
+export default async function AdminSongsPage(props: { searchParams: Promise<{ f?: string; t?: string; q?: string }> }) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

@@ -18,13 +18,13 @@ import { getT } from "@/lib/i18n/server";
 import { cardVersion, loadShareSong } from "@/lib/shareCard/server";
 import { shareTitle } from "@/lib/shareCard/text";
 
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function getSong(id: string) {
   if (!UUID_RE.test(id)) return null;
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("songs")
     .select(`${SONG_SELECT}, created_at`)
@@ -34,11 +34,12 @@ async function getSong(id: string) {
   return data;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const t = getT();
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
+  const t = await getT();
   const song = await getSong(params.id);
   if (!song) return { title: `${t("Chante pa jwenn")} | UpMizik` };
-  const artist = toTrack(createClient(), song).artistName;
+  const artist = toTrack(await createClient(), song).artistName;
   const title = `${song.title} – ${artist} | UpMizik`;
   // Link preview image (1200x630) drawn from the cover; ?v= changes when the title/cover changes
   const share = await loadShareSong(song.id);
@@ -54,12 +55,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function SongPage({ params }: Props) {
-  const t = getT();
+export default async function SongPage(props: Props) {
+  const params = await props.params;
+  const t = await getT();
   const song = await getSong(params.id);
   if (!song) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const track = toTrack(supabase, song);
 
   const { data: { user } } = await supabase.auth.getUser();

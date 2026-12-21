@@ -9,7 +9,7 @@ import { Top3Editor, type SongOption } from "@/components/admin/Top3Editor";
 export const metadata: Metadata = { title: "Admin: Top 3 | UpMizik" };
 
 export default async function AdminTop3Page() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

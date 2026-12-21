@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 // Tout live yo (sa k ap fèt yo an premye), revni yo, ak blokaj atis yo
 export default async function AdminLivePage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

@@ -10,8 +10,8 @@ import { AdvancedStats, AdvancedStatsLocked } from "@/components/stats/AdvancedS
 import { getT } from "@/lib/i18n/server";
 import { Rich } from "@/components/Rich";
 
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   return { title: `${t("Estatistik")} | UpMizik` };
 }
 
@@ -60,9 +60,10 @@ function Metric({ icon, label, value, hint }: { icon: string; label: string; val
   );
 }
 
-export default async function ArtistStatsPage({ searchParams }: { searchParams: { jou?: string } }) {
-  const t = getT();
-  const supabase = createClient();
+export default async function ArtistStatsPage(props: { searchParams: Promise<{ jou?: string }> }) {
+  const searchParams = await props.searchParams;
+  const t = await getT();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
 

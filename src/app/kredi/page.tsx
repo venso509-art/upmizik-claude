@@ -7,8 +7,8 @@ import { formatCredits } from "@/lib/credits";
 import { getT } from "@/lib/i18n/server";
 import { tk } from "@/lib/i18n/core";
 
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   return { title: `${t("Kredi")} | UpMizik`, description: t("Achte kredi pou voye kado bay atis yo nan live yo.") };
 }
 
@@ -25,8 +25,8 @@ const when = (iso: string) => new Date(iso).toLocaleString("fr-HT", { dateStyle:
 
 // Paj kredi: bous moun nan, achte kredi (MonCash/NatCash), ak istwa yo. Koutè ak atis gen menm paj la.
 export default async function CreditsPage() {
-  const t = getT();
-  const supabase = createClient();
+  const t = await getT();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {

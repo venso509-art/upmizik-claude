@@ -155,11 +155,11 @@ const FR: LegalDoc = {
   ],
 };
 
-export function generateMetadata(): Metadata {
-  const doc = getLang() === "fr" ? FR : HT;
+export async function generateMetadata(): Promise<Metadata> {
+  const doc = await getLang() === "fr" ? FR : HT;
   return { title: `${doc.title} | UpMizik` };
 }
 
-export default function PrivacyPage() {
-  return <LegalPage doc={getLang() === "fr" ? FR : HT} />;
+export default async function PrivacyPage() {
+  return <LegalPage doc={await getLang() === "fr" ? FR : HT} />;
 }

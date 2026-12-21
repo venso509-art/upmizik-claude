@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function resetRevenueReport(confirm: string, word: string, title: string): Promise<{ error?: string; id?: string }> {
   if (confirm.trim().toUpperCase() !== "RESET") return { error: "Ekri RESET pou konfime." };
   if (!word.trim()) return { error: "Ekri mo sekrè a." };
-  const { data, error } = await createClient().rpc("admin_reset_revenue_report", {
+  const { data, error } = await (await createClient()).rpc("admin_reset_revenue_report", {
     p_confirm: confirm,
     p_word: word,
     p_title: title.trim() || null,

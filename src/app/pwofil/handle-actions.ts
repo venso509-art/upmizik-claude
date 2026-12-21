@@ -6,7 +6,7 @@ import { tk } from "@/lib/i18n/core";
 
 // Atis Pro a chwazi oswa chanje lyen pwofil li (baz done a verifye Pro, fòma ak non ki deja pran yo)
 export async function setMyHandle(handle: string | null): Promise<{ error?: string; handle?: string | null }> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: tk("Ou dwe konekte.") };
   const { data, error } = await supabase.rpc("set_my_handle", { p_handle: handle });

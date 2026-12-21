@@ -43,8 +43,8 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
   const pwProblem = passwordProblem(password);
   if (pwProblem) return { error: pwProblem };
 
-  const origin = headers().get("origin") ?? "";
-  const supabase = createClient();
+  const origin = (await headers()).get("origin") ?? "";
+  const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -100,8 +100,8 @@ export async function signupArtist(formData: FormData): Promise<ArtistSignupResu
   if (proof.size > 5 * 1024 * 1024) return { error: tk("Foto a twò gwo. Maksimòm: 5 MB.") };
 
   // 1. Kreye kont lan
-  const origin = headers().get("origin") ?? "";
-  const supabase = createClient();
+  const origin = (await headers()).get("origin") ?? "";
+  const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -149,7 +149,7 @@ export async function signupArtist(formData: FormData): Promise<ArtistSignupResu
 
 // Retounen yon mesaj si atis la pa gen dwa konekte kounye a, oswa null si l ka konekte
 async function artistLoginBlock(
-  supabase: ReturnType<typeof createClient>,
+  supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
   profile: { role: string; status: string } | null,
 ): Promise<string | null> {
@@ -174,11 +174,11 @@ async function artistLoginBlock(
 async function passwordLogin(email: string, password: string): Promise<{ error?: string; role?: string; badPassword?: boolean }> {
   if (!email || !password) return { error: tk("Ranpli imèl ak modpas ou.") };
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   // Jounal sekirite: anrejistre chak tantativ (reyisi oswa echwe), ak IP ak navigatè a
-  const h = headers();
+  const h = await headers();
   await supabase.rpc("log_login", {
     p_email: email,
     p_success: !error,
@@ -216,7 +216,7 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   }
   revalidatePath("/", "layout");
   // 2FA aktive: mande kòd 6 chif la touswit apre modpas la
-  if (await needsMfaCode(createClient())) redirect("/konekte/2fa");
+  if (await needsMfaCode(await createClient())) redirect("/konekte/2fa");
   redirect(res.role === "artist" ? "/dashboard" : "/");
 }
 
@@ -240,8 +240,8 @@ export async function quickSignup(formData: FormData): Promise<QuickAuthResult> 
   const pwProblem = passwordProblem(password);
   if (pwProblem) return { error: pwProblem };
 
-  const origin = headers().get("origin") ?? "";
-  const supabase = createClient();
+  const origin = (await headers()).get("origin") ?? "";
+  const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -265,7 +265,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function checkPasswordReset(email: string): Promise<boolean> {
   if (!EMAIL_RE.test(email.trim())) return false;
-  const { data } = await createClient().rpc("has_password_reset", { p_email: email.trim() });
+  const { data } = await (await createClient()).rpc("has_password_reset", { p_email: email.trim() });
   return data === true;
 }
 
@@ -278,14 +278,14 @@ export async function requestPasswordReset(formData: FormData): Promise<QuickAut
   if (kind === "whatsapp" && contact.replace(/\D/g, "").length < 8) return { error: tk("Mete yon nimewo WhatsApp valid (egz: +509 3412 3456).") };
   if (kind === "email" && !EMAIL_RE.test(contact)) return { error: tk("Mete yon imèl valid kote pou n voye kòd la.") };
 
-  const { error } = await createClient().rpc("request_password_reset", { p_email: email, p_contact_kind: kind, p_contact: contact });
+  const { error } = await (await createClient()).rpc("request_password_reset", { p_email: email, p_contact_kind: kind, p_contact: contact });
   if (error) return { error: error.message };
   return { ok: true };
 }
 
 export async function verifyResetCode(email: string, code: string): Promise<QuickAuthResult> {
   if (!/^\d{6}$/.test(code.trim())) return { error: tk("Kòd la gen 6 chif.") };
-  const { data, error } = await createClient().rpc("verify_reset_code", { p_email: email.trim(), p_code: code.trim() });
+  const { data, error } = await (await createClient()).rpc("verify_reset_code", { p_email: email.trim(), p_code: code.trim() });
   if (error) return { error: `Gen yon erè ki rive: ${error.message}` };
   if (data) return { error: String(data) };
   return { ok: true };
@@ -302,7 +302,7 @@ export async function resetPasswordWithCode(formData: FormData): Promise<QuickAu
   if (pwProblem) return { error: pwProblem };
   if (password !== confirm) return { error: tk("2 modpas yo pa menm.") };
 
-  const { data, error } = await createClient().rpc("reset_password_with_code", { p_email: email, p_code: code, p_new_password: password });
+  const { data, error } = await (await createClient()).rpc("reset_password_with_code", { p_email: email, p_code: code, p_new_password: password });
   if (error) return { error: `Gen yon erè ki rive: ${error.message}` };
   if (data) return { error: String(data) };
 
@@ -313,7 +313,7 @@ export async function resetPasswordWithCode(formData: FormData): Promise<QuickAu
 }
 
 export async function logout() {
-  const supabase = createClient();
+  const supabase = await createClient();
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
   redirect("/");

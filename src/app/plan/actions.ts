@@ -12,7 +12,7 @@ export type PlanResult = { error?: string; ok?: boolean };
 // Atis la chwazi yon plan epi l voye prèv peman an. Pri a kalkile nan baz done a (request_subscription),
 // se sèlman kòd plan an ki soti nan fòm nan. Plan an aktive lè yon admin valide peman an.
 export async function requestPlan(formData: FormData): Promise<PlanResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: tk("Ou dwe konekte.") };
 
@@ -50,7 +50,7 @@ export async function requestPlan(formData: FormData): Promise<PlanResult> {
 
 // Admin: apwouve oswa rejte yon peman plan (baz done a verifye se admin)
 export async function decideSubscription(id: string, action: "approve" | "reject", note: string): Promise<PlanResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = await supabase.rpc("decide_subscription", { p_id: id, p_action: action, p_note: note || null });
   if (error) return { error: error.message };
   revalidatePath("/admin/abonman");

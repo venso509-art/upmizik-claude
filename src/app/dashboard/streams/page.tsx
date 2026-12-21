@@ -11,8 +11,8 @@ import { locale, tk } from "@/lib/i18n/core";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   return { title: `${t("Streams ak lajan")} | UpMizik` };
 }
 
@@ -137,14 +137,14 @@ function Spark({ values }: { values: number[] }) {
 }
 
 export default async function ArtistStreamsPage() {
-  const t = getT();
-  const lang = getLang();
+  const t = await getT();
+  const lang = await getLang();
   const loc = locale(lang);
   const fmtInt = (n: number) => Number(n ?? 0).toLocaleString(loc);
   const fmtDay = (iso: string, opts: Intl.DateTimeFormatOptions) =>
     new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString(loc, { timeZone: "UTC", ...opts });
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
 

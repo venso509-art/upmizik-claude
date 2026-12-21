@@ -9,8 +9,8 @@ import { ShareLinkButton } from "@/components/donate/ShareLinkButton";
 import { getT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
-export function generateMetadata(): Metadata {
-  const tr = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const tr = await getT();
   return {
     title: `${tr("Konkou Chante Nwèl")} | UpMizik`,
     description: tr("Lekòl Tomond yo ap chante pou Nwèl. Vote pou ekip ou pi renmen an sou UpMizik: 50 goud = 1 vòt."),
@@ -35,7 +35,7 @@ function TeamPhoto({ team, className }: { team: TeamView; className: string }) {
 }
 
 export default async function ContestPage() {
-  const tr = getT();
+  const tr = await getT();
   const data = await loadContest();
   if (!data) {
     return (

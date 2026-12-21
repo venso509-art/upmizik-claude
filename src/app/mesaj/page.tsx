@@ -6,15 +6,15 @@ import { PushToggle } from "@/components/push/PushControls";
 import { getLang, getT } from "@/lib/i18n/server";
 import { translateNotification } from "@/lib/i18n/notifications";
 
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   return { title: `${t("Mesaj")} | UpMizik` };
 }
 
 export default async function InboxPage() {
-  const t = getT();
-  const lang = getLang();
-  const supabase = createClient();
+  const t = await getT();
+  const lang = await getLang();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
 

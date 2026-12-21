@@ -4,8 +4,8 @@ import { supabaseEnv } from "./env";
 
 // Kliyan Supabase pou kòd ki kouri sou sèvè a (Server Components, Server Actions, Route Handlers).
 // Li li/ekri sesyon itilizatè a nan cookies.
-export function createClient() {
-  const cookieStore = cookies();
+export async function createClient() {
+  const cookieStore = await cookies();
   const { url, key } = supabaseEnv();
 
   return createServerClient(

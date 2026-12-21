@@ -22,7 +22,7 @@ export async function addComment(target: CommentTarget, body: string, parentId: 
   if (!text) return { error: "Ekri yon bagay anvan w voye." };
   if (text.length > 1000) return { error: "Kòmantè a twò long (maksimòm 1000 karaktè)." };
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Ou dwe konekte pou w kòmante." };
 
@@ -36,7 +36,7 @@ export async function addComment(target: CommentTarget, body: string, parentId: 
 }
 
 export async function deleteComment(commentId: string, target: CommentTarget): Promise<CommentResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Ou dwe konekte." };
 

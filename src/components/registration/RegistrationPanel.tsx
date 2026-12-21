@@ -16,8 +16,8 @@ type Registration = {
 
 // Blòk pou yon atis ki ap tann validasyon: peye frè enskripsyon an, oswa swiv prèv li voye a
 export async function RegistrationPanel({ userId }: { userId: string }) {
-  const t = getT();
-  const supabase = createClient();
+  const t = await getT();
+  const supabase = await createClient();
   const { data: last } = await supabase
     .from("artist_registrations")
     .select("status, method, amount_htg, plan_code, admin_note, created_at")

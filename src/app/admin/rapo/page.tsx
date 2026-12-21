@@ -37,8 +37,9 @@ function Panel({ title, subtitle, children }: { title: string; subtitle?: string
   );
 }
 
-export default async function AdminReportsPage({ searchParams }: { searchParams: { jou?: string; peryod?: string } }) {
-  const supabase = createClient();
+export default async function AdminReportsPage(props: { searchParams: Promise<{ jou?: string; peryod?: string }> }) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
   if (!(await isAdmin(supabase, user.id))) redirect("/");

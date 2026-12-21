@@ -6,7 +6,7 @@ import type { Track } from "@/components/player/PlayerProvider";
 // votes = vòt faz kounye a; v1/v2/v3 = vòt chak faz; eligible = ka patisipe nan faz kounye a
 // Konkou a vizib sou sit la? (admin nan limen switch « Montre konkou a »). Erè = migration an poko kouri → non.
 export async function contestPublished(): Promise<boolean> {
-  const { data } = await createClient().from("contests").select("published").eq("slug", CONTEST_SLUG).maybeSingle();
+  const { data } = await (await createClient()).from("contests").select("published").eq("slug", CONTEST_SLUG).maybeSingle();
   return data?.published === true;
 }
 
@@ -23,7 +23,7 @@ export type TeamView = ContestTeam & {
 
 // Konkou a + ekip yo (ak elèv yo, vòt yo, chante faz 2 a), klase dapre vòt (faz 3: dapre plas final la)
 export async function loadContest(): Promise<{ contest: Contest; teams: TeamView[] } | null> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: contest } = await supabase.from("contests").select("*").eq("slug", CONTEST_SLUG).maybeSingle<Contest>();
   if (!contest) return null;
 

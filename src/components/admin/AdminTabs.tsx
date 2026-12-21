@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { NavTabs } from "@/components/NavTabs";
 
 async function countPending(table: "donations" | "payouts" | "artist_registrations" | "pro_requests" | "subscriptions" | "password_resets" | "credit_purchases" | "boost_purchases" | "members") {
-  const { count } = await createClient().from(table).select("id", { count: "exact", head: true }).eq("status", "pending");
+  const { count } = await (await createClient()).from(table).select("id", { count: "exact", head: true }).eq("status", "pending");
   return count ?? 0;
 }
 

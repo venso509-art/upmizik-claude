@@ -8,7 +8,7 @@ export async function saveTop3(songIds: (string | null)[]): Promise<{ error?: st
   const chosen = songIds.filter(Boolean);
   if (new Set(chosen).size !== chosen.length) return { error: "Menm mizik la pa ka nan 2 plas." };
 
-  const supabase = createClient();
+  const supabase = await createClient();
   // Fonksyon SQL la verifye dwa admin nan
   const { error } = await supabase.rpc("set_top_songs", { p_song_ids: songIds });
   if (error) return { error: error.message };

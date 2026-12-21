@@ -7,8 +7,8 @@ import { PostCard } from "@/components/social/PostCard";
 import { loadPostLikes, loadPostShares, withImageUrls, type FeedPost } from "@/lib/posts";
 import { getT } from "@/lib/i18n/server";
 
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   return { title: `${t("Sosyal")} | UpMizik`, description: t("Nouvèl, evènman ak nouvo pwojè atis UpMizik yo.") };
 }
 
@@ -17,11 +17,12 @@ export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 20;
 
-export default async function SocialPage({ searchParams }: { searchParams: { q?: string; avan?: string } }) {
-  const t = getT();
+export default async function SocialPage(props: { searchParams: Promise<{ q?: string; avan?: string }> }) {
+  const searchParams = await props.searchParams;
+  const t = await getT();
   const q = (searchParams.q ?? "").trim().slice(0, 100);
   const before = searchParams.avan && !Number.isNaN(Date.parse(searchParams.avan)) ? searchParams.avan : null;
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const [{ data, error }, { data: { user } }] = await Promise.all([
     supabase.rpc("social_feed", { p_q: q || null, p_limit: PAGE_SIZE + 1, p_before: before }),

@@ -7,14 +7,15 @@ import { UploadTabs } from "@/components/upload/UploadTabs";
 import { AccountStatusNotice } from "@/components/AccountStatusNotice";
 import { getT } from "@/lib/i18n/server";
 
-export function generateMetadata(): Metadata {
-  const t = getT();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
   return { title: `${t("Upload")} | UpMizik` };
 }
 
-export default async function UploadPage({ searchParams }: { searchParams: { mode?: string } }) {
-  const t = getT();
-  const supabase = createClient();
+export default async function UploadPage(props: { searchParams: Promise<{ mode?: string }> }) {
+  const searchParams = await props.searchParams;
+  const t = await getT();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
 

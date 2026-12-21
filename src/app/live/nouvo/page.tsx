@@ -11,8 +11,8 @@ export const metadata: Metadata = { title: "Kòmanse yon live | UpMizik" };
 
 // Atis Pro yo kòmanse yon live isit la
 export default async function StartLivePage() {
-  const t = getT();
-  const supabase = createClient();
+  const t = await getT();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/konekte");
 
