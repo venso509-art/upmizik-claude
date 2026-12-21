@@ -59,7 +59,9 @@ export async function Header() {
     ...(user && !isArtist ? [{ href: "/vin-atis", label: t("Vin atis: pibliye mizik ou"), icon: "mic" as const, tone: "primary" as const }] : []),
     ...(isArtist ? [{ href: "/dashboard", label: t("Dashboard"), icon: "grid" as const, hint: t("Statistik, revni") }] : []),
     ...(contestOn ? [{ href: "/konkou", label: t("Konkou Nwèl"), icon: "gift" as const, hint: t("Vote pou lekòl ou") }] : []),
-    { href: "/live", label: t("Live yo"), icon: "live" as const, hint: t("An dirèk kounye a"), tone: "live" as const },
+    isArtist
+      ? { href: "/dashboard/estatistik", label: t("Estatistik"), icon: "trend" as const, hint: t("Ekout ak tan") }
+      : { href: "/live", label: t("Live yo"), icon: "live" as const, hint: t("An dirèk kounye a"), tone: "live" as const },
     ...(isArtist ? [{ href: "/live/nouvo", label: t("Fè yon live"), icon: "mic" as const, hint: t("Pou atis Pro") }] : []),
     { href: "/mesaj", label: t("Mesaj"), icon: "bell" as const, hint: t("Notifikasyon"), badge: unread ? String(unread > 99 ? "99+" : unread) : undefined },
     isArtist && user
@@ -73,7 +75,7 @@ export async function Header() {
     isArtist
       ? { href: "/dashboard#chante", label: t("Mizik mwen yo"), icon: "music" as const, hint: t("Pataje, modifye") }
       : { href: "/telechaje", label: t("Mizik offline"), icon: "download" as const, hint: t("San entènèt") },
-    { href: "/sosyal", label: t("Sosyal"), icon: "chat" as const, hint: t("Nouvèl atis yo") },
+    isArtist ? { href: "/dashboard/streams", label: t("Stream"), icon: "headphones" as const, hint: t("Streams ak revni") } : { href: "/sosyal", label: t("Sosyal"), icon: "chat" as const, hint: t("Nouvèl atis yo") },
     member?.status === "approved"
       ? { href: "/manm/dashboard", label: t("Espas manm"), icon: "star" as const, hint: t("Pseudo, kòb") }
       : { href: "/manm", label: t("Vin manm afilye"), icon: "star" as const, hint: t("Touche chak mwa") },
@@ -99,9 +101,11 @@ export async function Header() {
       items: [
         { href: "/", label: t("Akèy"), icon: "home", hint: t("Nouvo mizik") },
         { href: "/atis", label: t("Atis"), icon: "mic", hint: t("Tout atis yo") },
-        { href: "/sosyal", label: t("Sosyal"), icon: "chat", hint: t("Nouvèl atis yo") },
+        isArtist ? { href: "/dashboard/streams", label: t("Stream"), icon: "headphones", hint: t("Streams ak revni") } : { href: "/sosyal", label: t("Sosyal"), icon: "chat", hint: t("Nouvèl atis yo") },
         ...(contestOn ? [{ href: "/konkou", label: t("Konkou Nwèl"), icon: "gift" as const, hint: t("Vote pou lekòl ou") }] : []),
-        { href: "/live", label: t("Live"), icon: "live", hint: t("An dirèk kounye a"), tone: "live" },
+        isArtist
+          ? { href: "/dashboard/estatistik", label: t("Estatistik"), icon: "trend", hint: t("Ekout ak tan") }
+          : { href: "/live", label: t("Live"), icon: "live", hint: t("An dirèk kounye a"), tone: "live" },
         isArtist
           ? { href: "/dashboard#chante", label: t("Mizik mwen yo"), icon: "music", hint: t("Pataje, modifye") }
           : { href: "/telechaje", label: t("Mizik offline"), icon: "download", hint: t("San entènèt") },
