@@ -45,7 +45,7 @@ export async function loadShareSong(id: string): Promise<ShareSongRow | null> {
 // Changes when anything drawn on the images changes (used as ?v= so caches refresh)
 export function cardVersion(s: Pick<ShareSongRow, "title" | "artist" | "cover_path" | "highlight_start_seconds" | "share_slug">): string {
   return createHash("sha256")
-    .update([s.title, s.artist, s.cover_path ?? "", s.highlight_start_seconds ?? "", s.share_slug, "d1"].join("|"))
+    .update([s.title, s.artist, s.cover_path ?? "", s.highlight_start_seconds ?? "", s.share_slug, "d2"].join("|"))
     .digest("hex")
     .slice(0, 12);
 }

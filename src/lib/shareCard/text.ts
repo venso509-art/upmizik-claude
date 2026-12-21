@@ -7,6 +7,10 @@ export type ShareSource = (typeof SHARE_SOURCES)[number];
 export const SITE_HOST = "upmizik.com";
 export const SITE_URL = "https://www.upmizik.com";
 
+// End card of the share video
+export const END_CARD_HEADLINE = "Al koute mizik sa a sou";
+export const END_CARD_SITE = "www.upmizik.com";
+
 // Cookie set by /s/<slug>?src=...: "<song id>:<source>", read by the player to tag plays
 export const SOURCE_COOKIE = "um_src";
 

@@ -101,33 +101,54 @@ export type StoryLayout = {
   times: Box;
 };
 
+// Everything is centered on the frame. The widest centered column that keeps out of
+// TikTok's right zone is 2 x (SAFE.right - center) = 756 px (x 162 ... 918).
+export const CENTER_W = 2 * (SAFE.right - STORY.w / 2);
+const CENTER_X = STORY.w / 2 - CENTER_W / 2;
+
 export function storyLayout(title: string, artist: string): StoryLayout {
-  const x = SAFE.left;
-  const w = SAFE.right - SAFE.left;   // 838
-  const coverSize = 760;
-  const logo = { x, y: SAFE.top + 20, w: 88, h: 88 };
-  const cover = { x, y: 300, w: coverSize, h: coverSize };
-  const t = fitText(title, { maxWidth: w, ...STORY_TITLE });
+  const coverSize = 720;
+  const coverX = (STORY.w - coverSize) / 2;
+  const t = fitText(title, { maxWidth: CENTER_W, ...STORY_TITLE });
   const lineHeight = Math.round(t.size * 1.04);
-  const titleBox = { x, y: cover.y + cover.h + 72, w, h: lineHeight * t.lines.length };
-  const a = fitText(artist, { maxWidth: w, ...STORY_ARTIST });
-  const artistBox = { x, y: titleBox.y + titleBox.h + 18, w, h: Math.round(a.size * 1.2) };
-  const bar = { x, y: artistBox.y + artistBox.h + 44, w: coverSize, h: 10 };
-  const times = { x, y: bar.y + bar.h + 16, w: coverSize, h: 36 };
+  const a = fitText(artist, { maxWidth: CENTER_W, ...STORY_ARTIST });
+  const artistH = Math.round(a.size * 1.2);
+
+  // Heights of the stacked block, then center it vertically in the safe area
+  const logoH = 88, gapCover = 64, gapTitle = 64, gapArtist = 16, gapBar = 44, barH = 10, gapTimes = 16, timesH = 36;
+  const total = logoH + gapCover + coverSize + gapTitle + lineHeight * t.lines.length + gapArtist + artistH + gapBar + barH + gapTimes + timesH;
+  let y = SAFE.top + Math.max(0, Math.round((SAFE.bottom - SAFE.top - total) / 2));
+
+  const logo = { x: CENTER_X, y, w: CENTER_W, h: logoH };
+  y += logoH + gapCover;
+  const cover = { x: coverX, y, w: coverSize, h: coverSize };
+  y += coverSize + gapTitle;
+  const titleBox = { x: CENTER_X, y, w: CENTER_W, h: lineHeight * t.lines.length };
+  y += titleBox.h + gapArtist;
+  const artistBox = { x: CENTER_X, y, w: CENTER_W, h: artistH };
+  y += artistH + gapBar;
+  const bar = { x: coverX, y, w: coverSize, h: barH };
+  y += barH + gapTimes;
+  const times = { x: coverX, y, w: coverSize, h: timesH };
   return { logo, cover, title: { ...t, box: titleBox, lineHeight }, artist: { ...a, box: artistBox }, bar, times };
 }
 
-// End card (last 3 s of the clip)
-export const END_HEADLINE = { maxSize: 104, minSize: 72, maxLines: 3, weight: 800 as const, letterSpacingEm: -0.03 };
-export function endLayout(headline: string, link: string) {
-  const x = SAFE.left;
-  const w = SAFE.right - SAFE.left;
-  const h = fitText(headline, { maxWidth: w, ...END_HEADLINE });
-  const lineHeight = Math.round(h.size * 1.02);
-  const logo = { x, y: 560, w: 132, h: 132 };
-  const headBox = { x, y: logo.y + logo.h + 72, w, h: lineHeight * h.lines.length };
-  const l = fitText(link, { maxWidth: w, maxSize: 54, minSize: 36, maxLines: 1, weight: 500 });
-  const linkBox = { x, y: headBox.y + headBox.h + 48, w, h: Math.round(l.size * 1.3) };
+// End card (last 3 s of the clip): logo, "Al koute mizik sa a sou", then the site in citron. Centered.
+export const END_HEADLINE = { maxSize: 96, minSize: 64, maxLines: 2, weight: 800 as const, letterSpacingEm: -0.03 };
+export const END_SITE = { maxSize: 92, minSize: 56, maxLines: 1, weight: 800 as const, letterSpacingEm: -0.02 };
+export function endLayout(headline: string, site: string) {
+  const h = fitText(headline, { maxWidth: CENTER_W, ...END_HEADLINE });
+  const lineHeight = Math.round(h.size * 1.04);
+  const l = fitText(site, { maxWidth: CENTER_W, ...END_SITE });
+  const siteH = Math.round(l.size * 1.25);
+  const logoSize = 140, gapHead = 64, gapSite = 24;
+  const total = logoSize + gapHead + lineHeight * h.lines.length + gapSite + siteH;
+  let y = SAFE.top + Math.round((SAFE.bottom - SAFE.top - total) / 2);
+  const logo = { x: (STORY.w - logoSize) / 2, y, w: logoSize, h: logoSize };
+  y += logoSize + gapHead;
+  const headBox = { x: CENTER_X, y, w: CENTER_W, h: lineHeight * h.lines.length };
+  y += headBox.h + gapSite;
+  const linkBox = { x: CENTER_X, y, w: CENTER_W, h: siteH };
   return { logo, headline: { ...h, box: headBox, lineHeight }, link: { ...l, box: linkBox } };
 }
 

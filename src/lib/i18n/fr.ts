@@ -1914,4 +1914,7 @@ export const FR: Record<string, string> = {
   "Vizitè: moun ki pa konekte. Menm si yo rive 30 s, yo pa peye: envite fanatik ou yo konekte.": "Visiteurs : personnes non connectées. Même après 30 s, elles ne rapportent rien : invitez vos fans à se connecter.",
   "Lòt: plis pase 5 stream pa moun pa jou, an verifikasyon, oswa imèl pa konfime.": "Autres : plus de 5 streams par personne par jour, en vérification, ou e-mail non confirmé.",
   "Tan an mezire depi sistèm peman an te kòmanse: ansyen ekout yo pa gen tan.": "Le temps est mesuré depuis le lancement du système de paiement : les anciennes écoutes n'ont pas de durée.",
+  "Telefòn nan pa t louvri pataj la. Telechaje videyo a, answit pibliye l nan TikTok.": "Le téléphone n'a pas ouvert le partage. Téléchargez la vidéo, puis publiez-la dans TikTok.",
+  "Videyo a pare. Peze \"Pataje videyo a\" ankò.": "La vidéo est prête. Appuyez de nouveau sur « Partager la vidéo ».",
+  "Chwazi TikTok oswa Instagram nan lis la. Tèks la kopye: kole l lè w ap pibliye videyo a.": "Choisissez TikTok ou Instagram dans la liste. Le texte est copié : collez-le en publiant la vidéo.",
 };
