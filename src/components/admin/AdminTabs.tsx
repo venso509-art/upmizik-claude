@@ -51,6 +51,7 @@ export async function AdminTabs() {
           { href: "/admin/achiv", label: "🗄️ Achiv" },
           { href: "/admin/mesaj", label: "📣 Mesaj" },
           { href: "/admin/sitasyon", label: "💬 Sitasyon" },
+          { href: "/admin/artist-contest", label: "🏆 Artist Contest" },
           { href: "/admin/konkou", label: "🎄 Konkou" },
         ]}
       />
