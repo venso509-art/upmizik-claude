@@ -215,6 +215,10 @@ export default async function ArtistPage({ params }: Props) {
       ? supabase.from("artist_follows").select("artist_id").eq("follower_id", user.id).eq("artist_id", artist.id).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
+  // Artist Contest: antre aktif atis la mwa sa a (vid = li pa ladan l, oswa migration an poko kouri)
+  const { data: contestRows } = await supabase.rpc("contest_active_entry", { p_artist: artist.id });
+  const contest = ((contestRows ?? []) as { entry_id: string; song_id: string; total_usd: number }[])[0];
+  const contestSong = contest ? songs.find((s) => s.id === contest.song_id) : undefined;
   const boosted = isBoostActive(boostRow?.is_boosted, boostRow?.boost_expires_at);
   const nextLiveAt = !liveId && nextLive?.next_live_at && new Date(nextLive.next_live_at) > new Date() ? (nextLive.next_live_at as string) : null;
   const name = artist.display_name;
@@ -368,6 +372,39 @@ export default async function ArtistPage({ params }: Props) {
         <div className="grid gap-8 pb-16 pt-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           {/* ===== KOLÒN PRENSIPAL ===== */}
           <div className="min-w-0 space-y-10">
+            {/* ARTIST CONTEST: atis la nan konkou mwa a */}
+            {contest && contestSong && (
+              <section aria-label="Artist Contest" className="rounded-xl border border-citron-400/50 bg-zinc-900 p-5">
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/artist-contest?atis=${artist.id}`} className="font-semibold text-white hover:underline">
+                      Artist Contest
+                    </Link>
+                    <p className="mt-0.5 truncate text-sm text-zinc-400">
+                      {t("{name} nan konkou mwa sa a ak « {title} »", { name, title: contestSong.title })}
+                    </p>
+                  </div>
+                  {!isOwner && (
+                    <DonateButton
+                      artistId={artist.id}
+                      artistName={name}
+                      songId={contest.song_id}
+                      songTitle={contestSong.title}
+                      contestEntryId={contest.entry_id}
+                      label={t("Sipòte")}
+                      className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-citron-400 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-citron-300"
+                    />
+                  )}
+                </div>
+                <p className="mt-4 text-sm text-zinc-400">
+                  <span className="text-xl font-bold text-white tabular-nums">${Number(contest.total_usd).toLocaleString("en-US", { maximumFractionDigits: 2 })}</span> / $100
+                </p>
+                <div className="relative mt-2 h-1.5 rounded-full bg-zinc-800" aria-hidden>
+                  <div className="h-full rounded-full bg-citron-400" style={{ width: `${Math.min(100, Number(contest.total_usd))}%` }} />
+                  <span className="absolute left-1/2 top-1/2 h-3 w-0.5 -translate-y-1/2 rounded bg-zinc-600" />
+                </div>
+              </section>
+            )}
             {/* CHANTE AN VEDÈT (atis Pro) */}
             {featured && (
               <section className="relative overflow-hidden rounded-xl bg-zinc-900 p-5 sm:p-6">

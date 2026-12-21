@@ -57,6 +57,7 @@ export async function Header() {
   const menuItems: MenuItem[] = [
     ...(canUpload ? [{ href: "/upload", label: t("Pibliye yon chante"), icon: "upload" as const, tone: "primary" as const }] : []),
     ...(user && !isArtist ? [{ href: "/vin-atis", label: t("Vin atis: pibliye mizik ou"), icon: "mic" as const, tone: "primary" as const }] : []),
+    { href: "/artist-contest", label: "Artist Contest", icon: "trophy" as const, hint: t("Sipòte atis yo chak mwa") },
     ...(isArtist ? [{ href: "/dashboard", label: t("Dashboard"), icon: "grid" as const, hint: t("Statistik, revni") }] : []),
     ...(contestOn ? [{ href: "/konkou", label: t("Konkou Nwèl"), icon: "gift" as const, hint: t("Vote pou lekòl ou") }] : []),
     isArtist
@@ -85,6 +86,7 @@ export async function Header() {
   // Meni ☰ pou moun ki pa konekte
   const guestItems: MenuItem[] = [
     { href: "/enskri", label: t("Kreye kont gratis"), icon: "user", tone: "primary" },
+    { href: "/artist-contest", label: "Artist Contest", icon: "trophy", hint: t("Sipòte atis yo chak mwa") },
     { href: "/", label: t("Akèy"), icon: "home", hint: t("Nouvo mizik") },
     { href: "/atis", label: t("Atis"), icon: "mic", hint: t("Tout atis yo") },
     { href: "/sosyal", label: t("Sosyal"), icon: "chat", hint: t("Nouvèl atis yo") },
@@ -100,6 +102,7 @@ export async function Header() {
       title: t("Dekouvri"),
       items: [
         { href: "/", label: t("Akèy"), icon: "home", hint: t("Nouvo mizik") },
+        { href: "/artist-contest", label: "Artist Contest", icon: "trophy", hint: t("Sipòte atis yo chak mwa") },
         { href: "/atis", label: t("Atis"), icon: "mic", hint: t("Tout atis yo") },
         isArtist ? { href: "/dashboard/streams", label: t("Stream"), icon: "headphones", hint: t("Streams ak revni") } : { href: "/sosyal", label: t("Sosyal"), icon: "chat", hint: t("Nouvèl atis yo") },
         ...(contestOn ? [{ href: "/konkou", label: t("Konkou Nwèl"), icon: "gift" as const, hint: t("Vote pou lekòl ou") }] : []),

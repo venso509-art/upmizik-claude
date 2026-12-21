@@ -24,6 +24,7 @@ export function DonateButton({
   className,
   label,
   defaultOpen = false,
+  contestEntryId = null,
 }: {
   artistId: string;
   artistName: string;
@@ -32,6 +33,7 @@ export function DonateButton({
   className: string;
   label?: string;
   defaultOpen?: boolean; // louvri fenèt don an touswit (paj /don/...)
+  contestEntryId?: string | null; // Artist Contest: don an konte pou konkou a
 }) {
   const { t } = useT();
   const [open, setOpen] = useState(defaultOpen);
@@ -41,7 +43,14 @@ export function DonateButton({
         <DonateIcon /> {label}
       </button>
       {open && (
-        <DonateModal artistId={artistId} artistName={artistName} songId={songId} songTitle={songTitle} onClose={() => setOpen(false)} />
+        <DonateModal
+          artistId={artistId}
+          artistName={artistName}
+          songId={songId}
+          songTitle={songTitle}
+          contestEntryId={contestEntryId}
+          onClose={() => setOpen(false)}
+        />
       )}
     </>
   );
