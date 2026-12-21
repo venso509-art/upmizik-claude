@@ -319,7 +319,7 @@ export function DonateModal({
                   sou <span className="font-semibold text-white">{m.label}</span> nan nimewo sa a:
                 </p>
                 <div className="flex items-center justify-between gap-3 rounded-xl bg-zinc-900 px-4 py-3">
-                  <span className="text-2xl font-bold tracking-wider text-white tabular-nums">{m.number}</span>
+                  <span className="select-text text-2xl font-bold tracking-wider text-white tabular-nums">{m.number}</span>
                   <button type="button" onClick={copyNumber} className="rounded-lg bg-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:bg-zinc-700">
                     {copied ? t("Kopye") : t("Kopye")}
                   </button>

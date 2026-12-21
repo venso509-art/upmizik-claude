@@ -136,7 +136,7 @@ export function CreditShop({ creditHtg }: { creditHtg: number }) {
         <div className="mt-3 rounded-2xl border border-zinc-800 bg-zinc-950 p-4 text-sm text-zinc-300">
           Voye <span className="font-semibold text-white">{formatHTG(amount)}</span> sou <span className="font-semibold text-white">{DONATION_METHODS[method].label}</span>:
           <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-zinc-900 px-4 py-3">
-            <span className="text-2xl font-bold tracking-wider text-white tabular-nums">{number}</span>
+            <span className="select-text text-2xl font-bold tracking-wider text-white tabular-nums">{number}</span>
             <button
               type="button"
               onClick={async () => {

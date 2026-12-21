@@ -113,7 +113,7 @@ export function Inbox({ items }: { items: InboxItem[] }) {
                 {TYPE_LABEL[n.type] ? t(TYPE_LABEL[n.type]) : t("Notifikasyon")}
               </span>
             </div>
-            <p className={`mt-2 whitespace-pre-line break-words text-sm ${isNew ? "text-zinc-200" : "text-zinc-400"}`}>{n.body}</p>
+            <p className={`mt-2 select-text whitespace-pre-line break-words text-sm ${isNew ? "text-zinc-200" : "text-zinc-400"}`}>{n.body}</p>
             <div className="mt-3 flex flex-wrap items-center gap-4 text-xs">
               <span className={isNew ? "font-semibold text-citron-300" : "text-zinc-500"}>{timeAgo(n.createdAt, t, lang)}</span>
               {n.link && (

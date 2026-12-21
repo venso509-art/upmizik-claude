@@ -79,7 +79,7 @@ export function MemberShareCard({ code, origin, changesLeft }: { code: string; o
         </div>
       ) : (
         <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-[#0E0E0E] px-4 py-3.5 ring-1 ring-white/5">
-          <span className="truncate text-2xl font-black tracking-wider text-[#FFD700]">{code}</span>
+          <span className="select-text truncate text-2xl font-black tracking-wider text-[#FFD700]">{code}</span>
           <button
             type="button"
             onClick={() => void copy(code, "code")}

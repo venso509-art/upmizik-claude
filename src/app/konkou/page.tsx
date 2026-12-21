@@ -314,7 +314,7 @@ export default async function ContestPage() {
       {contest.description && (
         <section className="mt-10 rounded-3xl border border-white/10 bg-white/[0.03] p-6 text-zinc-300">
           <h2 className="font-black text-white">{tr("Sou konkou a")}</h2>
-          <p className="mt-2 whitespace-pre-line">{contest.description}</p>
+          <p className="mt-2 select-text whitespace-pre-line">{contest.description}</p>
         </section>
       )}
     </div>

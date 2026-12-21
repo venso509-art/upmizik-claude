@@ -141,7 +141,7 @@ export default async function ContestTeamPage({ params }: Props) {
       {t.description && (
         <section className="mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-6">
           <h2 className="font-black text-white">{tr("Prezantasyon")}</h2>
-          <p className="mt-2 whitespace-pre-line text-zinc-300">{t.description}</p>
+          <p className="mt-2 select-text whitespace-pre-line text-zinc-300">{t.description}</p>
         </section>
       )}
     </div>

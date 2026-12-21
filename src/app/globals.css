@@ -31,6 +31,25 @@ body {
   /* Pa gen zoom ditou (ni double-tap, ni 2 dwèt): moun nan ka sèlman woule paj la (demann Venso) */
   touch-action: pan-x pan-y;
 }
+/* ===== Santi tankou yon app: pa seleksyone tèks lè w klike oswa peze long (demann Venso) =====
+   Sèl sa ki rete kopyab: bwat kote moun ekri yo, ak kontni ki make "select-text"
+   (bio, pòs, kòmantè, mesaj, nimewo MonCash/NatCash, kòd manm). */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none; /* pa gen meni "Kopye/Pataje" lè w peze long sou iPhone */
+  -webkit-tap-highlight-color: transparent; /* pa gen kare gri lè w tape yon bouton */
+}
+input,
+textarea,
+[contenteditable="true"],
+.select-text,
+body:has([data-admin-page]) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 /* iPhone zoume otomatikman lè w klike nan yon bwat tèks ki gen lèt pi piti pase 16px: nou anpeche sa */
 @media (max-width: 767px) {
   input,

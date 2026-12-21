@@ -477,7 +477,7 @@ export default async function ArtistPage({ params }: Props) {
                 </div>
                 <div className="min-h-[12rem] p-6 sm:p-8">
                   {artist.bio ? (
-                    <p className="max-w-2xl whitespace-pre-line break-words text-[15px] leading-relaxed text-zinc-200">{artist.bio}</p>
+                    <p className="max-w-2xl select-text whitespace-pre-line break-words text-[15px] leading-relaxed text-zinc-200">{artist.bio}</p>
                   ) : (
                     <Empty isOwner={isOwner} text={t("{name} poko rakonte istwa l.", { name })} cta={t("Ekri bio w")} href="/pwofil#bio" />
                   )}
@@ -491,14 +491,14 @@ export default async function ArtistPage({ params }: Props) {
           <aside className="space-y-4">
             <SideCard title={t("Atis ki enspire m")}>
               {artist.influences ? (
-                <p className="whitespace-pre-line break-words text-sm text-zinc-300">{artist.influences}</p>
+                <p className="select-text whitespace-pre-line break-words text-sm text-zinc-300">{artist.influences}</p>
               ) : (
                 <Empty isOwner={isOwner} text={t("Toujou ap chèche enspirasyon.")} cta={t("Di ki atis ki enspire w")} href="/pwofil#mizik" />
               )}
             </SideCard>
             <SideCard title={t("Vizyon mwen")}>
               {artist.vision ? (
-                <p className="whitespace-pre-line break-words text-sm text-zinc-300">{artist.vision}</p>
+                <p className="select-text whitespace-pre-line break-words text-sm text-zinc-300">{artist.vision}</p>
               ) : (
                 <Empty isOwner={isOwner} text="Vizyon an ap prepare nan estidyo a." cta={t("Pataje vizyon w")} href="/pwofil#mizik" />
               )}
