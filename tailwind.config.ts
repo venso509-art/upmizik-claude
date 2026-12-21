@@ -281,6 +281,11 @@ const config: Config = {
         },
         // Pwofil atis: liy jòn nan trase poukont li, epi ikòn yo parèt youn apre lòt
         // Rapò admin: ba yo grandi soti agoch
+        // Ba grafik 30 jou a ki leve soti nan liy mitan an (dashboard atis)
+        "wave-in": {
+          "0%": { transform: "scaleY(0.06)" },
+          "100%": { transform: "none" },
+        },
         "bar-grow": {
           "0%": { transform: "scaleX(0)" },
           "100%": { transform: "none" },
@@ -350,6 +355,7 @@ const config: Config = {
         "menu-drop": "menu-drop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both",
         "page-in": "page-in 0.22s cubic-bezier(0.2, 0, 0, 1) backwards",
         "menu-item": "menu-item 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards",
+        "wave-in": "wave-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards",
         "bar-grow": "bar-grow 1s cubic-bezier(0.22, 1, 0.36, 1) backwards",
         "orbit-draw": "orbit-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) backwards",
         "orbit-pop": "orbit-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards",
