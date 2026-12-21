@@ -1929,4 +1929,6 @@ export const FR: Record<string, string> = {
   "Tout estatistik yo": "Toutes les statistiques",
   "Pwochen nivo: {name}": "Niveau suivant : {name}",
   "Ankò {n} ekout pou w rive « {name} ».": "Encore {n} écoutes pour atteindre « {name} ».",
+  "Ekout ak tan": "Écoutes et durée",
+  "Streams ak revni": "Streams et revenus",
 };
