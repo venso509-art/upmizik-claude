@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useState } from "react";
 import { requestPayout } from "@/app/dashboard/finans/actions";
 import { DONATION_METHODS, formatHTG, type DonationMethod } from "@/lib/donations";
 import { MIN_PAYOUT_HTG } from "@/lib/finance";
@@ -18,7 +17,7 @@ export function PayoutForm({
   defaultPhone?: string | null;
 }) {
   const { t } = useT();
-  const [state, formAction] = useFormState(requestPayout, undefined);
+  const [state, formAction] = useActionState(requestPayout, undefined);
   const [method, setMethod] = useState<DonationMethod>("moncash");
   const [amount, setAmount] = useState("");
 

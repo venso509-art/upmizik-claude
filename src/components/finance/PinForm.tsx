@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useState } from "react";
 import { setWithdrawalPin } from "@/app/dashboard/finans/actions";
 import { Field, FormMessage, SubmitButton, inputClass } from "@/components/auth/ui";
 import { useT } from "@/components/LangProvider";
@@ -27,7 +26,7 @@ function PinInput({ name, placeholder }: { name: string; placeholder: string }) 
 // Kreye oswa chanje PIN retrè a (4 a 6 chif)
 export function PinForm({ hasPin }: { hasPin: boolean }) {
   const { t } = useT();
-  const [state, formAction] = useFormState(setWithdrawalPin, undefined);
+  const [state, formAction] = useActionState(setWithdrawalPin, undefined);
   const [open, setOpen] = useState(!hasPin);
 
   if (hasPin && !open) {

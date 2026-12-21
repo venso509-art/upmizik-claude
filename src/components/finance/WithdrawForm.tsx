@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useState } from "react";
 import { requestWithdrawal } from "@/app/dashboard/finans/actions";
 import { DONATION_METHODS, type DonationMethod } from "@/lib/donations";
 import { formatMicroUSD, microToUsdInput, parseUsdToMicro } from "@/lib/money";
@@ -19,7 +18,7 @@ export function WithdrawForm({
   defaultPhone?: string | null;
 }) {
   const { t } = useT();
-  const [state, formAction] = useFormState(requestWithdrawal, undefined);
+  const [state, formAction] = useActionState(requestWithdrawal, undefined);
   const [method, setMethod] = useState<DonationMethod>("moncash");
   const [amount, setAmount] = useState("");
 

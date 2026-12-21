@@ -3,8 +3,6 @@
 import { tk } from "@/lib/i18n/core";
 import Link from "next/link";
 import { useState } from "react";
-import { useFormState } from "react-dom";
-import { signup } from "@/app/auth/actions";
 import { LocationSelect } from "@/components/LocationSelect";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { passwordProblem } from "@/lib/password";
@@ -20,7 +18,6 @@ const pinClass = `${inputClass} tracking-[0.5em]`;
 
 export function SignupForm({ quotes, initialPlan = "listener", referral = "" }: { quotes: Record<string, PlanQuote>; initialPlan?: SignupPlan; referral?: string }) {
   const { t } = useT();
-  const [state, formAction] = useFormState(signup, undefined);
   const [plan, setPlan] = useState<SignupPlan>(initialPlan);
   const role = plan === "listener" ? "listener" : "artist";
   const isArtist = role === "artist";
@@ -45,9 +42,6 @@ export function SignupForm({ quotes, initialPlan = "listener", referral = "" }: 
     setArtistInfo(fd);
   }
 
-  // Apre enskripsyon reyisi, montre sèlman mesaj "tcheke imèl ou"
-  if (state?.message) return <FormMessage message={state.message} />;
-
   return (
     <>
       <form
@@ -56,14 +50,17 @@ export function SignupForm({ quotes, initialPlan = "listener", referral = "" }: 
           const pwProblem = passwordProblem(String(fd.get("password") ?? ""));
           if (pwProblem) return setLocalError(pwProblem);
           setLocalError(undefined);
-          return isArtist ? continueAsArtist(fd) : formAction(fd);
+          continueAsArtist(fd);
         }}
         className="space-y-5"
       >
         <SignupPlanPicker quotes={quotes} value={plan} onChange={setPlan} />
-        {/* Google: kont koutè touswit; yon atis fini rès enfòmasyon yo ak peman an sou /vin-atis */}
+        {/* Google: kont koutè touswit; yon atis fini rès enfòmasyon yo ak peman an sou /vin-atis.
+            Koutè yo kreye kont ak Google SÈLMAN (baz done a refize nouvo kont imèl koutè). */}
         <GoogleButton next={googleNext} />
-        <OrDivider />
+        {isArtist && <OrDivider />}
+        {isArtist && (
+        <>
         <input type="hidden" name="role" value={role} />
         {isArtist && <input type="hidden" name="plan_code" value={plan} />}
 
@@ -121,8 +118,10 @@ export function SignupForm({ quotes, initialPlan = "listener", referral = "" }: 
           </div>
         )}
 
-        <FormMessage error={localError ?? state?.error} />
-        <SubmitButton>{isArtist ? t("Kontinye →") : t("Kreye kont mwen")}</SubmitButton>
+        <FormMessage error={localError} />
+        <SubmitButton>{t("Kontinye →")}</SubmitButton>
+        </>
+        )}
 
         <p className="text-center text-xs text-zinc-500">
           {t("Lè w kreye yon kont, ou dakò ak")}{" "}
