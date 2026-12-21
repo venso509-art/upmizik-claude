@@ -1977,4 +1977,5 @@ export const FR: Record<string, string> = {
   "{name} nan konkou mwa sa a ak « {title} »": "{name} participe au concours ce mois-ci avec « {title} »",
   "nan Artist Contest la": "dans l'Artist Contest",
   "Sipòte atis yo chak mwa": "Soutenez les artistes chaque mois",
+  "Chante a pa disponib kounye a": "Morceau indisponible pour le moment",
 };

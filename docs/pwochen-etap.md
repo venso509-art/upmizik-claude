@@ -34,7 +34,8 @@ Plan konplè a: [tiktok-share-plan.md](tiktok-share-plan.md).
 - [x] Etap 1 (baz done) ak etap 2 (kare nan dashboard la).
 - [x] Etap 3 (paj piblik /artist-contest + bouton Sipòte + meni).
 - [x] Etap 4 (admin: mak sou don yo + /admin/artist-contest).
-- [ ] Etap 5: tès final ak revizyon sekirite, anvan 1 janvye 2027.
+- [x] Etap 5: revizyon kòd ak sekirite (migration 044).
+- [ ] **1 janvye 2027:** tès an dirèk (kont atis tès antre, yon zanmi voye $5, admin valide, gade klasman an).
 
 ## 2. Lajan ak peman
 

@@ -85,7 +85,7 @@ export default async function ArtistContestPage({ searchParams }: { searchParams
   });
   const rows = demo
     ? [demoRow(1, "Melodi Lakay", "Lanmou Lakay", 125, true), demoRow(2, "Ti Jo Rasin", "Dèyè Mòn", 65), demoRow(3, "Kenny Konpa", "Bèl Ti Chante", 20)]
-    : ((rowsRaw ?? []) as Row[]).filter((r) => r.song_id);
+    : ((rowsRaw ?? []) as Row[]);
   const prevWinners = ((prevRaw ?? []) as Row[]).filter((r) => Number(r.total_usd) >= 50);
 
   // Atis ki nan lyen an parèt an premye
@@ -143,7 +143,7 @@ export default async function ArtistContestPage({ searchParams }: { searchParams
                 </Link>
               )}
             </div>
-            {support(focus, true)}
+            {focus.song_id && support(focus, true)}
           </div>
           <p className="mt-4 text-2xl font-bold text-white tabular-nums">
             {usd(focus.total_usd)} <span className="text-base font-normal text-zinc-500">/ $100</span>
@@ -192,14 +192,18 @@ export default async function ArtistContestPage({ searchParams }: { searchParams
                       </Link>
                       <span className="shrink-0 font-semibold text-white tabular-nums">{usd(r.total_usd)}</span>
                     </div>
-                    <Link href={`/chante/${r.song_id}`} className="block truncate text-sm text-zinc-500 hover:text-zinc-300">
-                      {r.song_title}
-                    </Link>
+                    {r.song_id ? (
+                      <Link href={`/chante/${r.song_id}`} className="block truncate text-sm text-zinc-500 hover:text-zinc-300">
+                        {r.song_title}
+                      </Link>
+                    ) : (
+                      <span className="block text-sm text-zinc-600">{t("Chante a pa disponib kounye a")}</span>
+                    )}
                     <div className="mt-2">
                       <Bar total={Number(r.total_usd)} />
                     </div>
                   </div>
-                  {support(r)}
+                  {r.song_id && support(r)}
                 </li>
               ))}
             </ol>
