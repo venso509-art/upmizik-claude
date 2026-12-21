@@ -1923,4 +1923,10 @@ export const FR: Record<string, string> = {
   "Poko gen moun ki vini pa lyen ou yo. Klike sou Pataje bò kote yon chante, kopye lyen TikTok, Instagram oswa WhatsApp la, epi mete l nan pòs ou yo.": "Personne n'est encore venu par vos liens. Cliquez sur Partager à côté d'un morceau, copiez le lien TikTok, Instagram ou WhatsApp, puis ajoutez-le à vos publications.",
   "{v} vizit · {p} ekout · {s} stream": "{v} visites · {p} écoutes · {s} streams",
   "Vizit": "Visites",
+  "Mizik mwen yo": "Mes morceaux",
+  "Pataje, modifye": "Partager, modifier",
+  "{n} % konpare ak 15 jou anvan yo": "{n} % par rapport aux 15 jours précédents",
+  "Tout estatistik yo": "Toutes les statistiques",
+  "Pwochen nivo: {name}": "Niveau suivant : {name}",
+  "Ankò {n} ekout pou w rive « {name} ».": "Encore {n} écoutes pour atteindre « {name} ».",
 };

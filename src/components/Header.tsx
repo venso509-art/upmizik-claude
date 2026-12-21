@@ -69,7 +69,10 @@ export async function Header() {
     isArtist
       ? { href: "/dashboard/plan", label: t("Plan mwen"), icon: "star" as const, hint: t("Starter, Pro, badj") }
       : { href: "/plan", label: t("Plan ak pri"), icon: "star" as const, hint: t("Koutè, Starter, Pro") },
-    { href: "/telechaje", label: t("Mizik offline"), icon: "download" as const, hint: t("San entènèt") },
+    // Artists get their own songs here; listeners keep the offline library
+    isArtist
+      ? { href: "/dashboard#chante", label: t("Mizik mwen yo"), icon: "music" as const, hint: t("Pataje, modifye") }
+      : { href: "/telechaje", label: t("Mizik offline"), icon: "download" as const, hint: t("San entènèt") },
     { href: "/sosyal", label: t("Sosyal"), icon: "chat" as const, hint: t("Nouvèl atis yo") },
     member?.status === "approved"
       ? { href: "/manm/dashboard", label: t("Espas manm"), icon: "star" as const, hint: t("Pseudo, kòb") }
@@ -99,7 +102,9 @@ export async function Header() {
         { href: "/sosyal", label: t("Sosyal"), icon: "chat", hint: t("Nouvèl atis yo") },
         ...(contestOn ? [{ href: "/konkou", label: t("Konkou Nwèl"), icon: "gift" as const, hint: t("Vote pou lekòl ou") }] : []),
         { href: "/live", label: t("Live"), icon: "live", hint: t("An dirèk kounye a"), tone: "live" },
-        { href: "/telechaje", label: t("Mizik offline"), icon: "download", hint: t("San entènèt") },
+        isArtist
+          ? { href: "/dashboard#chante", label: t("Mizik mwen yo"), icon: "music", hint: t("Pataje, modifye") }
+          : { href: "/telechaje", label: t("Mizik offline"), icon: "download", hint: t("San entènèt") },
         { href: "/plan", label: t("Plan ak pri"), icon: "star", hint: t("Koutè, Starter, Pro") },
       ],
     },

@@ -17,6 +17,12 @@ Plan konplè a: [tiktok-share-plan.md](tiktok-share-plan.md).
       "Kote moun k ap koute w yo soti" nan estatistik dashboard la.
 - [ ] Faz 6: bouton **"Voye l sou TikTok"**: videyo a ale nan bwat TikTok atis la.
   - [ ] **Ou menm:** kreye app la sou developers.tiktok.com (etap yo nan seksyon 11 plan an).
+    - [x] Òganizasyon UpMizik ak app "UpMizik" (kalite "Autre") kreye, Music, deskripsyon, lyen kondisyon/konfidansyalite, Web.
+    - [ ] **Rete:** verifye domèn upmizik.com. Ajoute record TXT TikTok la nan Hostinger
+          (Type `TXT`, Name `@`, Content `tiktok-developers-site-verification=…`), peze Add Record,
+          answit di Claude "tcheke TXT". Sou 2026-12-21, record la pa t ankò sou DNS Hostinger la.
+    - [ ] Answit: Login Kit (redirect `https://www.upmizik.com/api/tiktok/callback`), Content Posting API,
+          scopes `user.info.basic` + `video.upload`, Sandbox, kle yo nan Coolify.
   - [ ] **Ou menm:** mete `TIKTOK_CLIENT_KEY` ak `TIKTOK_CLIENT_SECRET` nan Coolify (sit la). Pa voye yo nan chat la.
   - [ ] Teste nan Sandbox, answit voye app la bay TikTok pou yo egzamine l (videyo demo).
   - "Direct Post" rete fèmen jiskaske w di wi.
