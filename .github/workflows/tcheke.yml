@@ -1,0 +1,76 @@
+# Gadyen otomatik UpMizik.
+# 1. "kod": chak push/PR, tcheke TypeScript, lint, tradiksyon yo ak build la.
+# 2. "sit-la": tcheke sit an dirèk la (chif ekout, non, aksan) apre chak push,
+#    chak maten, oswa lè w peze "Run workflow".
+name: Tcheke
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 11 * * *" # chak jou, 6-7 è nan maten lè Ayiti
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tcheke-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  kod:
+    name: Kòd la (tsc, lint, tradiksyon, build)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: TypeScript
+        run: npx tsc --noEmit -p .
+      - name: Lint
+        run: npx eslint src
+      - name: Tradiksyon (tout tèks gen vèsyon franse)
+        run: node scripts/i18n-check.mjs
+      - name: Build
+        run: npm run build
+        env:
+          # Valè pou build la sèlman (pa gen okenn sekrè isit la)
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+          NEXT_TELEMETRY_DISABLED: 1
+
+  sit-la:
+    name: Sit an dirèk la (chif, non, aksan)
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Varyab yo la?
+        id: vars
+        run: |
+          if [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] || [ -z "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::warning::Ajoute varyab NEXT_PUBLIC_SUPABASE_URL ak NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY nan GitHub (Settings > Secrets and variables > Actions > Variables)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Tann Coolify fin deplwaye
+        if: steps.vars.outputs.ok == 'true' && github.event_name == 'push'
+        run: sleep 480
+      - name: Tcheke konsistans
+        if: steps.vars.outputs.ok == 'true'
+        run: node scripts/tcheke-konsistans.mjs

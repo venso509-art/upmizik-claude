@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Track } from "@/components/player/PlayerProvider";
 import { SONG_SELECT, toTrack, type SongRow } from "@/lib/songs";
 
+// plays = chif "ekout" piblik la (tout koute yo). Klasman an li menm sèvi ak moun inik + stream.
 export type TopEntry = { position: number; track: Track; plays: number };
 
 // Top 3 admin nan chwazi a. Si li vid, nou pran 3 mizik ki pi koute yo otomatikman.
@@ -17,7 +18,7 @@ export async function getTop3(supabase: SupabaseClient): Promise<{ entries: TopE
   if (chosen.length > 0) {
     return {
       auto: false,
-      entries: chosen.map((r) => ({ position: r.position, track: toTrack(supabase, r.song), plays: r.song.play_count })),
+      entries: chosen.map((r) => ({ position: r.position, track: toTrack(supabase, r.song), plays: Number(r.song.listen_count) })),
     };
   }
 
@@ -25,7 +26,7 @@ export async function getTop3(supabase: SupabaseClient): Promise<{ entries: TopE
   const ranked = await rankedSongs(supabase, [], 3);
   return {
     auto: true,
-    entries: ranked.map((r, i) => ({ position: i + 1, track: r.track, plays: r.total })),
+    entries: ranked.map((r, i) => ({ position: i + 1, track: r.track, plays: r.track.playCount ?? 0 })),
   };
 }
 

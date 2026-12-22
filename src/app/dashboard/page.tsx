@@ -120,7 +120,7 @@ export default async function DashboardPage() {
 
   const songs = rows ?? [];
   const commentCount = (s: (typeof songs)[number]) => s.comments?.[0]?.count ?? 0;
-  const totalPlays = songs.reduce((sum, s) => sum + s.play_count, 0);
+  const totalPlays = songs.reduce((sum, s) => sum + Number(s.listen_count), 0);
   const totalComments = songs.reduce((sum, s) => sum + commentCount(s), 0);
 
   const [extras, balanceRes, { data: myPosts }] = await Promise.all([
@@ -245,7 +245,7 @@ export default async function DashboardPage() {
     genre: s.genre,
     coverUrl: toTrack(supabase, s).coverUrl,
     audioUrl: toTrack(supabase, s).audioUrl,
-    plays: s.play_count,
+    plays: Number(s.listen_count),
     comments: commentCount(s),
     durationSeconds: s.duration_seconds,
     youtubeUrl: extras[s.id]?.songYoutubeUrl ?? null,
@@ -258,16 +258,16 @@ export default async function DashboardPage() {
 
   // Grafik 1: koute pa chante (top 8)
   const playsBySong: BarDatum[] = [...songs]
-    .sort((a, b) => b.play_count - a.play_count)
+    .sort((a, b) => Number(b.listen_count) - Number(a.listen_count))
     .slice(0, 8)
-    .map((s) => ({ label: s.title, value: s.play_count, detail: s.genre ?? undefined }));
+    .map((s) => ({ label: s.title, value: Number(s.listen_count), detail: s.genre ?? undefined }));
 
   // Grafik 2: chante pa jan mizik
   const byGenre = new Map<string, { count: number; plays: number }>();
   for (const s of songs) {
     const g = s.genre ?? t("San jan");
     const cur = byGenre.get(g) ?? { count: 0, plays: 0 };
-    byGenre.set(g, { count: cur.count + 1, plays: cur.plays + s.play_count });
+    byGenre.set(g, { count: cur.count + 1, plays: cur.plays + Number(s.listen_count) });
   }
   const songsByGenre: BarDatum[] = Array.from(byGenre.entries())
     .sort((a, b) => b[1].count - a[1].count)

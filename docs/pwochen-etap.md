@@ -40,12 +40,16 @@ Plan konplè a: [tiktok-share-plan.md](tiktok-share-plan.md).
 ## 2. Lajan ak peman
 
 - [ ] **MonCash API**: lè w gen kont biznis MonCash la. N ap kòmanse an "sandbox" (tès).
+  - [ ] Ou menm: louvri kont sandbox MonCash (sandbox.moncashbutton.digicelgroup.com) pou jwenn Client ID tès la (pa voye kle yo nan chat).
+  - [ ] Ou menm: papye biznis yo: non komèsyal + CIP (MCI), NIF + patant (DGI). Apre sa, kont MonCash Business live nan Digicel.
+    - Non komèsyal "UpMizik" (MCI): peye, premye demann lan te rejte pou adrès la, korije pa imèl (desanm 2026). N ap tann validasyon MCI.
+- [ ] **NatCash API**: mande Natcom yon kont machann NatCash ak aksè API (ak sandbox si genyen).
 - [x] Poukisa yon chante ki gen 12 stream pa parèt nan lajan an (2026-12-21): "stream" ki sou paj chante a
       se yon kontè piblik (nenpòt moun, 5 segonn). Lajan an soti sèlman nan "stream peye" yo (30 s, moun konekte…).
 - [x] Paj chante a: "ekout" = tout koute, "stream" = sèlman koute 30 s pa moun konekte (migrasyon 040).
       Top 10 ak nivo atis yo pa chanje.
 - [x] Estatistik: tablo pa chante (ekout, stream, vizitè, mwens 30 s, ou menm, tan an tout, mwayèn).
-- [ ] Paj atis la ak paj albòm yo toujou montre ansyen chif "ekout" la (moun inik): mete yo menm jan ak paj chante a?
+- [x] Menm chif "ekout" toupatou (tout koute yo, kolòn songs.listen_count, migrasyon 047). Top 10 ak nivo yo toujou sèvi ak moun inik yo.
 - [ ] Ankouraje moun koute yo konekte: pi fò koute yo soti nan vizitè ki pa konekte, e sa pa peye.
 
 ## 3. Imèl

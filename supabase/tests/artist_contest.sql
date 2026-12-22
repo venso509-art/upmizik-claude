@@ -19,8 +19,10 @@ $$;
 create function pg_temp.mk_user(p_email text, p_artist boolean default false) returns uuid language plpgsql as $$
 declare v uuid := gen_random_uuid();
 begin
-  insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, raw_user_meta_data, created_at, updated_at)
+  -- Koutè yo kreye ak Google (migration 045: kont imèl koutè refize)
+  insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
   values (v, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', p_email, now(),
+          case when p_artist then '{"provider":"email","providers":["email"]}'::jsonb else '{"provider":"google","providers":["google"]}'::jsonb end,
           jsonb_build_object('display_name', split_part(p_email, '@', 1), 'role', case when p_artist then 'artist' else 'listener' end),
           now(), now());
   if p_artist then

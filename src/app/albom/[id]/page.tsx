@@ -77,8 +77,8 @@ export default async function ReleasePage(props: Props) {
   const { release, artist, songs, tracks, sale, songSales, userId, owned } = data;
   const label = RELEASE_LABELS[release.kind];
   const cover = tracks.find((t) => t.coverUrl)?.coverUrl ?? null;
-  const plays = Object.fromEntries(songs.map((s) => [s.id, s.play_count]));
-  const totalPlays = songs.reduce((t, s) => t + s.play_count, 0);
+  const plays = Object.fromEntries(songs.map((s) => [s.id, Number(s.listen_count)]));
+  const totalPlays = songs.reduce((t, s) => t + Number(s.listen_count), 0);
   const totalSeconds = songs.reduce((t, s) => t + (s.duration_seconds ?? 0), 0);
 
   return (
