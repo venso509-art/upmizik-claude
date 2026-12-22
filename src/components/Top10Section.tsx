@@ -58,8 +58,8 @@ export function Top10Section({ entries }: { entries: Top10Entry[] }) {
                   {e.track.artistVerified && <VerifiedBadge />}
                 </p>
               </div>
-              <p className="shrink-0 text-right text-xs tabular-nums text-zinc-400" title={`${e.plays.toLocaleString("fr-HT")} ekout + ${e.streams.toLocaleString("fr-HT")} stream`}>
-                {formatPlays(e.total)}
+              <p className="shrink-0 text-right text-xs tabular-nums text-zinc-400" title={`${(e.track.playCount ?? 0).toLocaleString("fr-HT")} ekout`}>
+                {formatPlays(e.track.playCount ?? 0)}
               </p>
               <SongMenu song={{ id: e.track.id, title: e.track.title, artistId: e.track.artistId, artistName: e.track.artistName }} className="-mr-1 shrink-0" />
             </li>

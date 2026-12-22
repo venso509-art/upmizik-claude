@@ -182,16 +182,16 @@ export default async function ArtistPage(props: Props) {
 
   const songs = rows ?? [];
   const tracks = songs.map((s) => toTrack(supabase, s));
-  const plays = Object.fromEntries(songs.map((s) => [s.id, s.play_count]));
+  const plays = Object.fromEntries(songs.map((s) => [s.id, Number(s.listen_count)]));
   const isOwnerView = user?.id === artist.id;
   // 🧺 Chante an vant: bouton Achte akote yo (pa pou atis la li menm)
   const saleMap = await loadSaleMap(supabase, songs.map((s) => s.id), isOwnerView ? null : user?.id ?? null);
   // Sou pwòp pwofil li, atis la wè yon etikèt « an vant » (li pa ka achte pwòp mizik li)
   const sales = isOwnerView ? Object.fromEntries(Object.entries(saleMap).map(([k, v]) => [k, { ...v, mine: true }])) : saleMap;
-  const totalPlays = songs.reduce((sum, s) => sum + s.play_count, 0);
+  const totalPlays = songs.reduce((sum, s) => sum + Number(s.listen_count), 0);
   // POPILÈ: 5 chante ki pi koute yo
   const popular = [...songs]
-    .sort((a, b) => b.play_count - a.play_count)
+    .sort((a, b) => Number(b.listen_count) - Number(a.listen_count))
     .slice(0, 5)
     .map((s) => tracks.find((t) => t.id === s.id)!)
     .filter(Boolean);

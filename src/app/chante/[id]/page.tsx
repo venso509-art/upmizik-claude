@@ -80,7 +80,7 @@ export default async function SongPage(props: Props) {
     supabase.rpc("song_public_counts", { p_song_ids: [song.id] }),
   ]);
   const count = (Array.isArray(counts) ? counts[0] : null) as { listens: number; streams: number } | null;
-  const listens = count ? Number(count.listens) : song.play_count;
+  const listens = count ? Number(count.listens) : Number(song.listen_count ?? 0);
   const streams = count ? Number(count.streams) : 0;
   type SaleRel = { id: string; title: string; sale_price: number | null; sell_tracks: boolean };
   const sale = saleRow as { sale_price: number | null; release: SaleRel | SaleRel[] | null } | null;

@@ -5,7 +5,7 @@ import type { Track } from "@/components/player/PlayerProvider";
 // "!songs_artist_id_fkey" di Supabase pran pwofil ATIS la, pa moun ki like chante a
 // (tablo song_likes la kreye yon dezyèm chemen ant songs ak profiles).
 export const SONG_SELECT =
-  "id, title, genre, artist_id, audio_path, cover_path, duration_seconds, play_count, profiles!songs_artist_id_fkey(display_name, is_verified)";
+  "id, title, genre, artist_id, audio_path, cover_path, duration_seconds, play_count, listen_count, profiles!songs_artist_id_fkey(display_name, is_verified)";
 
 type ArtistRef = { display_name: string; is_verified?: boolean };
 
@@ -17,7 +17,8 @@ export type SongRow = {
   audio_path: string;
   cover_path: string | null;
   duration_seconds: number | null;
-  play_count: number;
+  play_count: number; // moun inik (Top 10, nivo)
+  listen_count: number; // tout koute yo: chif piblik "ekout" la
   profiles: ArtistRef | ArtistRef[] | null;
 };
 
@@ -34,7 +35,7 @@ export function toTrack(supabase: SupabaseClient, s: SongRow): Track {
     coverUrl: s.cover_path ? supabase.storage.from("covers").getPublicUrl(s.cover_path).data.publicUrl : null,
     audioUrl: supabase.storage.from("audio").getPublicUrl(s.audio_path).data.publicUrl,
     durationSeconds: s.duration_seconds,
-    playCount: s.play_count,
+    playCount: Number(s.listen_count ?? 0),
   };
 }
 
