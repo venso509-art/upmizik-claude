@@ -2011,4 +2011,13 @@ export const FR: Record<string, string> = {
   "Yon kont admin pa ka efase isit la.": "Un compte administrateur ne peut pas être supprimé ici.",
   "Ou gen yon retrè k ap tann. Tann li fini anvan w efase kont ou.": "Vous avez un retrait en attente. Attendez qu'il soit terminé avant de supprimer votre compte.",
   "Kont lan pa jwenn.": "Compte introuvable.",
+  "Jou": "Jours",
+  "Èdtan": "Heures",
+  "Minit": "Minutes",
+  "Segonn": "Secondes",
+  "Konkou mwa sa a fini nan": "Le concours de ce mois se termine dans",
+  "Dènye jou: {date}, a minwi (lè Ayiti)": "Dernier jour : {date}, à minuit (heure d'Haïti)",
+  "Konkou a kòmanse nan": "Le concours commence dans",
+  "Kòmansman: {date}, a minwi (lè Ayiti)": "Début : {date}, à minuit (heure d'Haïti)",
+  "Prepare w pou premye konkou a.": "Préparez-vous pour le premier concours.",
 };
