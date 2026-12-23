@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { ContestTimer } from "@/components/contest/ContestTimer";
 import { ContestCard, type ContestCardData } from "@/components/contest/ContestCard";
 import { SONG_SELECT, toTrack, type SongRow } from "@/lib/songs";
 import { VerifiedCorner } from "@/components/VerifiedCorner";
@@ -49,6 +50,14 @@ function Avatar({ row, size = "h-12 w-12" }: { row: Row; size?: string }) {
       <VerifiedCorner show={row.is_verified} />
     </span>
   );
+}
+
+// Minwi (00:00) lè Ayiti pou yon dat "YYYY-MM-DD", an UTC (Ayiti: UTC-5, oswa UTC-4 an ete)
+function haitiMidnight(iso: string): Date {
+  const [y, m, d] = iso.split("-").map(Number);
+  const guess = Date.UTC(y, m - 1, d, 5);
+  const h = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Port-au-Prince", hour: "numeric", hourCycle: "h23" }).format(guess));
+  return new Date(guess - h * 3600000);
 }
 
 export default async function ArtistContestPage(props: { searchParams: Promise<{ atis?: string; demo?: string }> }) {
@@ -116,8 +125,30 @@ export default async function ArtistContestPage(props: { searchParams: Promise<{
   // Jou ki rete, lè Ayiti
   const todayHt = new Date().toLocaleDateString("en-CA", { timeZone: "America/Port-au-Prince" });
   const [ty, tm, td] = todayHt.split("-").map(Number);
-  const daysLeft = new Date(Date.UTC(ty, tm, 0)).getUTCDate() - td + 1;
   const daysToStart = Math.max(0, Math.round((Date.parse(`${startMonth}T00:00:00Z`) - Date.UTC(ty, tm - 1, td)) / 86400000));
+  // Kronomèt: jiska fen mwa a (pandan konkou a) oswa jiska premye jou a (anvan)
+  const fmtDay = (d: Date) => d.toLocaleDateString("fr-HT", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Port-au-Prince" });
+  const timer = started && month
+    ? (() => {
+        const y = Number(month.slice(0, 4));
+        const m = Number(month.slice(5, 7));
+        const next = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
+        const lastDay = new Date(Date.UTC(y, m, 0));
+        return {
+          until: haitiMidnight(next).toISOString(),
+          periodDays: lastDay.getUTCDate(),
+          label: t("Konkou mwa sa a fini nan"),
+          endsText: t("Dènye jou: {date}, a minwi (lè Ayiti)", { date: lastDay.toLocaleDateString("fr-HT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) }),
+        };
+      })()
+    : !started
+      ? {
+          until: haitiMidnight(startMonth).toISOString(),
+          periodDays: Math.max(1, daysToStart),
+          label: t("Konkou a kòmanse nan"),
+          endsText: t("Kòmansman: {date}, a minwi (lè Ayiti)", { date: fmtDay(haitiMidnight(startMonth)) }),
+        }
+      : null;
   const monthName = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("fr-HT", { month: "long", year: "numeric" });
 
   return (
@@ -125,12 +156,11 @@ export default async function ArtistContestPage(props: { searchParams: Promise<{
       <header>
         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Artist Contest</h1>
         <p className="mt-2 text-zinc-400">
-          {started
-            ? daysLeft === 1
-              ? t("{month}: dènye jou a jodi a", { month: monthName(month!) })
-              : t("{month}: {n} jou ki rete", { month: monthName(month!), n: daysLeft })
+          {started && month
+            ? monthName(month)
             : t("Ap kòmanse {date}", { date: new Date(`${startMonth}T12:00:00Z`).toLocaleDateString("fr-HT", { day: "numeric", month: "long", year: "numeric" }) })}
         </p>
+        {timer && <ContestTimer {...timer} />}
         <p className="mt-4 max-w-prose text-zinc-300">
           {t("Chak mwa, atis yo antre ak yon chante epi fanatik yo sipòte yo. Lè yon atis rive $50, chante l la jwenn 2 jou Boost. Lè l rive $100, li jwenn 90 % sou tout lajan konkou a ak 7 jou Boost.")}
         </p>
@@ -139,7 +169,7 @@ export default async function ArtistContestPage(props: { searchParams: Promise<{
       {!started ? (
         <section className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6">
           <p className="text-lg font-semibold text-white">
-            {daysToStart === 1 ? t("Premye konkou a kòmanse demen.") : t("Premye konkou a kòmanse nan {n} jou.", { n: daysToStart })}
+            {t("Prepare w pou premye konkou a.")}
           </p>
           <p className="mt-2 text-sm text-zinc-400">{t("Ou se atis? Antre nan konkou a depi nan dashboard ou, premye jou mwa a.")}</p>
           <Link href="/dashboard#konkou" className="mt-4 inline-block text-sm font-semibold text-citron-300 underline-offset-4 hover:underline">
