@@ -239,6 +239,14 @@ export default async function DashboardPage() {
   const genreCount = new Map<string, number>();
   for (const s of songs) if (s.genre) genreCount.set(s.genre, (genreCount.get(s.genre) ?? 0) + 1);
   const mainGenre = Array.from(genreCount.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  // 3 nivo ekout pou chak chante (vid si migration 20270101000048 poko kouri)
+  const { data: levelRows } = await supabase.rpc("my_song_listen_levels");
+  const levels = new Map(
+    ((levelRows ?? []) as { song_id: string; short_listens: number; streams: number }[]).map((r) => [
+      r.song_id,
+      { short: Number(r.short_listens), streams: Number(r.streams) },
+    ]),
+  );
   const managed: ManagedSong[] = songs.map((s) => ({
     id: s.id,
     title: s.title,
@@ -246,6 +254,8 @@ export default async function DashboardPage() {
     coverUrl: toTrack(supabase, s).coverUrl,
     audioUrl: toTrack(supabase, s).audioUrl,
     plays: Number(s.listen_count),
+    shortListens: levels.get(s.id)?.short ?? null,
+    streams: levels.get(s.id)?.streams ?? null,
     comments: commentCount(s),
     durationSeconds: s.duration_seconds,
     youtubeUrl: extras[s.id]?.songYoutubeUrl ?? null,
