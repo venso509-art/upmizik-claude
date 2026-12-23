@@ -59,7 +59,7 @@ const HT: LegalDoc = {
     {
       title: "Dwa ou",
       body: [
-        `Ou ka mande nou wè, korije oswa efase enfòmasyon ou yo, oswa fèmen kont ou. Ekri nou sou ${CONTACT_EMAIL}. Ou ka chanje non w, foto w ak enfòmasyon pwofil ou nenpòt ki lè sou sit la.`,
+        `Ou ka mande nou wè, korije oswa efase enfòmasyon ou yo, oswa fèmen kont ou. Ekri nou sou ${CONTACT_EMAIL}. Ou ka efase kont ou poukont ou sou paj upmizik.com/efase-kont. Ou ka chanje non w, foto w ak enfòmasyon pwofil ou nenpòt ki lè sou sit la.`,
       ],
     },
     {
@@ -135,7 +135,7 @@ const FR: LegalDoc = {
     {
       title: "Vos droits",
       body: [
-        `Vous pouvez demander à consulter, corriger ou supprimer vos informations, ou fermer votre compte. Écrivez-nous à ${CONTACT_EMAIL}. Vous pouvez modifier votre nom, votre photo et votre profil à tout moment sur le site.`,
+        `Vous pouvez demander à consulter, corriger ou supprimer vos informations, ou fermer votre compte. Écrivez-nous à ${CONTACT_EMAIL}. Vous pouvez supprimer vous-même votre compte sur la page upmizik.com/efase-kont. Vous pouvez modifier votre nom, votre photo et votre profil à tout moment sur le site.`,
       ],
     },
     {
