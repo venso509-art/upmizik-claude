@@ -97,6 +97,11 @@ export default async function ProfilePage() {
       <ProfileForm
         profile={{ ...profile, banner_url: banner?.banner_url ?? null, tiktok_url: banner?.tiktok_url ?? null, whatsapp_url: banner?.whatsapp_url ?? null }}
       />
+      <div className="mt-12 border-t border-zinc-800 pt-6 text-center">
+        <Link href="/efase-kont" className="text-sm text-zinc-500 underline hover:text-red-300">
+          {t("Efase kont mwen")}
+        </Link>
+      </div>
     </div>
   );
 }
