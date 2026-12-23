@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ContestTimer } from "@/components/contest/ContestTimer";
+import { ContestInviteButton } from "@/components/contest/ContestInviteButton";
 import { ContestCard, type ContestCardData } from "@/components/contest/ContestCard";
 import { SONG_SELECT, toTrack, type SongRow } from "@/lib/songs";
 import { VerifiedCorner } from "@/components/VerifiedCorner";
@@ -60,7 +61,7 @@ function haitiMidnight(iso: string): Date {
   return new Date(guess - h * 3600000);
 }
 
-export default async function ArtistContestPage(props: { searchParams: Promise<{ atis?: string; demo?: string }> }) {
+export default async function ArtistContestPage(props: { searchParams: Promise<{ atis?: string; demo?: string; envit?: string }> }) {
   const searchParams = await props.searchParams;
   const t = await getT();
   const supabase = await createClient();
@@ -69,6 +70,12 @@ export default async function ArtistContestPage(props: { searchParams: Promise<{
     supabase.rpc("contest_start_month"),
   ]);
   const month = typeof monthRaw === "string" ? monthRaw.slice(0, 10) : null;
+  // Moun k ap gade a: atis deja? (bwat "Kreye kont atis mwen" la pa parèt pou atis yo)
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: me } = user
+    ? await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle<{ role: string }>()
+    : { data: null };
+  const isArtist = me?.role === "artist";
   const startMonth = typeof startRaw === "string" ? startRaw.slice(0, 10) : "2027-01-01";
   // ?demo=1 (devlopman sèlman, ENABLE_DEV_PAGES=1): done egzanp pou wè paj la anvan konkou a kòmanse
   const demo = process.env.ENABLE_DEV_PAGES === "1" && searchParams.demo === "1";
@@ -154,15 +161,43 @@ export default async function ArtistContestPage(props: { searchParams: Promise<{
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <header>
-        <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Artist Contest</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Artist Contest</h1>
+          <ContestInviteButton startDate={started ? null : fmtDay(haitiMidnight(startMonth))} />
+        </div>
         <p className="mt-2 text-zinc-400">
           {started && month
             ? monthName(month)
             : t("Ap kòmanse {date}", { date: new Date(`${startMonth}T12:00:00Z`).toLocaleDateString("fr-HT", { day: "numeric", month: "long", year: "numeric" }) })}
         </p>
         {timer && <ContestTimer {...timer} />}
+        {!isArtist && (
+          <div
+            className={`mt-4 flex flex-col gap-3 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between ${
+              searchParams.envit === "atis" ? "border-[#FFD700]/60 bg-[#FFD700]/10" : "border-zinc-800 bg-zinc-900/40"
+            }`}
+          >
+            <div>
+              <p className="font-semibold text-white">{t("Atis, konkou sa a se pou ou")}</p>
+              <p className="mt-1 text-sm text-zinc-300">
+                {started
+                  ? t("Kreye kont atis ou, epi antre nan konkou mwa sa a depi nan dashboard ou.")
+                  : t("Kreye kont atis ou kounye a. Ekip la ap valide l, epi w ap pare pou premye jou konkou a.")}
+              </p>
+            </div>
+            {user ? (
+              <Link href="/vin-atis" className="shrink-0 rounded-full bg-[#FFD700] px-5 py-2.5 text-center text-sm font-semibold text-zinc-950 hover:bg-[#ffe033]">
+                {t("Vin atis sou UpMizik")}
+              </Link>
+            ) : (
+              <Link href="/enskri?wol=atis" className="shrink-0 rounded-full bg-[#FFD700] px-5 py-2.5 text-center text-sm font-semibold text-zinc-950 hover:bg-[#ffe033]">
+                {t("Kreye kont atis mwen")}
+              </Link>
+            )}
+          </div>
+        )}
         <p className="mt-4 max-w-prose text-zinc-300">
-          {t("Chak mwa, atis yo antre ak yon chante epi fanatik yo sipòte yo. Lè yon atis rive $50, chante l la jwenn 2 jou Boost. Lè l rive $100, li jwenn 90 % sou tout lajan konkou a ak 7 jou Boost.")}
+          {t("Chak mwa, atis yo antre gratis ak yon chante, epi se fanatik yo ki sipòte yo ak don. Rive $50: chante a jwenn 2 jou Boost. Rive $100: 7 jou Boost, epi atis la kenbe 90 % sou don konkou li yo olye 85 %.")}
         </p>
       </header>
 
