@@ -12,12 +12,17 @@ import { useT } from "@/components/LangProvider";
 import { getProArtists } from "@/lib/proPromotion";
 
 // Notifikasyon boost pou VIZITÈ (pa konekte): anlè sit la, menm stil ak notifikasyon like/kòmantè yo.
-// Plizyè boost an menm tan: chak boost gen pwòp notifikasyon li, youn apre lòt, a 1, 4, 7, 10, 15 minit
-// (apre sa, chak 5 minit). Chak èdtan lòd la melanje o aza, konsa chak atis gen menm chans pou l pase an premye.
+// Notifikasyon yo parèt youn apre lòt, a 1, 4, 7, 10, 15 minit (apre sa, chak 5 minit).
+// Lòd la: 1) atis/mizik an PWOMOSYON (Boost peye) toujou an premye, yo toujou rive jwenn vizitè a;
+// 2) apre sa, atis Pro yo ak atis o aza (DISCOVERY_COUNT) melanje. Chak vizitè gen pwòp melanj pa l
+// (o aza vre), epi atis o aza ki te parèt nan dènye vizit yo pa tounen touswit (RECENT_KEY).
 // Plan 24 è pou yon mizik: notifikasyon "kado" 🎁 — moun nan peze l, anvlòp la louvri, epi l ale sou mizik la.
 // Chak boost parèt yon sèl fwa pa sesyon (menm si moun nan chanje paj); pa sou paj live / koneksyon yo.
 const START_KEY = "upmizik-visit-start";
 const SHOWN_KEY = "upmizik-boost-shown";
+const RECENT_KEY = "upmizik-discover-recent"; // dènye atis o aza yo (localStorage), pou varye
+const DISCOVERY_COUNT = 3; // atis o aza pa vizit
+const RECENT_MAX = 12;
 const SKIP = ["/live", "/konekte", "/enskri", "/admin", "/auth"];
 const SLOTS_MIN = [1, 4, 7, 10, 15];
 const slotMinutes = (i: number) => (i < SLOTS_MIN.length ? SLOTS_MIN[i] : 15 + 5 * (i - SLOTS_MIN.length + 1));
@@ -37,22 +42,29 @@ const SONG_LINES = [
 ];
 const ARTIST_LINES = [tk("Yon talan k ap monte. Dekouvri l!"), tk("Pwochen gwo atis ayisyen an"), tk("Sipòte talan lakay"), tk("Mizik li ap fè w vibre")];
 
-// Melanj ki chanje chak èdtan (menm lòd pou tout moun pandan èdtan an, yon lòt lòd èdtan apre a)
-function hourShuffle(items: Pick[]) {
-  const sorted = [...items].sort((a, b) => keyOf(a).localeCompare(keyOf(b)));
-  let seed = Math.floor(Date.now() / 3_600_000) >>> 0;
-  const rand = () => {
-    seed = (seed + 0x6d2b79f5) >>> 0;
-    let t = seed;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
-  };
-  for (let i = sorted.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [sorted[i], sorted[j]] = [sorted[j], sorted[i]];
+// Melanj o aza vre (chak vizitè, chak vizit: yon lòd diferan)
+function shuffle<T>(items: T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
   }
-  return sorted;
+  return out;
+}
+
+function readRecent(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]") as string[];
+  } catch {
+    return [];
+  }
+}
+
+function rememberRecent(id: string) {
+  try {
+    const next = [id, ...readRecent().filter((x) => x !== id)].slice(0, RECENT_MAX);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {}
 }
 
 function readShown(): Set<string> {
@@ -136,8 +148,27 @@ export function BoostPopup() {
           ? { kind: "song" as const, track: toTrack(supabase, song), gift: false }
           : { kind: "artist" as const, id: a.id, name: a.display_name, avatarUrl: a.avatar_url };
       });
-      // Maksimòm 5 atis Pro pa vizit, pou vizitè yo pa resevwa twòp notifikasyon
-      setQueue([...hourShuffle(options), ...hourShuffle(proOptions).slice(0, 5)]);
+      // Atis o aza (tout atis apwouve ki gen omwen yon chante), pa sa ki deja nan lis la,
+      // epi pa sa ki te parèt nan dènye vizit yo (si gen ase lòt atis)
+      const taken = new Set([...takenArtists, ...pros.map((a) => a.id)]);
+      const { data: pool } = await supabase
+        .from("profiles")
+        .select("id, display_name, avatar_url, songs!songs_artist_id_fkey!inner(id)")
+        .eq("role", "artist")
+        .eq("status", "approved")
+        .is("archived_at", null)
+        .is("songs.archived_at", null)
+        .limit(1, { referencedTable: "songs" })
+        .limit(300);
+      if (cancelled) return;
+      const recent = new Set(readRecent());
+      const candidates = ((pool ?? []) as { id: string; display_name: string; avatar_url: string | null }[]).filter((a) => !taken.has(a.id));
+      const fresh = candidates.filter((a) => !recent.has(a.id));
+      const discovery: Pick[] = shuffle(fresh.length >= DISCOVERY_COUNT ? fresh : candidates)
+        .slice(0, DISCOVERY_COUNT)
+        .map((a) => ({ kind: "artist" as const, id: a.id, name: a.display_name, avatarUrl: a.avatar_url }));
+      // Pwomosyon an premye (toujou); apre sa maksimòm 5 atis Pro + atis o aza yo, melanje
+      setQueue([...shuffle(options), ...shuffle([...shuffle(proOptions).slice(0, 5), ...discovery])]);
     })();
     return () => {
       cancelled = true;
@@ -159,6 +190,7 @@ export function BoostPopup() {
       const chosen = queue[i];
       const hour = Math.floor(Date.now() / 3_600_000);
       setPick(chosen);
+      if (chosen.kind === "artist") rememberRecent(chosen.id);
       setLine(chosen.kind === "song" ? SONG_LINES[(i + hour) % SONG_LINES.length] : ARTIST_LINES[(i + hour) % ARTIST_LINES.length]);
       setOpening(false);
       setVisible(true);
