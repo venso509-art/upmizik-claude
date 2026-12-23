@@ -1982,4 +1982,8 @@ export const FR: Record<string, string> = {
   "Contest": "Concours",
   "Enskri kòm Koutè gratis ak kont Google ou pou w ka like, pataje epi kòmante.": "Inscrivez-vous gratuitement comme auditeur avec votre compte Google pour aimer, partager et commenter.",
   "Pa gen modpas pou sonje. Mizik la ap kontinye jwe apre.": "Aucun mot de passe à retenir. La musique continue de jouer après.",
+  "ekout reyèl": "écoutes réelles",
+  "ekout kout": "écoutes courtes",
+  "streams": "streams",
+  "Reyèl: 5 segonn oswa plis (se chif sa a sit la montre). Kout: mwens pase 5 segonn. Streams: 30 segonn oswa plis.": "Réelles : 5 secondes ou plus (c'est ce chiffre que le site affiche). Courtes : moins de 5 secondes. Streams : 30 secondes ou plus.",
 };

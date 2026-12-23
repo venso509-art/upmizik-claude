@@ -27,7 +27,9 @@ export type ManagedSong = {
   genre: string | null;
   coverUrl: string | null;
   audioUrl?: string;
-  plays: number;
+  plays: number; // ekout reyèl (5 s+, apre kontwòl yo): menm chif ak sit la
+  shortListens?: number | null; // ekout kout (< 5 s)
+  streams?: number | null; // streams (30 s+)
   comments: number;
   durationSeconds: number | null;
   youtubeUrl: string | null;
@@ -269,6 +271,13 @@ export function SongManager({ songs, artistId, artistName = "", pro = false }: {
                 {s.genre ?? t("San jan")} · {formatDuration(s.durationSeconds)} ·{" "}
                 {new Date(s.createdAt).toLocaleDateString("fr-HT", { day: "numeric", month: "short", year: "numeric" })}
               </p>
+              {s.streams != null && (
+                <p className="truncate text-xs text-zinc-400" title={t("Reyèl: 5 segonn oswa plis (se chif sa a sit la montre). Kout: mwens pase 5 segonn. Streams: 30 segonn oswa plis.")}>
+                  <span className="text-white tabular-nums">{s.plays.toLocaleString("fr-HT")}</span> {t("ekout reyèl")} ·{" "}
+                  <span className="tabular-nums">{(s.shortListens ?? 0).toLocaleString("fr-HT")}</span> {t("ekout kout")} ·{" "}
+                  <span className="tabular-nums">{s.streams.toLocaleString("fr-HT")}</span> {t("streams")}
+                </p>
+              )}
             </div>
             <div className="hidden w-16 text-right sm:block">
               <p className="font-semibold tabular-nums text-white">{s.plays.toLocaleString("fr-HT")}</p>
