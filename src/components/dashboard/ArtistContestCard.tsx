@@ -156,7 +156,7 @@ export function ArtistContestCard(p: Props) {
             {[
               [t("$5 rive $49"), t("85 % pou ou, jan sa ye nòmalman")],
               [t("$50 rive $99"), t("85 % + 2 jou Boost sou chante a")],
-              [t("$100 oswa plis"), t("90 % sou tout lajan konkou a + 7 jou Boost")],
+              [t("$100 oswa plis"), t("7 jou Boost + ou kenbe 90 % sou don konkou ou yo (olye 85 %)")],
             ].map(([k, v]) => (
               <div key={k} className="bg-zinc-900 p-4">
                 <dt className="font-semibold text-white tabular-nums">{k}</dt>
@@ -244,7 +244,7 @@ export function ArtistContestCard(p: Props) {
 
           <p className="text-sm text-zinc-400">
             {total >= GOAL_2
-              ? t("Ou rive $100! Ou ap jwenn 90 % sou tout lajan konkou a ak 7 jou Boost lè mwa a fini.")
+              ? t("Ou rive $100! Lè mwa a fini, ou ap jwenn 7 jou Boost, epi ou ap kenbe 90 % sou don konkou ou yo olye 85 %.")
               : total >= GOAL_1
                 ? t("Ou rive $50! Ankò {amount} pou w rive $100.", { amount: usd(GOAL_2 - total) })
                 : t("Ankò {amount} pou w rive $50.", { amount: usd(GOAL_1 - total) })}
