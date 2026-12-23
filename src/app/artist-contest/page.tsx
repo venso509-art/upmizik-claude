@@ -161,15 +161,15 @@ export default async function ArtistContestPage(props: { searchParams: Promise<{
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <header>
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Artist Contest</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Artist Contest</h1>
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <p className="text-zinc-400">
+            {started && month
+              ? monthName(month)
+              : t("Ap kòmanse {date}", { date: new Date(`${startMonth}T12:00:00Z`).toLocaleDateString("fr-HT", { day: "numeric", month: "long", year: "numeric" }) })}
+          </p>
           <ContestInviteButton startDate={started ? null : fmtDay(haitiMidnight(startMonth))} />
         </div>
-        <p className="mt-2 text-zinc-400">
-          {started && month
-            ? monthName(month)
-            : t("Ap kòmanse {date}", { date: new Date(`${startMonth}T12:00:00Z`).toLocaleDateString("fr-HT", { day: "numeric", month: "long", year: "numeric" }) })}
-        </p>
         {timer && <ContestTimer {...timer} />}
         {!isArtist && (
           <div
