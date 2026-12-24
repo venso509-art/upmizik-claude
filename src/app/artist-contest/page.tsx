@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ContestTimer } from "@/components/contest/ContestTimer";
 import { ContestInviteButton } from "@/components/contest/ContestInviteButton";
+import { ContestReserve, type ReserveMode } from "@/components/contest/ContestReserve";
 import { ContestCard, type ContestCardData } from "@/components/contest/ContestCard";
 import { SONG_SELECT, toTrack, type SongRow } from "@/lib/songs";
 import { VerifiedCorner } from "@/components/VerifiedCorner";
@@ -73,9 +74,21 @@ export default async function ArtistContestPage(props: { searchParams: Promise<{
   // Moun k ap gade a: atis deja? (bwat "Kreye kont atis mwen" la pa parèt pou atis yo)
   const { data: { user } } = await supabase.auth.getUser();
   const { data: me } = user
-    ? await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle<{ role: string }>()
+    ? await supabase.from("profiles").select("role, status").eq("id", user.id).maybeSingle<{ role: string; status: string }>()
     : { data: null };
   const isArtist = me?.role === "artist";
+  const reserveMode: ReserveMode = !user ? "guest" : isArtist ? (me?.status === "approved" ? "artist" : "pendingArtist") : "listener";
+
+  // Reservation for the next contest (button "Rezève plas" / "Raple m")
+  const [{ data: countRows }, { data: myResRows }, { data: mySongs }] = await Promise.all([
+    supabase.rpc("contest_reservation_counts"),
+    user ? supabase.rpc("my_contest_reservation") : Promise.resolve({ data: null }),
+    reserveMode === "artist" && user
+      ? supabase.from("songs").select("id, title").eq("artist_id", user.id).is("archived_at", null).order("created_at", { ascending: false }).limit(200)
+      : Promise.resolve({ data: null }),
+  ]);
+  const resCount = ((countRows ?? []) as { month: string; artists: number; others: number }[])[0];
+  const myRes = ((myResRows ?? []) as { song_id: string | null; song_title: string | null }[])[0];
   const startMonth = typeof startRaw === "string" ? startRaw.slice(0, 10) : "2027-01-01";
   // ?demo=1 (devlopman sèlman, ENABLE_DEV_PAGES=1): done egzanp pou wè paj la anvan konkou a kòmanse
   const demo = process.env.ENABLE_DEV_PAGES === "1" && searchParams.demo === "1";
@@ -171,6 +184,15 @@ export default async function ArtistContestPage(props: { searchParams: Promise<{
           <ContestInviteButton startDate={started ? null : fmtDay(haitiMidnight(startMonth))} />
         </div>
         {timer && <ContestTimer {...timer} />}
+        {resCount && (
+          <ContestReserve
+            mode={reserveMode}
+            monthLabel={new Date(`${resCount.month.slice(0, 10)}T12:00:00Z`).toLocaleDateString("fr-HT", { month: "long", year: "numeric" })}
+            songs={((mySongs ?? []) as { id: string; title: string }[])}
+            reserved={myRes ? { songId: myRes.song_title ? myRes.song_id : null, songTitle: myRes.song_title } : null}
+            artistCount={Number(resCount.artists)}
+          />
+        )}
         {!isArtist && (
           <div
             className={`mt-4 flex flex-col gap-3 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between ${
@@ -206,7 +228,7 @@ export default async function ArtistContestPage(props: { searchParams: Promise<{
           <p className="text-lg font-semibold text-white">
             {t("Prepare w pou premye konkou a.")}
           </p>
-          <p className="mt-2 text-sm text-zinc-400">{t("Ou se atis? Antre nan konkou a depi nan dashboard ou, premye jou mwa a.")}</p>
+          <p className="mt-2 text-sm text-zinc-400">{t("Ou se atis? Rezève plas ou anlè a: chante w ap antre otomatikman premye jou mwa a.")}</p>
           <Link href="/dashboard#konkou" className="mt-4 inline-block text-sm font-semibold text-citron-300 underline-offset-4 hover:underline">
             {t("Ale nan dashboard mwen")}
           </Link>

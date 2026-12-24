@@ -6,6 +6,23 @@ import { translateNotification } from "./notifications.ts";
 const fr = (s: string) => translateNotification(s, "fr");
 
 const CASES: [string, string][] = [
+  ["Artist Contest la kòmanse demen", "L'Artist Contest commence demain"],
+  [
+    "Plas ou rezève ak « Lakay ». N ap antre l pou ou otomatikman a minwi (lè Ayiti).",
+    "Votre place est réservée avec « Lakay ». Nous l'inscrirons automatiquement à minuit (heure d'Haïti).",
+  ],
+  [
+    "Konkou a lanse a minwi (lè Ayiti). Vin sipòte atis ou renmen yo.",
+    "Le concours est lancé à minuit (heure d'Haïti). Venez soutenir vos artistes préférés.",
+  ],
+  [
+    "« Lakay » antre nan konkou a. Pataje lyen ou pou fanatik ou yo ka sipòte w.",
+    "« Lakay » participe au concours. Partagez votre lien pour que vos fans vous soutiennent.",
+  ],
+  [
+    "Vin sipòte atis ou renmen yo. Ou se atis? Vin atis sou UpMizik pou w antre nan pwochen konkou a.",
+    "Venez soutenir vos artistes préférés. Vous êtes artiste ? Devenez artiste sur UpMizik pour participer au prochain concours.",
+  ],
   ["🎉 Kont atis ou apwouve!", "🎉 Votre compte artiste est approuvé !"],
   ["💝 Ou resevwa yon don!", "💝 Vous avez reçu un don !"],
   [

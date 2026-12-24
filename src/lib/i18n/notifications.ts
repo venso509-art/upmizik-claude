@@ -194,6 +194,25 @@ const RULES: Rule[] = [
   [/(.+?) \(manm ekip UpMizik\) voye w tuto sa a pou ede w byen sèvi ak sit la\. Peze « Wè detay » pou w swiv etap yo youn pa youn\./g,
     (_, w) => `${who(w)} (membre de l'équipe UpMizik) vous envoie ce tutoriel pour bien utiliser le site. Appuyez sur « Voir le détail » pour suivre les étapes une à une.`],
 
+  // ---- contest reservations (migration 051) ----
+  [/Artist Contest la kòmanse demen/g, "L'Artist Contest commence demain"],
+  [/Artist Contest la lanse!/g, "L'Artist Contest est lancé !"],
+  [/Plas ou rezève ak « (.+?) »\. N ap antre l pou ou otomatikman a minwi \(lè Ayiti\)\./g,
+    (_, x) => `Votre place est réservée avec « ${x} ». Nous l'inscrirons automatiquement à minuit (heure d'Haïti).`],
+  [/Konkou a lanse a minwi \(lè Ayiti\)\. /g, "Le concours est lancé à minuit (heure d'Haïti). "],
+  [/Chwazi chante w pou w pare\./g, "Choisissez votre chanson pour être prêt."],
+  [/Kont atis ou poko valide: lè ekip la valide l, w ap ka antre\./g, "Votre compte artiste n'est pas encore validé : vous pourrez participer dès que l'équipe l'aura validé."],
+  [/Kont atis ou poko valide\. Lè ekip la valide l, w ap ka antre depi nan dashboard ou\./g,
+    "Votre compte artiste n'est pas encore validé. Dès que l'équipe l'aura validé, vous pourrez participer depuis votre tableau de bord."],
+  [/« (.+?) » antre nan konkou a\. Pataje lyen ou pou fanatik ou yo ka sipòte w\./g,
+    (_, x) => `« ${x} » participe au concours. Partagez votre lien pour que vos fans vous soutiennent.`],
+  [/Nou pa t ka antre chante ou te rezève a: (.+?)\. Chwazi yon chante nan dashboard ou\./g,
+    (_, r) => `Nous n'avons pas pu inscrire la chanson réservée : ${r}. Choisissez une chanson dans votre tableau de bord.`],
+  [/Antre ak yon chante depi nan dashboard ou\./g, "Participez avec une chanson depuis votre tableau de bord."],
+  [/Vin sipòte atis ou renmen yo\./g, "Venez soutenir vos artistes préférés."],
+  [/Ou se atis\? Vin atis sou UpMizik pou w antre nan pwochen konkou a\./g,
+    "Vous êtes artiste ? Devenez artiste sur UpMizik pour participer au prochain concours."],
+
   // ---- shared bits (last) ----
   [/^Rezon: /g, "Raison : "],
   [/\. Rezon: /g, ". Raison : "],
