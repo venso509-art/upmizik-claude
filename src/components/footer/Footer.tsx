@@ -170,6 +170,9 @@ export async function Footer() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <LangSwitcher />
+            <Link href="/ed" className="text-xs text-zinc-400 transition hover:text-white">
+              {t("Èd")}
+            </Link>
             <Link href="/konfidansyalite" className="text-xs text-zinc-400 transition hover:text-white">
               {t("Konfidansyalite")}
             </Link>
