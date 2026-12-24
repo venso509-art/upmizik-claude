@@ -45,6 +45,15 @@ export default async function AdminArtistContestPage(props: { searchParams: Prom
     supabase.from("artist_contest_entries").select("month").order("month", { ascending: false }).limit(500),
   ]);
   const current = typeof curRaw === "string" ? curRaw.slice(0, 10) : null;
+
+  // Rezèvasyon pou pwochen konkou a (bouton "Rezève plas" / "Raple m")
+  const { data: resRaw } = await supabase.rpc("admin_contest_reservations");
+  const reservations = ((resRaw ?? []) as {
+    month: string; user_id: string; display_name: string | null; role: string; status: string;
+    song_id: string | null; song_title: string | null; created_at: string; result: string | null; fail_reason: string | null;
+  }[]);
+  const resArtists = reservations.filter((r) => r.role === "artist");
+  const resOthers = reservations.length - resArtists.length;
   const start = typeof startRaw === "string" ? startRaw.slice(0, 10) : "2027-01-01";
   const months = Array.from(new Set([...(current ? [current] : []), ...((monthRows ?? []) as { month: string }[]).map((m) => m.month.slice(0, 10))])).sort().reverse();
   const month = searchParams.mwa && months.includes(searchParams.mwa) ? searchParams.mwa : (months[0] ?? current ?? start);
@@ -96,6 +105,34 @@ export default async function AdminArtistContestPage(props: { searchParams: Prom
         </Link>{" "}
         (yo gen mak &laquo; Artist Contest &raquo;).
       </p>
+
+      {/* Rezèvasyon yo */}
+      <section aria-labelledby="rezevasyon" className="mt-8 rounded-xl border border-zinc-800 p-5">
+        <h2 id="rezevasyon" className="text-lg font-bold text-white">Rezèvasyon</h2>
+        <p className="mt-1 text-sm text-zinc-400">
+          {resArtists.length} atis ({resArtists.filter((r) => r.song_id).length} ak yon chante) · {resOthers} lòt moun.
+          Chante yo antre otomatikman a minwi premye jou mwa a; tout moun resevwa yon rapèl 24 è anvan.
+        </p>
+        {reservations.length > 0 && (
+          <ul className="mt-4 divide-y divide-zinc-800 text-sm">
+            {reservations.map((r) => (
+              <li key={`${r.month}-${r.user_id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                <Link href={`/atis/${r.user_id}`} className="font-medium text-white hover:underline">{r.display_name ?? "?"}</Link>
+                <span className="text-zinc-500">
+                  {r.role === "artist" ? (r.status === "approved" ? "atis" : "atis poko valide") : "koutè"} · {monthName(r.month.slice(0, 10))}
+                </span>
+                <span className="text-zinc-300">{r.song_title ? `« ${r.song_title} »` : "rapèl sèlman"}</span>
+                {r.result && (
+                  <span className={r.result === "failed" ? "text-red-300" : "text-zinc-400"}>
+                    {r.result === "entered" ? "antre" : r.result === "failed" ? `pa antre: ${r.fail_reason ?? ""}` : "notifye"}
+                  </span>
+                )}
+                <span className="ml-auto text-xs text-zinc-500">{dateTime(r.created_at)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {/* Chwazi mwa a */}
       <nav aria-label="Mwa yo" className="mt-6 flex flex-wrap gap-2">
