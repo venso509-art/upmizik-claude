@@ -30,6 +30,7 @@ import { getT } from "@/lib/i18n/server";
 import { getLang } from "@/lib/i18n/server";
 import { locale } from "@/lib/i18n/core";
 import { CoverImage } from "@/components/CoverImage";
+import { loadReels } from "@/lib/reels";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -206,6 +207,7 @@ export default async function ArtistPage(props: Props) {
   const isOwner = user?.id === artist.id;
   const [statusMap, liveMap] = await Promise.all([liveStatusIds(supabase, [artist.id]), liveNowMap(supabase)]);
   const statusIds = statusMap[artist.id] ?? [];
+  const reels = await loadReels(supabase, { userId: user?.id ?? null, artistId: artist.id, limit: 12 });
   const liveId = liveMap[artist.id];
   // Pwochen live atis la anonse (si dat la poko pase); erè = migration poko kouri
   const [{ data: nextLive }, { data: boostRow }, { data: followerCount }, { data: myFollow }] = await Promise.all([
@@ -489,6 +491,32 @@ export default async function ArtistPage(props: Props) {
                         <span className="mt-2 block truncate font-semibold text-white">{r.title}</span>
                         <span className="block text-xs text-zinc-500">
                           {RELEASE_LABELS[r.kind].label} · {r.year} · {t("{n} chante", { n: r.count })}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {/* REELS: videyo kout atis la */}
+            {reels.length > 0 && (
+              <section>
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 className="text-2xl font-bold tracking-tight text-white">{t("Reels")}</h2>
+                  <Link href={`/reels?atis=${artist.id}`} className="text-sm font-medium text-zinc-400 hover:text-white">
+                    {t("Wè tout")}
+                  </Link>
+                </div>
+                <ul className="mt-4 grid grid-cols-3 gap-1 sm:gap-2">
+                  {reels.map((r) => (
+                    <li key={r.id}>
+                      <Link href={`/reels?atis=${artist.id}&r=${r.id}`} className="relative block aspect-[9/16] overflow-hidden rounded-md bg-zinc-900">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={r.poster} alt={r.title} loading="lazy" className="h-full w-full object-cover" />
+                        <span className="absolute bottom-1.5 left-2 flex items-center gap-1 text-xs font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+                          <LineIcon name="heart" className="h-3.5 w-3.5" />
+                          {r.likeCount}
                         </span>
                       </Link>
                     </li>

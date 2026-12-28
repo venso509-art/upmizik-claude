@@ -41,6 +41,7 @@ export async function AdminTabs() {
           { href: "/admin/manm", label: "🤝 Manm", badge: members },
           { href: "/admin/live", label: "🎥 Jesyon Live" },
           { href: "/admin/pos", label: "🗞️ Jesyon Pòs" },
+          { href: "/admin/reels", label: "🎬 Reels siyale" },
           { href: "/admin/top3", label: "🏆 Top 3" },
           { href: "/admin/nivo", label: "🏅 Nivo" },
           { href: "/admin/pub", label: "📢 Pub" },
