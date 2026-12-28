@@ -16,6 +16,7 @@ type Row = {
   artist_id: string;
   artist_name: string;
   bunny_video_id: string;
+  cover_path: string | null;
   hidden_at: string | null;
   reports: number;
   last_report: string;
@@ -43,12 +44,14 @@ export default async function AdminReelsPage() {
       <ul className="mt-6 space-y-3">
         {rows.map((r) => {
           const urls = reelUrls(r.bunny_video_id);
+          // What fans see: the artist's chosen cover, else Bunny's frame
+          const poster = r.cover_path ? supabase.storage.from("covers").getPublicUrl(r.cover_path).data.publicUrl : urls?.poster;
           return (
             <li key={r.reel_id} className="flex gap-4 rounded-xl bg-zinc-900 p-4">
               <a href={urls?.hls ?? "#"} target="_blank" rel="noreferrer" className="block h-28 w-16 shrink-0 overflow-hidden rounded-md bg-zinc-800">
-                {urls && (
+                {poster && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={urls.poster} alt="" className="h-full w-full object-cover" />
+                  <img src={poster} alt="" className="h-full w-full object-cover" />
                 )}
               </a>
               <div className="min-w-0 flex-1">
