@@ -46,6 +46,18 @@ function TrophyIcon({ active }: { active: boolean }) {
   );
 }
 
+// Reels: yon ekran videyo vètikal ak yon bouton jwe
+function ReelsIcon({ active }: { active: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinejoin="round" aria-hidden>
+      <rect x="5" y="2.5" width="14" height="19" rx="3" fill={active ? "currentColor" : "none"} />
+      <path d="M10.2 9.2v5.6L14.8 12l-4.6-2.8Z" fill={active ? "#09090b" : "currentColor"} stroke={active ? "#09090b" : "currentColor"} strokeWidth={1.4} />
+    </svg>
+  );
+}
+
+const REELS = { href: "/reels", label: tk("Reels"), Icon: ReelsIcon, match: (p: string) => p.startsWith("/reels") };
+
 // Artist Contest pran plas Sosyal (Sosyal toujou nan meni ☰ a pou koutè ak vizitè yo)
 const CONTEST = { href: "/artist-contest", label: tk("Contest"), Icon: TrophyIcon, match: (p: string) => p.startsWith("/artist-contest") };
 const NWEL = { href: "/konkou", label: tk("Nwèl"), Icon: TreeIcon, match: (p: string) => p.startsWith("/konkou") };
@@ -60,14 +72,14 @@ const ITEMS = [
 export function BottomNav({ contest = false }: { contest?: boolean }) {
   const { t } = useT();
   const pathname = usePathname();
-  const items = [...ITEMS, contest ? NWEL : CONTEST];
+  const items = [...ITEMS, REELS, contest ? NWEL : CONTEST];
 
   return (
     <nav
       aria-label={t("Navigasyon prensipal")}
       className="fixed inset-x-0 bottom-0 z-50 transform-gpu border-t border-zinc-800/80 bg-zinc-950 pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className="mx-auto grid h-16 max-w-md grid-cols-3">
+      <ul className="mx-auto grid h-16 max-w-md grid-cols-4">
         {items.map(({ href, label, Icon, match }) => {
           const active = match(pathname);
           return (

@@ -89,6 +89,7 @@ export async function Header() {
     { href: "/artist-contest", label: "Artist Contest", icon: "trophy", hint: t("Sipòte atis yo chak mwa") },
     { href: "/", label: t("Akèy"), icon: "home", hint: t("Nouvo mizik") },
     { href: "/atis", label: t("Atis"), icon: "mic", hint: t("Tout atis yo") },
+    { href: "/reels", label: t("Reels"), icon: "play", hint: t("Videyo kout atis yo") },
     { href: "/sosyal", label: t("Sosyal"), icon: "chat", hint: t("Nouvèl atis yo") },
     { href: "/live", label: t("Live yo"), icon: "live", hint: t("An dirèk kounye a"), tone: "live" },
     { href: "/plan", label: t("Plan ak pri"), icon: "star", hint: t("Koutè, Starter, Pro") },
@@ -104,6 +105,7 @@ export async function Header() {
         { href: "/", label: t("Akèy"), icon: "home", hint: t("Nouvo mizik") },
         { href: "/artist-contest", label: "Artist Contest", icon: "trophy", hint: t("Sipòte atis yo chak mwa") },
         { href: "/atis", label: t("Atis"), icon: "mic", hint: t("Tout atis yo") },
+        { href: "/reels", label: t("Reels"), icon: "play", hint: t("Videyo kout atis yo") },
         isArtist ? { href: "/dashboard/streams", label: t("Stream"), icon: "headphones", hint: t("Streams ak revni") } : { href: "/sosyal", label: t("Sosyal"), icon: "chat", hint: t("Nouvèl atis yo") },
         ...(contestOn ? [{ href: "/konkou", label: t("Konkou Nwèl"), icon: "gift" as const, hint: t("Vote pou lekòl ou") }] : []),
         isArtist
