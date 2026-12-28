@@ -198,6 +198,10 @@ export function ArtistCockpit(p: Props) {
           {I.live}
           {p.pro ? t("Fè yon live") : t("Live (Pro)")}
         </Link>
+        <Link href="/reels/nouvo" className={ghost}>
+          {I.plus}
+          {p.pro ? t("Pibliye yon Reel") : t("Reels (Pro)")}
+        </Link>
         <button
           type="button"
           onClick={async () => {

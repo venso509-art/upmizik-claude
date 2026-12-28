@@ -12,7 +12,12 @@ export type Reel = {
   likeCount: number;
   commentCount: number;
   shareCount: number;
+  viewCount: number;
+  trimStart: number | null;
+  trimEnd: number | null;
   liked: boolean;
+  following: boolean;
+  songId: string | null; // a song by this artist, for "Listen on UpMizik"
   artistId: string;
   artistName: string;
   artistAvatar: string | null;
@@ -30,13 +35,17 @@ type Row = {
   like_count: number;
   comment_count: number;
   share_count: number;
+  view_count: number;
+  cover_path: string | null;
+  trim_start: number | string | null;
+  trim_end: number | string | null;
   artist_id: string;
   created_at: string;
-  profiles: { display_name: string; avatar_url: string | null; is_verified: boolean | null } | null;
+  profiles: { display_name: string; avatar_url: string | null; is_verified: boolean | null; featured_song_id: string | null } | null;
 };
 
 const SELECT =
-  "id, title, hashtags, bunny_video_id, width, height, like_count, comment_count, share_count, artist_id, created_at, profiles!reels_artist_id_fkey(display_name, avatar_url, is_verified)";
+  "id, title, hashtags, bunny_video_id, width, height, like_count, comment_count, share_count, view_count, cover_path, trim_start, trim_end, artist_id, created_at, profiles!reels_artist_id_fkey(display_name, avatar_url, is_verified, featured_song_id)";
 
 // Ready, visible reels, newest first. Optionally only one artist's, or only one hashtag.
 export async function loadReels(
@@ -70,15 +79,23 @@ export async function loadReels(
     rows = [...rows.filter((r) => r.id === opts.first), ...rows.filter((r) => r.id !== opts.first)];
   }
 
-  let liked = new Set<string>();
-  if (opts.userId && rows.length) {
-    const { data: mine } = await supabase
-      .from("reel_likes")
-      .select("reel_id")
-      .eq("user_id", opts.userId)
-      .in("reel_id", rows.map((r) => r.id));
-    liked = new Set((mine ?? []).map((m: { reel_id: string }) => m.reel_id));
-  }
+  const artistIds = [...new Set(rows.map((r) => r.artist_id))];
+  const [likesRes, followsRes, songsRes] = await Promise.all([
+    opts.userId && rows.length
+      ? supabase.from("reel_likes").select("reel_id").eq("user_id", opts.userId).in("reel_id", rows.map((r) => r.id))
+      : Promise.resolve({ data: [] as { reel_id: string }[] }),
+    opts.userId && artistIds.length
+      ? supabase.from("artist_follows").select("artist_id").eq("follower_id", opts.userId).in("artist_id", artistIds)
+      : Promise.resolve({ data: [] as { artist_id: string }[] }),
+    artistIds.length
+      ? supabase.from("songs").select("id, artist_id").in("artist_id", artistIds).is("archived_at", null).order("created_at", { ascending: false }).limit(200)
+      : Promise.resolve({ data: [] as { id: string; artist_id: string }[] }),
+  ]);
+  const liked = new Set(((likesRes.data ?? []) as { reel_id: string }[]).map((m) => m.reel_id));
+  const following = new Set(((followsRes.data ?? []) as { artist_id: string }[]).map((m) => m.artist_id));
+  const latestSong = new Map<string, string>();
+  for (const s of (songsRes.data ?? []) as { id: string; artist_id: string }[]) if (!latestSong.has(s.artist_id)) latestSong.set(s.artist_id, s.id);
+  const num = (v: number | string | null) => (v === null || v === undefined ? null : Number(v));
 
   return rows.flatMap((r) => {
     const urls = reelUrls(r.bunny_video_id);
@@ -89,13 +106,18 @@ export async function loadReels(
         title: r.title,
         hashtags: r.hashtags ?? [],
         hls: urls.hls,
-        poster: urls.poster,
+        poster: r.cover_path ? supabase.storage.from("covers").getPublicUrl(r.cover_path).data.publicUrl : urls.poster,
         width: r.width,
         height: r.height,
         likeCount: r.like_count,
         commentCount: r.comment_count,
         shareCount: r.share_count,
+        viewCount: r.view_count ?? 0,
+        trimStart: num(r.trim_start),
+        trimEnd: num(r.trim_end),
         liked: liked.has(r.id),
+        following: following.has(r.artist_id),
+        songId: (r.profiles?.featured_song_id && latestSong.has(r.artist_id) ? r.profiles.featured_song_id : latestSong.get(r.artist_id)) ?? null,
         artistId: r.artist_id,
         artistName: r.profiles?.display_name ?? "Atis",
         artistAvatar: r.profiles?.avatar_url ?? null,

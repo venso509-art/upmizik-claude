@@ -16,10 +16,22 @@ export async function POST(request: Request) {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return NextResponse.json({ error: "Konekte pou w mete yon reel." }, { status: 401 });
 
-  const body = (await request.json().catch(() => null)) as { title?: unknown; hashtags?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as {
+    title?: unknown;
+    hashtags?: unknown;
+    rights?: unknown;
+    coverPath?: unknown;
+    trimStart?: unknown;
+    trimEnd?: unknown;
+  } | null;
   const title = typeof body?.title === "string" ? body.title.replace(/\s+/g, " ").trim().slice(0, 150) : "";
   const hashtags = Array.isArray(body?.hashtags) ? body.hashtags.filter((h): h is string => typeof h === "string").slice(0, 10) : [];
   if (!title) return NextResponse.json({ error: "Mete yon tit." }, { status: 400 });
+  if (body?.rights !== true) return NextResponse.json({ error: "Konfime ou gen dwa sou videyo a ak mizik li." }, { status: 400 });
+  const coverPath = typeof body?.coverPath === "string" ? body.coverPath : null;
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.round(v * 10) / 10 : null);
+  const trimStart = num(body?.trimStart);
+  const trimEnd = num(body?.trimEnd);
 
   let videoId: string;
   try {
@@ -33,6 +45,10 @@ export async function POST(request: Request) {
     p_video_id: videoId,
     p_title: title,
     p_hashtags: hashtags,
+    p_rights: true,
+    p_cover_path: coverPath,
+    p_trim_start: trimStart,
+    p_trim_end: trimEnd,
   });
   if (error || !reelId) {
     await deleteBunnyVideo(cfg, videoId);

@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { shareLink } from "@/lib/share";
 import { DonateModal } from "@/components/donate/DonateModal";
 import { ReelComments } from "@/components/reels/ReelComments";
+import { useFollow } from "@/components/FollowButton";
 import type { Reel } from "@/lib/reels";
 
 type Props = {
@@ -18,6 +19,20 @@ type Props = {
   canPost: boolean; // approved artist: sees the "+" (the upload page explains Pro)
   query?: { atis?: string; tag?: string };
 };
+
+// Same device ID as the music player uses for visitor listens
+function visitorId(): string | null {
+  try {
+    let id = localStorage.getItem("upmizik-visitor");
+    if (!id || !/^[0-9a-f-]{36}$/i.test(id)) {
+      id = crypto.randomUUID();
+      localStorage.setItem("upmizik-visitor", id);
+    }
+    return id;
+  } catch {
+    return null;
+  }
+}
 
 const count = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(".0", "")}k` : String(n));
 
@@ -125,7 +140,14 @@ export function ReelsFeed({ initial, userId, isAdmin, canPost, query }: Props) {
         )}
         {reels.map((r, i) => (
           <section key={r.id} data-index={i} className="relative h-full snap-start snap-always">
-            <ReelVideo reel={r} active={i === active} preload={Math.abs(i - active) <= 1} muted={muted} onToggleMute={() => setMuted((m) => !m)} />
+            <ReelVideo
+              reel={r}
+              active={i === active}
+              load={i === active || i === active + 1}
+              muted={muted}
+              onToggleMute={() => setMuted((m) => !m)}
+              onView={(n) => patch(r.id, { viewCount: n })}
+            />
 
             {/* Text over the video */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.75),transparent)] px-4 pb-5 pt-24 pr-20">
@@ -134,6 +156,7 @@ export function ReelsFeed({ initial, userId, isAdmin, canPost, query }: Props) {
                 {r.artistVerified && <LineIcon name="check" className="ml-1 inline h-4 w-4 text-citron-400" />}
               </Link>
               <p className="mt-1 line-clamp-2 text-sm text-zinc-100">{r.title}</p>
+              <p className="mt-1 text-xs text-zinc-400">{t("{n} vi", { n: count(r.viewCount) })}</p>
               {r.hashtags.length > 0 && (
                 <p className="pointer-events-auto mt-1 flex flex-wrap gap-x-2 text-sm font-medium text-zinc-300">
                   {r.hashtags.map((h) => (
@@ -143,18 +166,30 @@ export function ReelsFeed({ initial, userId, isAdmin, canPost, query }: Props) {
                   ))}
                 </p>
               )}
+              {r.songId && (
+                <Link
+                  href={`/chante/${r.songId}`}
+                  className="pointer-events-auto mt-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/25"
+                >
+                  <LineIcon name="music" className="h-4 w-4" />
+                  {t("Koute sou UpMizik")}
+                </Link>
+              )}
             </div>
 
             {/* Actions */}
             <div className="absolute bottom-6 right-2 flex flex-col items-center gap-5 text-white">
-              <Link href={`/atis/${r.artistId}`} aria-label={r.artistName} className="block h-11 w-11 overflow-hidden rounded-full bg-zinc-800 ring-2 ring-white">
-                {r.artistAvatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={r.artistAvatar} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <span className="flex h-full items-center justify-center font-bold text-citron-400">{r.artistName.charAt(0).toUpperCase()}</span>
-                )}
-              </Link>
+              <div className="relative">
+                <Link href={`/atis/${r.artistId}`} aria-label={r.artistName} className="block h-11 w-11 overflow-hidden rounded-full bg-zinc-800 ring-2 ring-white">
+                  {r.artistAvatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={r.artistAvatar} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    <span className="flex h-full items-center justify-center font-bold text-citron-400">{r.artistName.charAt(0).toUpperCase()}</span>
+                  )}
+                </Link>
+                {userId !== r.artistId && <FollowBadge reel={r} userId={userId} onNeedLogin={() => flash(t("Konekte pou w suiv atis la."))} />}
+              </div>
               <ActionButton label={t("Like")} value={count(r.likeCount)} onClick={() => toggleLike(r)}>
                 <svg viewBox="0 0 24 24" className={`h-8 w-8 ${r.liked ? "text-red-500" : ""}`} fill={r.liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth={1.8} aria-hidden>
                   <path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z" strokeLinejoin="round" />
@@ -229,6 +264,26 @@ export function ReelsFeed({ initial, userId, isAdmin, canPost, query }: Props) {
   );
 }
 
+// Small "+" under the artist's photo, like TikTok: follow without leaving the reel
+function FollowBadge({ reel, userId, onNeedLogin }: { reel: Reel; userId: string | null; onNeedLogin: () => void }) {
+  const { t } = useT();
+  const { following, toggle, pending } = useFollow(reel.artistId, userId, reel.following, 0);
+  if (following) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => (userId ? toggle() : onNeedLogin())}
+      disabled={pending}
+      aria-label={t("Suiv {name}", { name: reel.artistName })}
+      className="absolute -bottom-2 left-1/2 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full bg-citron-400 text-zinc-950"
+    >
+      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" aria-hidden>
+        <path d="M12 6v12M6 12h12" />
+      </svg>
+    </button>
+  );
+}
+
 function ActionButton({ label, value, onClick, children }: { label: string; value?: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} className="flex flex-col items-center gap-1 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
@@ -254,11 +309,28 @@ export function Sheet({ onClose, children }: { onClose: () => void; children: Re
 }
 
 // One video: HLS (adaptive, up to 4K) through hls.js, or natively on Safari/iOS.
-function ReelVideo({ reel, active, preload, muted, onToggleMute }: { reel: Reel; active: boolean; preload: boolean; muted: boolean; onToggleMute: () => void }) {
+// Only the current and next reel are loaded; the trimmed part (trimStart → trimEnd) loops.
+function ReelVideo({
+  reel,
+  active,
+  load,
+  muted,
+  onToggleMute,
+  onView,
+}: {
+  reel: Reel;
+  active: boolean;
+  load: boolean;
+  muted: boolean;
+  onToggleMute: () => void;
+  onView: (n: number) => void;
+}) {
   const { t } = useT();
   const ref = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const [paused, setPaused] = useState(false);
+  const start = reel.trimStart ?? 0;
+  const end = reel.trimEnd;
 
   const attach = useCallback(async () => {
     const video = ref.current;
@@ -269,36 +341,67 @@ function ReelVideo({ reel, active, preload, muted, onToggleMute }: { reel: Reel;
       return;
     }
     const { default: HlsLib } = await import("hls.js");
-    if (!HlsLib.isSupported()) return;
-    const hls = new HlsLib({ capLevelToPlayerSize: true, maxBufferLength: 12 });
+    if (!HlsLib.isSupported() || video.dataset.src !== reel.hls) return;
+    const hls = new HlsLib({ capLevelToPlayerSize: true, maxBufferLength: 12, startPosition: start });
     hls.loadSource(reel.hls);
     hls.attachMedia(video);
     hlsRef.current = hls;
-  }, [reel.hls]);
+  }, [reel.hls, start]);
+
+  const detach = useCallback(() => {
+    const video = ref.current;
+    hlsRef.current?.destroy();
+    hlsRef.current = null;
+    if (video?.dataset.src) {
+      delete video.dataset.src;
+      video.removeAttribute("src");
+      video.load();
+    }
+  }, []);
 
   useEffect(() => {
-    if (preload) attach();
-  }, [preload, attach]);
+    if (load) attach();
+    else detach();
+  }, [load, attach, detach]);
 
-  useEffect(
-    () => () => {
-      hlsRef.current?.destroy();
-      hlsRef.current = null;
-    },
-    [],
-  );
+  useEffect(() => () => detach(), [detach]);
 
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
-    if (active) {
-      video.currentTime = 0;
-      video.play().catch(() => setPaused(true));
-      setPaused(false);
-    } else {
+    if (!active) {
       video.pause();
+      return;
     }
-  }, [active]);
+    video.currentTime = start;
+    video.play().catch(() => setPaused(true));
+    setPaused(false);
+
+    // A view counts after 3 seconds of watching (checked again by the database)
+    let viewId: string | null = null;
+    let cancelled = false;
+    const supabase = createClient();
+    supabase.rpc("reel_view_start", { p_reel: reel.id, p_visitor: visitorId() }).then(({ data }) => {
+      if (typeof data === "string") viewId = data;
+    });
+    const timer = window.setTimeout(async () => {
+      if (cancelled || !viewId || ref.current?.paused) return;
+      const { data } = await supabase.rpc("reel_view_confirm", { p_view: viewId });
+      if (typeof data === "number" && !cancelled) onView(data);
+    }, 3500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, reel.id]);
+
+  // Keep playback inside the trimmed part
+  const onTime = () => {
+    const video = ref.current;
+    if (!video) return;
+    if ((end && video.currentTime >= end) || video.currentTime < start - 0.5) video.currentTime = start;
+  };
 
   const togglePlay = () => {
     const video = ref.current;
@@ -322,6 +425,7 @@ function ReelVideo({ reel, active, preload, muted, onToggleMute }: { reel: Reel;
         playsInline
         preload="none"
         onClick={togglePlay}
+        onTimeUpdate={onTime}
         className="h-full w-full bg-black object-contain"
         aria-label={reel.title}
       />

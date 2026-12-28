@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/components/LangProvider";
+import { createClient } from "@/lib/supabase/client";
+import { StatusEditor } from "@/components/status/StatusEditor";
 
-const MAX_SECONDS = 60;
+const MAX_SECONDS = 180; // the uploaded file; fans see a part of 60 s max
 const MAX_BYTES = 500 * 1024 * 1024;
 
 type Upload = { endpoint: string; libraryId: string; videoId: string; expire: number; signature: string };
@@ -36,6 +38,11 @@ export function NewReelForm() {
   const [title, setTitle] = useState("");
   const [tags, setTags] = useState("");
   const [phase, setPhase] = useState<Phase>("pick");
+  const [editing, setEditing] = useState(false);
+  const [trim, setTrim] = useState<{ start: number; end: number } | null>(null);
+  const [coverAt, setCoverAt] = useState(0);
+  const [rights, setRights] = useState(false);
+  const previewRef = useRef<HTMLVideoElement>(null);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const aborter = useRef<{ abort: () => unknown } | null>(null);
@@ -53,14 +60,35 @@ export function NewReelForm() {
       const { seconds, url } = await readDuration(f);
       if (seconds > MAX_SECONDS + 0.5) {
         URL.revokeObjectURL(url);
-        return setError(t("Videyo a dire {n} segonn. Maksimòm: 60 segonn.", { n: Math.round(seconds) }));
+        return setError(t("Videyo a dire {n} segonn. Maksimòm: 3 minit (w ap chwazi 60 segonn ladan l).", { n: Math.round(seconds) }));
       }
       if (preview) URL.revokeObjectURL(preview);
       setPreview(url);
       setFile(f);
+      setTrim(seconds > 60.5 ? { start: 0, end: 60 } : null);
+      setCoverAt(0);
+      setEditing(true); // cut it right away, like a status
     } catch {
       setError(t("Nou pa rive li videyo sa a. Eseye yon lòt fichye (MP4 oswa MOV)."));
     }
+  }
+
+  // Grab the frame shown in the preview as a JPEG (max 720 px wide)
+  async function captureCover(): Promise<Blob | null> {
+    const v = previewRef.current;
+    if (!v || !v.videoWidth) return null;
+    const w = Math.min(720, v.videoWidth);
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = Math.round((v.videoHeight / v.videoWidth) * w);
+    canvas.getContext("2d")?.drawImage(v, 0, 0, canvas.width, canvas.height);
+    return new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+  }
+
+  function seekCover(sec: number) {
+    setCoverAt(sec);
+    const v = previewRef.current;
+    if (v) v.currentTime = sec;
   }
 
   async function waitReady(reelId: string) {
@@ -85,14 +113,35 @@ export function NewReelForm() {
     if (!file) return setError(t("Chwazi videyo a."));
     const name = title.replace(/\s+/g, " ").trim();
     if (!name) return setError(t("Mete yon tit."));
+    if (!rights) return setError(t("Konfime ou gen dwa sou videyo a ak mizik li."));
     setError(null);
     setPhase("uploading");
     setProgress(0);
 
+    // The preview image the artist picked, saved in their folder
+    let coverPath: string | null = null;
+    const cover = await captureCover();
+    if (cover) {
+      const supabase = createClient();
+      const { data: auth } = await supabase.auth.getUser();
+      if (auth.user) {
+        const path = `${auth.user.id}/reels/${crypto.randomUUID()}.jpg`;
+        const { error: upErr } = await supabase.storage.from("covers").upload(path, cover, { contentType: "image/jpeg" });
+        if (!upErr) coverPath = path;
+      }
+    }
+
     const res = await fetch("/api/reels", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: name, hashtags: parseTags(tags) }),
+      body: JSON.stringify({
+        title: name,
+        hashtags: parseTags(tags),
+        rights: true,
+        coverPath,
+        trimStart: trim?.start ?? null,
+        trimEnd: trim?.end ?? null,
+      }),
     }).catch(() => null);
     const d = (await res?.json().catch(() => null)) as { reelId?: string; upload?: Upload; error?: string } | null;
     if (!res?.ok || !d?.reelId || !d.upload) {
@@ -145,17 +194,72 @@ export function NewReelForm() {
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <label className="block cursor-pointer overflow-hidden rounded-xl border border-dashed border-zinc-700 bg-zinc-900 hover:border-zinc-500">
-        {preview ? (
-          <video src={preview} className="mx-auto max-h-80 w-auto" muted playsInline controls />
-        ) : (
+      {editing && file && (
+        <StatusEditor
+          file={file}
+          kind="video"
+          onlyTrim
+          onCancel={() => setEditing(false)}
+          onDone={(r) => {
+            setEditing(false);
+            const next = r.trimStart != null && r.trimEnd != null ? { start: r.trimStart, end: r.trimEnd } : null;
+            setTrim(next);
+            seekCover(next?.start ?? 0);
+          }}
+        />
+      )}
+
+      {preview ? (
+        <div className="space-y-3">
+          <video
+            ref={previewRef}
+            src={preview}
+            className="mx-auto max-h-80 w-auto rounded-xl bg-black"
+            muted
+            playsInline
+            preload="auto"
+            onLoadedData={() => seekCover(trim?.start ?? 0)}
+          />
+          <div>
+            <label htmlFor="reel-cover" className="mb-1.5 block text-sm font-medium text-zinc-300">
+              {t("Imaj aperçu")}
+            </label>
+            <input
+              id="reel-cover"
+              type="range"
+              min={trim?.start ?? 0}
+              max={trim?.end ?? previewRef.current?.duration ?? 60}
+              step={0.1}
+              value={coverAt}
+              onChange={(e) => seekCover(Number(e.target.value))}
+              className="w-full accent-citron-400"
+            />
+            <p className="mt-1 text-xs text-zinc-500">{t("Glise pou chwazi imaj moun ap wè anvan videyo a jwe.")}</p>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="text-zinc-400">
+              {trim ? t("Moso: {a} s rive {b} s", { a: trim.start.toFixed(1), b: trim.end.toFixed(1) }) : t("Tout videyo a")}
+            </span>
+            <span className="flex gap-3">
+              <button type="button" onClick={() => setEditing(true)} className="font-medium text-white underline-offset-2 hover:underline">
+                {t("Koupe videyo a")}
+              </button>
+              <label className="cursor-pointer font-medium text-zinc-400 hover:text-white">
+                {t("Chanje videyo")}
+                <input type="file" accept="video/mp4,video/quicktime,video/webm,video/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
+              </label>
+            </span>
+          </div>
+        </div>
+      ) : (
+        <label className="block cursor-pointer overflow-hidden rounded-xl border border-dashed border-zinc-700 bg-zinc-900 hover:border-zinc-500">
           <span className="flex flex-col items-center justify-center gap-1 px-4 py-12 text-center">
             <span className="font-medium text-white">{t("Chwazi videyo a")}</span>
-            <span className="text-xs text-zinc-500">{t("MP4 oswa MOV, jiska 60 segonn ak 500 MB")}</span>
+            <span className="text-xs text-zinc-500">{t("MP4 oswa MOV, jiska 3 minit ak 500 MB. W ap koupe 60 segonn.")}</span>
           </span>
-        )}
-        <input type="file" accept="video/mp4,video/quicktime,video/webm,video/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
-      </label>
+          <input type="file" accept="video/mp4,video/quicktime,video/webm,video/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
+        </label>
+      )}
 
       <div>
         <label htmlFor="reel-title" className="mb-1.5 block text-sm font-medium text-zinc-300">
@@ -185,9 +289,14 @@ export function NewReelForm() {
         <p className="mt-1 text-xs text-zinc-500">{t("Jiska 10, separe ak yon espas.")}</p>
       </div>
 
+      <label className="flex cursor-pointer items-start gap-3 text-sm text-zinc-300">
+        <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} required className="mt-0.5 h-4 w-4 accent-citron-400" />
+        <span>{t("Mwen gen dwa sou videyo sa a ak mizik li.")}</span>
+      </label>
+
       {error && <p className="text-sm text-red-400">{error}</p>}
 
-      <button type="submit" disabled={!file} className="btn-primary w-full rounded-xl px-4 py-3 font-semibold disabled:opacity-50">
+      <button type="submit" disabled={!file || !rights} className="btn-primary w-full rounded-xl px-4 py-3 font-semibold disabled:opacity-50">
         {t("Pibliye reel la")}
       </button>
     </form>
