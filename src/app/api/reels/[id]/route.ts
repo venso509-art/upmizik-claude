@@ -3,10 +3,12 @@ import { createClient } from "@/lib/supabase/server";
 import {
   BUNNY_FAILED,
   BUNNY_FINISHED,
+  REEL_MAX_BYTES,
   REEL_MAX_SECONDS,
   bunnyConfig,
   deleteBunnyVideo,
   getBunnyVideo,
+  runReelCleanup,
 } from "@/lib/bunny";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -52,12 +54,18 @@ export async function POST(request: Request, { params }: Ctx) {
     await setStatus("failed");
     return NextResponse.json({ status: "failed", error: "Videyo a pa rive prepare. Eseye voye l ankò." });
   }
+  if (video.storageSize > REEL_MAX_BYTES * 1.1) {
+    await setStatus("failed");
+    await deleteBunnyVideo(cfg, reel.bunny_video_id);
+    return NextResponse.json({ status: "failed", error: "Videyo a twò gwo. Maksimòm: 500 MB." });
+  }
   if (video.status === BUNNY_FINISHED) {
-    if (Math.round(video.length) > REEL_MAX_SECONDS || video.length < 1) {
+    if (Math.round(video.length) > REEL_MAX_SECONDS || video.length < 1 || video.storageSize > REEL_MAX_BYTES * 1.1) {
       await setStatus("failed");
       await deleteBunnyVideo(cfg, reel.bunny_video_id);
       return NextResponse.json({ status: "failed", error: `Videyo a dwe dire ${REEL_MAX_SECONDS} segonn oswa mwens.` });
     }
+    await runReelCleanup(supabase, cfg);
     const { error } = await setStatus("ready", video);
     if (error) return NextResponse.json({ status: "processing", progress: 100 });
     return NextResponse.json({ status: "ready" });
@@ -70,10 +78,11 @@ export async function POST(request: Request, { params }: Ctx) {
 export async function DELETE(request: Request, { params }: Ctx) {
   if (!sameSite(request)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const { id } = await params;
-  const supabase = await createClient();
-  const { data: videoId, error } = await supabase.rpc("reel_delete", { p_reel: id });
-  if (error) return NextResponse.json({ error: "Nou pa rive efase reel la." }, { status: 400 });
   const cfg = bunnyConfig();
-  if (cfg && typeof videoId === "string") await deleteBunnyVideo(cfg, videoId);
+  if (!cfg) return NextResponse.json({ error: "Reels yo poko disponib." }, { status: 503 });
+  const supabase = await createClient();
+  const { data: videoId, error } = await supabase.rpc("reel_delete", { p_secret: cfg.secret, p_reel: id });
+  if (error) return NextResponse.json({ error: "Nou pa rive efase reel la." }, { status: 400 });
+  if (typeof videoId === "string") await deleteBunnyVideo(cfg, videoId);
   return NextResponse.json({ ok: true });
 }

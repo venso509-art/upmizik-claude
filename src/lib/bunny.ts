@@ -43,7 +43,7 @@ export async function createBunnyVideo(cfg: Cfg, title: string): Promise<string>
   return data.guid;
 }
 
-export type BunnyVideo = { status: number; length: number; width: number; height: number; encodeProgress: number };
+export type BunnyVideo = { status: number; length: number; width: number; height: number; encodeProgress: number; storageSize: number };
 
 export async function getBunnyVideo(cfg: Cfg, videoId: string): Promise<BunnyVideo | null> {
   const res = await fetch(`${API}/library/${cfg.libraryId}/videos/${encodeURIComponent(videoId)}`, {
@@ -65,10 +65,23 @@ export async function deleteBunnyVideo(cfg: Cfg, videoId: string) {
 
 // Lets the browser upload one video straight to Bunny (TUS) for a short time,
 // without ever seeing the API key.
-export function tusCredentials(cfg: Cfg, videoId: string, validSeconds = 6 * 3600) {
+export function tusCredentials(cfg: Cfg, videoId: string, validSeconds = 2 * 3600) {
   const expire = Math.floor(Date.now() / 1000) + validSeconds;
   const signature = createHash("sha256").update(`${cfg.libraryId}${cfg.apiKey}${expire}${videoId}`).digest("hex");
   return { endpoint: `${API}/tusupload`, libraryId: cfg.libraryId, videoId, expire, signature };
+}
+
+// Delete videos the DB queued for removal (deleted accounts, uploads stuck for 24 h).
+// Called now and then from the reels routes; never blocks the request on failure.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function runReelCleanup(supabase: { rpc: (...args: any[]) => any }, cfg: Cfg) {
+  try {
+    const { data } = await supabase.rpc("reel_cleanup_take", { p_secret: cfg.secret });
+    const ids = Array.isArray(data) ? (data as unknown[]).filter((x): x is string => typeof x === "string") : [];
+    await Promise.all(ids.map((id) => deleteBunnyVideo(cfg, id)));
+  } catch {
+    // try again next time
+  }
 }
 
 // Bunny status codes: 4 = finished; 5 = error; 6 = upload failed

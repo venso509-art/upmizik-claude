@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { bunnyConfig, createBunnyVideo, deleteBunnyVideo, tusCredentials } from "@/lib/bunny";
+import { bunnyConfig, createBunnyVideo, deleteBunnyVideo, runReelCleanup, tusCredentials } from "@/lib/bunny";
 
 // Start a reel: create the video on Bunny, record it (Pro artists only, checked in the DB),
 // and hand the browser short-lived credentials to upload the file straight to Bunny.
@@ -40,5 +40,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: known ? error!.message : "Nou pa rive kreye reel la." }, { status: 400 });
   }
 
+  await runReelCleanup(supabase, cfg);
   return NextResponse.json({ reelId, upload: tusCredentials(cfg, videoId) });
 }
