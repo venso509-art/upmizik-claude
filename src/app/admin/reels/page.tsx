@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/admin";
 import { AdminTabs } from "@/components/admin/AdminTabs";
 import { reelUrls } from "@/lib/bunny";
-import { setReelHidden } from "./actions";
+import { deleteReel, setReelHidden } from "./actions";
 
 export const metadata: Metadata = { title: "Admin: Reels siyale | UpMizik" };
 export const dynamic = "force-dynamic";
@@ -67,6 +67,12 @@ export default async function AdminReelsPage() {
                     <input type="hidden" name="hidden" value={r.hidden_at ? "0" : "1"} />
                     <button type="submit" className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${r.hidden_at ? "bg-zinc-800 text-white hover:bg-zinc-700" : "bg-red-600 text-white hover:bg-red-500"}`}>
                       {r.hidden_at ? "Montre l ankò" : "Kache l"}
+                    </button>
+                  </form>
+                  <form action={deleteReel}>
+                    <input type="hidden" name="reel" value={r.reel_id} />
+                    <button type="submit" className="rounded-lg border border-red-600/60 px-3 py-1.5 text-sm font-semibold text-red-400 hover:bg-red-600/10">
+                      Efase l nèt
                     </button>
                   </form>
                 </div>

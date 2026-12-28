@@ -6,7 +6,8 @@ import { createHash } from "node:crypto";
 
 const API = "https://video.bunnycdn.com";
 
-export const REEL_MAX_SECONDS = 60;
+export const REEL_MAX_SECONDS = 60; // what fans see (the trimmed part)
+export const REEL_MAX_SOURCE_SECONDS = 180; // the uploaded file
 export const REEL_MAX_BYTES = 500 * 1024 * 1024;
 
 export function bunnyConfig() {
@@ -55,12 +56,14 @@ export async function getBunnyVideo(cfg: Cfg, videoId: string): Promise<BunnyVid
   return (await res.json()) as BunnyVideo;
 }
 
-export async function deleteBunnyVideo(cfg: Cfg, videoId: string) {
-  await fetch(`${API}/library/${cfg.libraryId}/videos/${encodeURIComponent(videoId)}`, {
+// true once the video is gone (deleted now, or already missing)
+export async function deleteBunnyVideo(cfg: Cfg, videoId: string): Promise<boolean> {
+  const res = await fetch(`${API}/library/${cfg.libraryId}/videos/${encodeURIComponent(videoId)}`, {
     method: "DELETE",
     headers: { AccessKey: cfg.apiKey },
     cache: "no-store",
   }).catch(() => null);
+  return !!res && (res.ok || res.status === 404);
 }
 
 // Lets the browser upload one video straight to Bunny (TUS) for a short time,
@@ -78,7 +81,10 @@ export async function runReelCleanup(supabase: { rpc: (...args: any[]) => any },
   try {
     const { data } = await supabase.rpc("reel_cleanup_take", { p_secret: cfg.secret });
     const ids = Array.isArray(data) ? (data as unknown[]).filter((x): x is string => typeof x === "string") : [];
-    await Promise.all(ids.map((id) => deleteBunnyVideo(cfg, id)));
+    const results = await Promise.all(ids.map(async (id) => ((await deleteBunnyVideo(cfg, id)) ? id : null)));
+    const done = results.filter((x): x is string => !!x);
+    // Only confirmed deletions leave the queue; the rest come back in 15 minutes
+    if (done.length) await supabase.rpc("reel_cleanup_done", { p_secret: cfg.secret, p_ids: done });
   } catch {
     // try again next time
   }

@@ -28,9 +28,11 @@ export function StatusEditor({
   kind,
   onDone,
   onCancel,
+  onlyTrim = false,
 }: {
   file: File;
   kind: "image" | "video";
+  onlyTrim?: boolean; // reels: just cut the video (no stickers, text or framing)
   onDone: (r: EditedStatus) => void;
   onCancel: () => void;
 }) {
@@ -522,9 +524,13 @@ export function StatusEditor({
 
           {/* Dock zouti yo */}
           <div className="mx-auto flex max-w-md justify-around px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2">
-            <ToolButton icon="crop" label="Santre" active={tool === "frame"} onClick={() => setTool(tool === "frame" ? null : "frame")} />
-            <ToolButton icon="sticker" label="Stickers" active={tool === "stickers"} onClick={() => setTool(tool === "stickers" ? null : "stickers")} />
-            <ToolButton icon="text" label="Tèks" active={tool === "text"} onClick={() => setTool(tool === "text" ? null : "text")} />
+            {!onlyTrim && (
+              <>
+                <ToolButton icon="crop" label="Santre" active={tool === "frame"} onClick={() => setTool(tool === "frame" ? null : "frame")} />
+                <ToolButton icon="sticker" label="Stickers" active={tool === "stickers"} onClick={() => setTool(tool === "stickers" ? null : "stickers")} />
+                <ToolButton icon="text" label="Tèks" active={tool === "text"} onClick={() => setTool(tool === "text" ? null : "text")} />
+              </>
+            )}
             {kind === "video" && <ToolButton icon="scissors" label="Koupe" active={tool === "trim"} onClick={() => setTool(tool === "trim" ? null : "trim")} />}
           </div>
         </div>

@@ -4,7 +4,7 @@ import {
   BUNNY_FAILED,
   BUNNY_FINISHED,
   REEL_MAX_BYTES,
-  REEL_MAX_SECONDS,
+  REEL_MAX_SOURCE_SECONDS,
   bunnyConfig,
   deleteBunnyVideo,
   getBunnyVideo,
@@ -60,10 +60,10 @@ export async function POST(request: Request, { params }: Ctx) {
     return NextResponse.json({ status: "failed", error: "Videyo a twò gwo. Maksimòm: 500 MB." });
   }
   if (video.status === BUNNY_FINISHED) {
-    if (Math.round(video.length) > REEL_MAX_SECONDS || video.length < 1 || video.storageSize > REEL_MAX_BYTES * 1.1) {
+    if (Math.round(video.length) > REEL_MAX_SOURCE_SECONDS || video.length < 1 || video.storageSize > REEL_MAX_BYTES * 1.1) {
       await setStatus("failed");
       await deleteBunnyVideo(cfg, reel.bunny_video_id);
-      return NextResponse.json({ status: "failed", error: `Videyo a dwe dire ${REEL_MAX_SECONDS} segonn oswa mwens.` });
+      return NextResponse.json({ status: "failed", error: "Videyo a dwe dire 3 minit oswa mwens." });
     }
     await runReelCleanup(supabase, cfg);
     const { error } = await setStatus("ready", video);
@@ -81,8 +81,13 @@ export async function DELETE(request: Request, { params }: Ctx) {
   const cfg = bunnyConfig();
   if (!cfg) return NextResponse.json({ error: "Reels yo poko disponib." }, { status: 503 });
   const supabase = await createClient();
+  const { data: row } = await supabase.from("reels").select("cover_path").eq("id", id).maybeSingle<{ cover_path: string | null }>();
   const { data: videoId, error } = await supabase.rpc("reel_delete", { p_secret: cfg.secret, p_reel: id });
   if (error) return NextResponse.json({ error: "Nou pa rive efase reel la." }, { status: 400 });
-  if (typeof videoId === "string") await deleteBunnyVideo(cfg, videoId);
+  if (typeof videoId === "string" && (await deleteBunnyVideo(cfg, videoId))) {
+    await supabase.rpc("reel_cleanup_done", { p_secret: cfg.secret, p_ids: [videoId] });
+  }
+  // The artist's own cover image (an admin can't remove files from an artist's folder)
+  if (row?.cover_path) await supabase.storage.from("covers").remove([row.cover_path]);
   return NextResponse.json({ ok: true });
 }
