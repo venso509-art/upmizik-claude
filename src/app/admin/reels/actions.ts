@@ -20,7 +20,9 @@ export async function deleteReel(formData: FormData) {
   const cfg = bunnyConfig();
   if (!reelId || !cfg) return;
   const supabase = await createClient();
+  const { data: row } = await supabase.from("reels").select("cover_path").eq("id", reelId).maybeSingle<{ cover_path: string | null }>();
   const { data: videoId, error } = await supabase.rpc("reel_delete", { p_secret: cfg.secret, p_reel: reelId });
+  if (!error && row?.cover_path) await supabase.storage.from("covers").remove([row.cover_path]);
   if (!error && typeof videoId === "string" && (await deleteBunnyVideo(cfg, videoId))) {
     await supabase.rpc("reel_cleanup_done", { p_secret: cfg.secret, p_ids: [videoId] });
   }
