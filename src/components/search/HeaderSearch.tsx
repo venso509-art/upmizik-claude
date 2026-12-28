@@ -9,6 +9,7 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { VerifiedCorner } from "@/components/VerifiedCorner";
 import { GENRES } from "@/lib/genres";
 import { useT } from "@/components/LangProvider";
+import { CoverImage } from "@/components/CoverImage";
 
 const EMPTY: Suggestions = { artists: [], songs: [] };
 
@@ -150,12 +151,7 @@ function Results({
             return (
               <Link key={s.id} href={`/chante/${s.id}`} onClick={onPick} onMouseEnter={() => onHover(i)} className={row(i)}>
                 <span className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-violet-600 to-fuchsia-700">
-                  {s.coverUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={s.coverUrl} alt="" className="h-full w-full object-cover" />
-                  ) : (
-                    <span className="flex h-full items-center justify-center text-lg">🎵</span>
-                  )}
+                  <CoverImage coverUrl={s.coverUrl} artistAvatarUrl={s.artistAvatarUrl} title={s.title} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-white">

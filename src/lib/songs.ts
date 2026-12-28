@@ -1,13 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Track } from "@/components/player/PlayerProvider";
+import { displayTitle } from "@/lib/displayTitle";
 
 // Kolòn nou chaje pou chak chante (ak non atis la).
 // "!songs_artist_id_fkey" di Supabase pran pwofil ATIS la, pa moun ki like chante a
 // (tablo song_likes la kreye yon dezyèm chemen ant songs ak profiles).
 export const SONG_SELECT =
-  "id, title, genre, artist_id, audio_path, cover_path, duration_seconds, play_count, listen_count, profiles!songs_artist_id_fkey(display_name, is_verified)";
+  "id, title, genre, artist_id, audio_path, cover_path, duration_seconds, play_count, listen_count, profiles!songs_artist_id_fkey(display_name, is_verified, avatar_url)";
 
-type ArtistRef = { display_name: string; is_verified?: boolean };
+type ArtistRef = { display_name: string; is_verified?: boolean; avatar_url?: string | null };
 
 export type SongRow = {
   id: string;
@@ -27,11 +28,12 @@ export function toTrack(supabase: SupabaseClient, s: SongRow): Track {
   const profile = Array.isArray(s.profiles) ? s.profiles[0] : s.profiles;
   return {
     id: s.id,
-    title: s.title,
+    title: displayTitle(s.title),
     genre: s.genre,
     artistId: s.artist_id,
     artistName: profile?.display_name ?? "Atis enkoni",
     artistVerified: profile?.is_verified ?? false,
+    artistAvatarUrl: profile?.avatar_url ?? null,
     coverUrl: s.cover_path ? supabase.storage.from("covers").getPublicUrl(s.cover_path).data.publicUrl : null,
     audioUrl: supabase.storage.from("audio").getPublicUrl(s.audio_path).data.publicUrl,
     durationSeconds: s.duration_seconds,

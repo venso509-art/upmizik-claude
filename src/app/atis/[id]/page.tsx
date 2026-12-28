@@ -29,6 +29,7 @@ import { LineIcon } from "@/components/LineIcon";
 import { getT } from "@/lib/i18n/server";
 import { getLang } from "@/lib/i18n/server";
 import { locale } from "@/lib/i18n/core";
+import { CoverImage } from "@/components/CoverImage";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -412,12 +413,7 @@ export default async function ArtistPage(props: Props) {
               <section className="relative overflow-hidden rounded-xl bg-zinc-900 p-5 sm:p-6">
                 <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
                   <div className="h-40 w-40 shrink-0 overflow-hidden rounded-lg bg-zinc-800 sm:h-36 sm:w-36">
-                    {featured.coverUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={featured.coverUrl} alt={featured.title} className="h-full w-full object-cover" />
-                    ) : (
-                      <span className="flex h-full items-center justify-center text-zinc-500"><LineIcon name="music" className="h-12 w-12" /></span>
-                    )}
+                    <CoverImage coverUrl={featured.coverUrl} artistAvatarUrl={featured.artistAvatarUrl} title={featured.title} alt={featured.title} />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">{t("An vedèt")}</p>

@@ -25,6 +25,7 @@ import { splitsTotal, validateSplits, type Split } from "@/lib/splits";
 import { maxAudioBytes, maxSplits } from "@/lib/pro";
 import { ImageCropper } from "@/components/media/ImageCropper";
 import { useT } from "@/components/LangProvider";
+import { displayTitle } from "@/lib/displayTitle";
 
 type Status = "idle" | "uploading" | "done";
 
@@ -99,7 +100,7 @@ export function UploadForm({ userId, pro = false }: { userId: string; pro?: bool
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const title = String(form.get("title") ?? "").trim();
+    const title = displayTitle(String(form.get("title") ?? ""));
     const genre = normalizeGenre(String(form.get("genre") ?? ""));
     if (genre === undefined) return setError("Jan mizik la pa valid (2 a 40 lèt).");
     const youtubeUrl = normalizeUrl(String(form.get("youtube_url") ?? ""));

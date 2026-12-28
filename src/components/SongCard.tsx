@@ -10,6 +10,7 @@ import type { SongExtras } from "@/lib/songs";
 import { formatPlays } from "@/lib/levels";
 import { LineIcon } from "@/components/LineIcon";
 import { useT } from "@/components/LangProvider";
+import { CoverImage } from "@/components/CoverImage";
 
 export function SongCard({
   song,
@@ -39,12 +40,7 @@ export function SongCard({
         aria-label={`${isCurrent && isPlaying ? t("Poz") : t("Jwe")} ${song.title}`}
       >
         <div className="relative aspect-square overflow-hidden rounded-md bg-zinc-800 shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
-          {song.coverUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={song.coverUrl} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full items-center justify-center text-zinc-500"><LineIcon name="music" className="h-10 w-10" /></div>
-          )}
+          <CoverImage coverUrl={song.coverUrl} artistAvatarUrl={song.artistAvatarUrl} title={song.title} />
           {/* 🔥 Mizik boosted (atis la peye pou l parèt an premye) */}
           {song.boosted && <BoostBadge className="absolute right-2 top-2" />}
           {/* Kantite ekout: pou tout moun wè evolisyon chante a */}

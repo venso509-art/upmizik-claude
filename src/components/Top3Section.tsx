@@ -8,6 +8,7 @@ import { SongActions } from "@/components/SongActions";
 import type { SongExtras } from "@/lib/songs";
 import { LineIcon } from "@/components/LineIcon";
 import { useT } from "@/components/LangProvider";
+import { CoverImage } from "@/components/CoverImage";
 
 // Koulè nimewo plas la: lò, ajan, bwonz (plen, san degrade)
 const MEDALS: Record<number, { label: string; badge: string }> = {
@@ -52,12 +53,7 @@ function PodiumCard({
         className="relative block aspect-square w-full overflow-hidden rounded-md bg-zinc-800 shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
         aria-label={`${isCurrent && isPlaying ? t("Poz") : t("Jwe")} ${track.title}`}
       >
-        {track.coverUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={track.coverUrl} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <span className="flex h-full items-center justify-center text-zinc-500"><LineIcon name="music" className="h-12 w-12" /></span>
-        )}
+        <CoverImage coverUrl={track.coverUrl} artistAvatarUrl={track.artistAvatarUrl} title={track.title} />
         <span
           className={`absolute bottom-2 right-2 flex items-center justify-center rounded-full bg-citron-400 text-zinc-950 shadow-[0_8px_8px_rgba(0,0,0,0.3)] transition md:bottom-3 md:right-3 md:h-12 md:w-12 ${
             first ? "h-12 w-12" : "h-10 w-10"

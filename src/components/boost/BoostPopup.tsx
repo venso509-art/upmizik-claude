@@ -10,6 +10,7 @@ import { SONG_SELECT, toTrack, type SongRow } from "@/lib/songs";
 import type { Track } from "@/components/player/PlayerProvider";
 import { useT } from "@/components/LangProvider";
 import { getProArtists } from "@/lib/proPromotion";
+import { CoverImage } from "@/components/CoverImage";
 
 // Notifikasyon boost pou VIZITÈ (pa konekte): anlè sit la, menm stil ak notifikasyon like/kòmantè yo.
 // Notifikasyon yo parèt youn apre lòt, a 1, 4, 7, 10, 15 minit (apre sa, chak 5 minit).
@@ -338,12 +339,7 @@ export function BoostNotice({
             {/* Lèt la: kouvèti mizik la ki monte soti nan anvlòp la */}
             <div className="absolute inset-x-4 bottom-3 z-10 flex h-40 flex-col items-center rounded-xl bg-[#FFFFFF] p-2.5 shadow-lg motion-safe:animate-letter-rise">
               <span className="h-24 w-24 overflow-hidden rounded-lg bg-[#F1F3F8] shadow-md">
-                {pick.track.coverUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={pick.track.coverUrl} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <span className="flex h-full items-center justify-center text-4xl">🎵</span>
-                )}
+                <CoverImage coverUrl={pick.track.coverUrl} artistAvatarUrl={pick.track.artistAvatarUrl} title={pick.track.title} />
               </span>
               <span className="mt-2 w-full truncate text-center text-sm font-black text-[#0E0E0E]">{pick.track.title}</span>
               <span className="w-full truncate text-center text-xs font-semibold text-[#64708A]">{pick.track.artistName}</span>

@@ -1,3 +1,4 @@
+import { displayTitle } from "@/lib/displayTitle";
 // ===== Mesaj ki akonpaye lyen yo lè yon moun pataje (WhatsApp, Facebook, Instagram, SMS...) =====
 // Objektif: fè moun ki resevwa lyen an vin KOUTE mizik la, epi ankouraje l fè yon DON bay atis la.
 // Lyen an li menm ajoute apre mesaj la (pa navigatè a oswa pa shareLink).
@@ -16,7 +17,7 @@ export function artistShareText(name: string, isOwner: boolean) {
 // Yon chante
 export function songShareText(title: string, artistName: string) {
   return (
-    `🎶 « ${title} » pa ${artistName} disponib sou UpMizik! 🎧\n` +
+    `🎶 « ${displayTitle(title)} » pa ${artistName} disponib sou UpMizik! 🎧\n` +
     `Klike pou w koute l gratis. Si l touche w, fè yon ti don pou sipòte ${artistName} dirèkteman 💝 ` +
     `Chak ekout konte! 🇭🇹`
   );
@@ -25,7 +26,7 @@ export function songShareText(title: string, artistName: string) {
 // Yon EP, yon Mixtape oswa yon Album
 export function releaseShareText(kindLabel: string, title: string, artistName: string) {
   return (
-    `💿 Nouvo ${kindLabel} « ${title} » pa ${artistName} sou UpMizik! 🎧\n` +
+    `💿 Nouvo ${kindLabel} « ${displayTitle(title)} » pa ${artistName} sou UpMizik! 🎧\n` +
     `Vin koute tout pwojè a gratis, epi sipòte atis la ak yon don sou MonCash oswa NatCash 💝 🇭🇹`
   );
 }

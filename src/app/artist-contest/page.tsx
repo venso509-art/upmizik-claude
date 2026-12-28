@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { ContestTimer } from "@/components/contest/ContestTimer";
 import { ContestInviteButton } from "@/components/contest/ContestInviteButton";
@@ -174,7 +175,16 @@ export default async function ArtistContestPage(props: { searchParams: Promise<{
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <header>
-        <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Artist Contest</h1>
+        <h1>
+          <Image
+            src="/contest/artist-contest-logo.png"
+            alt="Artist Contest"
+            width={1400}
+            height={566}
+            priority
+            className="mx-auto h-auto w-full max-w-md"
+          />
+        </h1>
         <div className="mt-2 flex items-center justify-between gap-3">
           <p className="text-zinc-400">
             {started && month

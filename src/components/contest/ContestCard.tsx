@@ -3,6 +3,8 @@ import { DonateButton } from "@/components/donate/DonateButton";
 import { ShareLinkButton } from "@/components/donate/ShareLinkButton";
 import { LineIcon } from "@/components/LineIcon";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { CoverImage } from "@/components/CoverImage";
+import { displayTitle } from "@/lib/displayTitle";
 
 // ===== Kat "pochèt vinil" Artist Contest la =====
 // Kouvèti a se pochèt la; disk la soti sou kote dwat la (etikèt sitwon). 3 bouton sèlman: Pataje · Sipòte · Kòmante.
@@ -38,12 +40,7 @@ export function ContestCard({ c, rank, focus = false, labels }: { c: ContestCard
       <div className="relative w-[82%]">
         <span className="absolute inset-y-[3%] left-[24%] aspect-square rounded-full shadow-[inset_0_0_0_1px_#3f3f46]" style={DISC_STYLE} aria-hidden />
         <div className="relative aspect-square overflow-hidden rounded-[3px] bg-zinc-800 shadow-[8px_0_24px_rgba(0,0,0,0.65)]">
-          {c.coverUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={c.coverUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
-          ) : (
-            <span className="flex h-full items-center justify-center text-5xl font-bold text-zinc-600">{c.artistName.charAt(0).toUpperCase()}</span>
-          )}
+          <CoverImage coverUrl={c.coverUrl} title={c.songTitle ?? c.artistName} />
         </div>
       </div>
 
@@ -53,7 +50,7 @@ export function ContestCard({ c, rank, focus = false, labels }: { c: ContestCard
         <div className="min-w-0 flex-1">
           {c.songId ? (
             <Link href={`/chante/${c.songId}`} className="block truncate text-lg font-bold leading-snug text-white hover:underline">
-              {c.songTitle}
+              {displayTitle(c.songTitle)}
             </Link>
           ) : (
             <p className="truncate text-lg font-bold leading-snug text-zinc-500">{labels.unavailable}</p>

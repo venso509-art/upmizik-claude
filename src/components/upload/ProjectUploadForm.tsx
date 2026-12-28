@@ -18,6 +18,7 @@ import { splitsTotal, validateSplits, type Split } from "@/lib/splits";
 import { maxAudioBytes, maxSplits } from "@/lib/pro";
 import { ImageCropper } from "@/components/media/ImageCropper";
 import { useT } from "@/components/LangProvider";
+import { displayTitle } from "@/lib/displayTitle";
 
 // 💿 Pibliye yon pwojè konplè (Album, EP, Mixtape, Demo) yon sèl kou:
 // yon sèl pochèt pou tout pwojè a, epi yon kaz pou chak chante (tit, odyo, featuring, royalties).
@@ -58,10 +59,8 @@ const newTrack = (audio: File | null = null): Track => ({
 
 // "03 - Lanmou_Lakay (feat X).mp3" → "Lanmou Lakay (feat X)"
 function titleFromFile(file: File) {
-  return file.name
-    .replace(/\.[^.]+$/, "")
-    .replace(/[_]+/g, " ")
-    .replace(/^\s*\d{1,2}\s*[-.)_ ]\s*/, "")
+  return displayTitle(file.name.replace(/\.[^.]+$/, ""))
+    .replace(/^\s*\d{1,2}\s*[-.) ]\s*/, "")
     .trim()
     .slice(0, 200);
 }
@@ -162,7 +161,7 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const genre = made.current.genre ?? normalizeGenre(String(form.get("genre") ?? ""));
-    const title = projectTitle.trim();
+    const title = displayTitle(projectTitle);
 
     // Kaz ki vid nèt yo pa konte
     const list = tracks.filter((t) => t.status === "done" || t.title.trim() || t.audio);
@@ -249,7 +248,7 @@ export function ProjectUploadForm({ userId, pro = false }: { userId: string; pro
             .from("songs")
             .insert({
               artist_id: userId,
-              title: t.title.trim(),
+              title: displayTitle(t.title),
               genre,
               youtube_url: normalizeUrl(t.youtube) ?? null,
               audio_path: audioPath,
