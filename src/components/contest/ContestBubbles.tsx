@@ -10,10 +10,10 @@ export async function ContestBubbles({ teams, phase }: { teams: TeamView[]; phas
     <section className="mx-auto max-w-6xl px-4 pt-6">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold text-zinc-300">
-          🎄 Konkou Nwèl <span className="text-zinc-500">· {phase === 3 ? t("Final") : phase === 2 ? t("Demi-final") : t("Vote pou lekòl ou")}</span>
+          Konkou Nwèl <span className="ml-2 font-normal text-zinc-500">{phase === 3 ? t("Final") : phase === 2 ? t("Demi-final") : t("Vote pou lekòl ou")}</span>
         </h2>
         <Link href="/konkou" className="text-xs font-bold text-[#FFD700] hover:underline">
-          {t("Wè tout · Vote")}
+          {t("Wè tout epi vote")}
         </Link>
       </div>
       <ul className="-mx-4 mt-3 flex snap-x gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -23,7 +23,7 @@ export async function ContestBubbles({ teams, phase }: { teams: TeamView[]; phas
               <span className="relative">
                 {/* Wonn Nwèl: wouj → lò → vèt */}
                 <span className="absolute -inset-[3px] rounded-full bg-[conic-gradient(#E63946,#FFD700,#0A5C36,#E63946)]" aria-hidden />
-                <span className="relative block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-full border-[3px] border-zinc-950 bg-[#7A0E1F] transition group-hover:scale-105">
+                <span className="relative block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-full border-[3px] border-zinc-950 bg-[#7A0E1F] transition group-hover:border-zinc-700">
                   {t.photo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={t.photo_url} alt="" className="h-full w-full object-cover" />

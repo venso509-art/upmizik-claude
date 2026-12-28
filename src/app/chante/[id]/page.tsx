@@ -11,12 +11,13 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Comments } from "@/components/Comments";
 import { loadComments } from "@/lib/comments";
 import { isAdmin } from "@/lib/admin";
-import { LineIcon } from "@/components/LineIcon";
 import { RELEASE_LABELS, type ReleaseKind } from "@/lib/releases";
 import { BuyButton } from "@/components/sales/BuyButton";
 import { getT } from "@/lib/i18n/server";
 import { cardVersion, loadShareSong } from "@/lib/shareCard/server";
 import { shareTitle } from "@/lib/shareCard/text";
+import { CoverImage } from "@/components/CoverImage";
+import { displayTitle } from "@/lib/displayTitle";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -40,18 +41,18 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const song = await getSong(params.id);
   if (!song) return { title: `${t("Chante pa jwenn")} | UpMizik` };
   const artist = toTrack(await createClient(), song).artistName;
-  const title = `${song.title} – ${artist} | UpMizik`;
+  const title = `${displayTitle(song.title)} – ${artist} | UpMizik`;
   // Link preview image (1200x630) drawn from the cover; ?v= changes when the title/cover changes
   const share = await loadShareSong(song.id);
   if (!share) return { title };
-  const image = { url: `/api/share/card/${song.id}?kind=og&v=${cardVersion(share)}`, width: 1200, height: 630, alt: shareTitle(song.title, artist) };
-  const description = t("Koute {title} pa {artist} sou UpMizik.", { title: song.title, artist });
+  const image = { url: `/api/share/card/${song.id}?kind=og&v=${cardVersion(share)}`, width: 1200, height: 630, alt: shareTitle(displayTitle(song.title), artist) };
+  const description = t("Koute {title} pa {artist} sou UpMizik.", { title: displayTitle(song.title), artist });
   return {
     title,
     description,
     alternates: { canonical: `/chante/${song.id}` },
-    openGraph: { type: "music.song", siteName: "UpMizik", title: shareTitle(song.title, artist), description, url: `/chante/${song.id}`, images: [image] },
-    twitter: { card: "summary_large_image", title: shareTitle(song.title, artist), description, images: [image.url] },
+    openGraph: { type: "music.song", siteName: "UpMizik", title: shareTitle(displayTitle(song.title), artist), description, url: `/chante/${song.id}`, images: [image] },
+    twitter: { card: "summary_large_image", title: shareTitle(displayTitle(song.title), artist), description, images: [image.url] },
   };
 }
 
@@ -95,12 +96,7 @@ export default async function SongPage(props: Props) {
     <div className="mx-auto max-w-4xl px-4 py-12">
       <section className="flex flex-col items-center gap-8 text-center sm:flex-row sm:items-end sm:text-left">
         <div className="h-56 w-56 shrink-0 overflow-hidden rounded-md bg-zinc-800 shadow-[0_8px_40px_rgba(0,0,0,0.6)]">
-          {track.coverUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={track.coverUrl} alt={track.title} className="h-full w-full object-cover" />
-          ) : (
-            <span className="flex h-full items-center justify-center text-zinc-500"><LineIcon name="music" className="h-16 w-16" /></span>
-          )}
+          <CoverImage coverUrl={track.coverUrl} artistAvatarUrl={track.artistAvatarUrl} title={track.title} alt={track.title} />
         </div>
         <div className="min-w-0">
           <p className="text-sm font-medium text-zinc-400">{release ? t("Chante") : t("Single")}</p>

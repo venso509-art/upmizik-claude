@@ -8,8 +8,8 @@ import { BuyButton } from "@/components/sales/BuyButton";
 import { BasketIcon } from "@/components/sales/SaleIcons";
 import { formatDuration } from "@/lib/songs";
 import type { SaleInfo } from "@/lib/sales";
-import { LineIcon } from "@/components/LineIcon";
 import { SongMenu } from "@/components/SongMenu";
+import { CoverImage } from "@/components/CoverImage";
 
 // Gwo bouton Jwe / Poz: yon wonn nwa ak vrè ikòn, nan yon pilil jòn
 export function PlayAllButton({ tracks, label = tk("Jwe tout") }: { tracks: Track[]; label?: string }) {
@@ -81,12 +81,7 @@ export function TrackList({
                 )}
               </span>
               <span className="h-12 w-12 overflow-hidden rounded bg-zinc-800">
-                {t.coverUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={t.coverUrl} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <span className="flex h-full items-center justify-center text-zinc-500"><LineIcon name="music" className="h-5 w-5" /></span>
-                )}
+                <CoverImage coverUrl={t.coverUrl} artistAvatarUrl={t.artistAvatarUrl} title={t.title} />
               </span>
               <span className="min-w-0">
                 <span className={`block truncate font-medium ${isCurrent ? "text-citron-400" : "text-white"}`}>{t.title}</span>

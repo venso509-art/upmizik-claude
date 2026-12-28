@@ -7,6 +7,7 @@ import { usePlayer, type Track } from "@/components/player/PlayerProvider";
 import { DownloadButton } from "@/components/offline/DownloadButton";
 import { formatDuration } from "@/lib/songs";
 import { useT } from "@/components/LangProvider";
+import { CoverImage } from "@/components/CoverImage";
 
 type Row = {
   song_id: string;
@@ -66,12 +67,7 @@ export function PurchasedSongs() {
         {items.map(({ row, track }) => (
           <li key={row.song_id} className="flex items-center gap-3 p-3">
             <button type="button" onClick={() => playTrack(track, items.map((i) => i.track))} className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-zinc-800" aria-label={`Jwe ${row.title}`}>
-              {track.coverUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={track.coverUrl} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <span className="flex h-full items-center justify-center">🎵</span>
-              )}
+              <CoverImage coverUrl={track.coverUrl} artistAvatarUrl={track.artistAvatarUrl} title={track.title} />
             </button>
             <div className="min-w-0 flex-1">
               <Link href={`/chante/${row.song_id}`} className="block truncate text-sm font-semibold text-white hover:underline">

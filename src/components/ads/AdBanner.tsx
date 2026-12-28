@@ -24,11 +24,6 @@ function ClickInvite() {
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>
       </span>
-
-      {/* Ti men ki klike sou bouton an */}
-      <span className="absolute -bottom-1 right-2 text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] motion-safe:animate-ad-tap sm:-bottom-0.5 sm:right-3 sm:text-3xl">
-        👆
-      </span>
     </span>
   );
 }
@@ -64,7 +59,7 @@ export function AdBanner({ ads }: { ads: PublicAd[] }) {
             key={a.id}
             src={a.imageUrl}
             alt={a.title}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 group-hover:scale-[1.01] ${
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
               i === index % ads.length ? "opacity-100" : "opacity-0"
             }`}
           />

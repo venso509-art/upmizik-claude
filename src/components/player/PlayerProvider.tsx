@@ -14,6 +14,7 @@ export type Track = {
   artistName: string;
   artistVerified?: boolean;
   coverUrl: string | null;
+  artistAvatarUrl?: string | null; // fallback when the song has no cover
   audioUrl: string;
   durationSeconds: number | null;
   playCount?: number; // kantite ekout (pou kat yo)

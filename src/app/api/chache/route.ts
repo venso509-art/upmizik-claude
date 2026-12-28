@@ -4,7 +4,7 @@ import { SONG_SELECT, toTrack, type SongRow } from "@/lib/songs";
 
 export type Suggestions = {
   artists: { id: string; name: string; avatarUrl: string | null; verified: boolean }[];
-  songs: { id: string; title: string; artistName: string; coverUrl: string | null; genre: string | null }[];
+  songs: { id: string; title: string; artistName: string; coverUrl: string | null; artistAvatarUrl: string | null; genre: string | null }[];
 };
 
 // Sijesyon rapid pou ba rechèch header a (kèk atis + kèk chante)
@@ -36,7 +36,7 @@ export async function GET(request: Request) {
     })),
     songs: rows.map((s) => {
       const t = toTrack(supabase, s);
-      return { id: t.id, title: t.title, artistName: t.artistName, coverUrl: t.coverUrl, genre: t.genre };
+      return { id: t.id, title: t.title, artistName: t.artistName, coverUrl: t.coverUrl, artistAvatarUrl: t.artistAvatarUrl ?? null, genre: t.genre };
     }),
   };
   return NextResponse.json(result, { headers: { "Cache-Control": "private, max-age=30" } });

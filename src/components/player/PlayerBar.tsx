@@ -4,6 +4,7 @@ import { usePlayer } from "./PlayerProvider";
 import { MobilePlayerBar } from "./MobilePlayer";
 import { NextIcon, PauseIcon, PlayIcon, PrevIcon, RepeatIcon, ShuffleIcon } from "./PlayerIcons";
 import { useT } from "@/components/LangProvider";
+import { CoverImage } from "@/components/CoverImage";
 
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -35,12 +36,7 @@ export function PlayerBar() {
         {/* Chante a */}
         <div className="flex min-w-0 flex-1 items-center gap-3 sm:w-1/4 sm:flex-none">
           <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md bg-gradient-to-br from-fuchsia-600/40 to-violet-800/40">
-            {current.coverUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={current.coverUrl} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <div className="flex h-full items-center justify-center text-xl">🎵</div>
-            )}
+            <CoverImage coverUrl={current.coverUrl} artistAvatarUrl={current.artistAvatarUrl} title={current.title} />
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-white">{current.title}</p>

@@ -8,6 +8,7 @@ import type { Top10Entry } from "@/lib/top";
 import { LineIcon } from "@/components/LineIcon";
 import { SongMenu } from "@/components/SongMenu";
 import { useT } from "@/components/LangProvider";
+import { CoverImage } from "@/components/CoverImage";
 
 // Top 10 otomatik (#4 a #13), anba Top 3 admin nan
 export function Top10Section({ entries }: { entries: Top10Entry[] }) {
@@ -33,12 +34,7 @@ export function Top10Section({ entries }: { entries: Top10Entry[] }) {
                 className="group relative h-12 w-12 shrink-0 overflow-hidden rounded bg-zinc-800"
                 aria-label={`${isCurrent && isPlaying ? t("Poz") : t("Jwe")} ${e.track.title}`}
               >
-                {e.track.coverUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={e.track.coverUrl} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <span className="flex h-full items-center justify-center text-zinc-500"><LineIcon name="music" className="h-5 w-5" /></span>
-                )}
+                <CoverImage coverUrl={e.track.coverUrl} artistAvatarUrl={e.track.artistAvatarUrl} title={e.track.title} />
                 <span
                   className={`absolute inset-0 flex items-center justify-center bg-black/50 text-white transition ${
                     isCurrent ? "opacity-100" : "opacity-0 group-hover:opacity-100"

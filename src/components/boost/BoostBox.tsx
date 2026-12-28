@@ -14,6 +14,7 @@ import { IMAGE_TYPES, MAX_IMAGE_BYTES, fileExtension } from "@/lib/upload";
 import { methodNumber } from "@/lib/settings";
 import { BOOST_STATUS_LABEL, boostDaysLeft, type BoostPlan, type BoostStatus, type BoostType } from "@/lib/boost";
 import { useT } from "@/components/LangProvider";
+import { CoverImage } from "@/components/CoverImage";
 
 export type BoostSong = { id: string; title: string; coverUrl: string | null; boostedUntil: string | null };
 export type BoostHistoryItem = {
@@ -159,12 +160,7 @@ export function BoostBox({
           {type === "mizik" && songs.length > 0 && (
             <div className="mt-3 flex items-center gap-3 rounded-2xl border border-zinc-800 bg-zinc-950/60 p-2 pr-3">
               <span className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-zinc-800">
-                {song?.coverUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={song.coverUrl} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <span className="flex h-full items-center justify-center text-xl">🎵</span>
-                )}
+                <CoverImage coverUrl={song?.coverUrl} title={song?.title ?? ""} />
               </span>
               <select
                 value={songId}

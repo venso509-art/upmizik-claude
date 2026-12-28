@@ -187,7 +187,7 @@ export default async function Home(props: { searchParams: Promise<{ jan?: string
       {/* ===== HERO: senp, tèks sou fon nwa ===== */}
       <section className="mx-auto max-w-6xl px-4 pb-10 pt-14 md:pb-14 md:pt-20">
         <h1 className="max-w-3xl text-balance text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl">
-          {t(slogan.text)} <span className="text-citron-400">{t(slogan.hl)}</span>
+          {t(slogan.text)} {t(slogan.hl)}
         </h1>
         <p className="mt-5 max-w-xl text-base text-zinc-400 sm:text-lg">
           {t("Mizik ayisyen, dirèk soti nan men atis yo. Koute, pataje, epi sipòte atis ou renmen yo.")}

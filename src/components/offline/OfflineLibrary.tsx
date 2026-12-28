@@ -6,6 +6,7 @@ import { usePlayer, type Track } from "@/components/player/PlayerProvider";
 import { OFFLINE_EVENT, formatBytes, listOffline, offlineObjectUrl, removeOffline, type OfflineSong } from "@/lib/offline";
 import { formatDuration } from "@/lib/songs";
 import { useT } from "@/components/LangProvider";
+import { CoverImage } from "@/components/CoverImage";
 
 export function OfflineLibrary() {
   const { t } = useT();
@@ -95,12 +96,7 @@ export function OfflineLibrary() {
                 <li key={t.id} className="flex items-center gap-3 py-3">
                   <button type="button" onClick={() => playTrack(t, tracks)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                     <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-fuchsia-600/40 to-violet-800/40">
-                      {t.coverUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={t.coverUrl} alt="" className="h-full w-full object-cover" />
-                      ) : (
-                        <span className="flex h-full items-center justify-center">🎵</span>
-                      )}
+                      <CoverImage coverUrl={t.coverUrl} artistAvatarUrl={t.artistAvatarUrl} title={t.title} />
                       {isCurrent && isPlaying && (
                         <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-lg">🔊</span>
                       )}

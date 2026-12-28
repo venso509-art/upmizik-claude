@@ -1,3 +1,4 @@
+import { displayTitle } from "@/lib/displayTitle";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -93,7 +94,7 @@ async function coverSrc(coverPath: string | null): Promise<string | null> {
 export async function cardSong(s: ShareSongRow, length: number): Promise<CardSong> {
   const [cover, logo] = await Promise.all([coverSrc(s.cover_path), logoSrc()]);
   return {
-    title: s.title,
+    title: displayTitle(s.title),
     artist: s.artist,
     coverSrc: cover,
     logoSrc: logo,

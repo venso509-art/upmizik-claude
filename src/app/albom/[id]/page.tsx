@@ -13,6 +13,7 @@ import { RELEASE_LABELS, type ReleaseKind } from "@/lib/releases";
 import { BuyButton } from "@/components/sales/BuyButton";
 import { loadSaleMap } from "@/lib/sales";
 import { getT } from "@/lib/i18n/server";
+import { displayTitle } from "@/lib/displayTitle";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -63,7 +64,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const data = await getRelease(params.id);
   if (!data) return { title: `${t("Piblikasyon pa jwenn")} | UpMizik` };
   const label = RELEASE_LABELS[data.release.kind].label;
-  const title = `${data.release.title} (${label}) – ${data.artist?.display_name ?? "Atis"} | UpMizik`;
+  const title = `${displayTitle(data.release.title)} (${label}) – ${data.artist?.display_name ?? "Atis"} | UpMizik`;
   const description = t("{kind} {name}: {n} chante. Koute l gratis sou UpMizik.", { kind: label, name: data.artist?.display_name ?? "", n: data.tracks.length });
   const image = data.tracks.find((t) => t.coverUrl)?.coverUrl;
   return { title, description, openGraph: { title, description, images: [{ url: image ?? "/og.jpg" }] } };
@@ -87,7 +88,7 @@ export default async function ReleasePage(props: Props) {
         <div className="h-56 w-56 shrink-0 overflow-hidden rounded-md shadow-[0_8px_40px_rgba(0,0,0,0.6)]">
           <SafeImage
             src={cover}
-            alt={release.title}
+            alt={displayTitle(release.title)}
             className="h-full w-full object-cover"
             fallback={
               <span className="flex h-full w-full items-center justify-center bg-zinc-800 text-zinc-500">
@@ -102,7 +103,7 @@ export default async function ReleasePage(props: Props) {
         </div>
         <div className="min-w-0">
           <p className="text-sm font-medium text-zinc-400">{label.label}</p>
-          <h1 className="mt-2 break-words text-4xl font-bold tracking-tight text-white sm:text-6xl">{release.title}</h1>
+          <h1 className="mt-2 break-words text-4xl font-bold tracking-tight text-white sm:text-6xl">{displayTitle(release.title)}</h1>
           <p className="mt-3 text-sm text-zinc-300">
             <Link href={`/atis/${release.artist_id}`} className="font-semibold text-white hover:underline">
               {artist?.display_name ?? t("Atis")}
@@ -117,11 +118,11 @@ export default async function ReleasePage(props: Props) {
             <ShareLinkButton
               path={`/albom/${release.id}`}
               label={tk("Pataje")}
-              title={`${release.title} – ${artist?.display_name ?? ""} sou UpMizik`}
-              text={releaseShareText(label.label, release.title, artist?.display_name ?? t("atis la"))}
+              title={`${displayTitle(release.title)} – ${artist?.display_name ?? ""} sou UpMizik`}
+              text={releaseShareText(label.label, displayTitle(release.title), artist?.display_name ?? t("atis la"))}
             />
             {sale?.sale_price && userId !== release.artist_id ? (
-              <BuyButton kind="release" id={release.id} price={sale.sale_price} title={release.title} artistName={artist?.display_name ?? t("Atis")} owned={owned} loggedIn={!!userId} />
+              <BuyButton kind="release" id={release.id} price={sale.sale_price} title={displayTitle(release.title)} artistName={artist?.display_name ?? t("Atis")} owned={owned} loggedIn={!!userId} />
             ) : null}
           </div>
           {sale?.sale_price ? (

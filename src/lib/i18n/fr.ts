@@ -2052,4 +2052,5 @@ export const FR: Record<string, string> = {
   "Sove chanjman an": "Enregistrer la modification",
   "Rezève plas mwen": "Réserver ma place",
   "Ou se atis? Rezève plas ou anlè a: chante w ap antre otomatikman premye jou mwa a.": "Vous êtes artiste ? Réservez votre place ci-dessus : votre chanson sera inscrite automatiquement le premier jour du mois.",
+  "Wè tout epi vote": "Tout voir et voter",
 };
