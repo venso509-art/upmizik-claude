@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import type Hls from "hls.js";
 import { useT } from "@/components/LangProvider";
@@ -259,7 +260,7 @@ export function ReelsFeed({ initial, userId, isAdmin, canPost, query }: Props) {
         />
       )}
 
-      {gift && <DonateModal artistId={gift.artistId} artistName={gift.artistName} songId={null} songTitle={null} onClose={() => setGift(null)} />}
+      {gift && createPortal(<DonateModal artistId={gift.artistId} artistName={gift.artistName} songId={null} songTitle={null} onClose={() => setGift(null)} />, document.body)}
     </div>
   );
 }
@@ -299,12 +300,14 @@ export function Sheet({ onClose, children }: { onClose: () => void; children: Re
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60" onClick={onClose}>
+  // Rendered on <body> so it sits above the bottom nav (the feed's own layer is below it)
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60" onClick={onClose}>
       <div role="dialog" aria-modal="true" className="w-full max-w-md overflow-hidden rounded-t-2xl bg-zinc-900 pb-[env(safe-area-inset-bottom)]" onClick={(e) => e.stopPropagation()}>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
