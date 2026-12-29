@@ -10,12 +10,12 @@ import {
   getBunnyVideo,
   runReelCleanup,
 } from "@/lib/bunny";
+import { fromOurSite } from "@/lib/siteOrigin";
 
 type Ctx = { params: Promise<{ id: string }> };
 
 function sameSite(request: Request) {
-  const origin = request.headers.get("origin");
-  return !origin || new URL(origin).host === new URL(request.url).host;
+  return fromOurSite(request);
 }
 
 // The artist's page asks "is my reel ready?": we check Bunny, then record the answer.
