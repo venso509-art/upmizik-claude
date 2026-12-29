@@ -226,7 +226,7 @@ export function ReelsFeed({ initial, userId, isAdmin, canPost, query }: Props) {
       )}
 
       {notice && (
-        <p role="status" className="absolute left-1/2 top-6 -translate-x-1/2 rounded-full bg-zinc-900 px-4 py-2 text-sm text-white shadow-lg">
+        <p role="status" className="absolute left-1/2 top-[calc(env(safe-area-inset-top)+1.5rem)] -translate-x-1/2 rounded-full bg-zinc-900 px-4 py-2 text-sm text-white shadow-lg">
           {notice}
         </p>
       )}
@@ -438,7 +438,7 @@ function ReelVideo({
         type="button"
         onClick={onToggleMute}
         aria-label={muted ? t("Mete son an") : t("Koupe son an")}
-        className="absolute right-3 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white"
+        className="absolute right-3 top-[calc(env(safe-area-inset-top)+3.5rem)] flex h-11 w-11 items-center justify-center rounded-full bg-black/40 text-white md:top-4"
       >
         {muted ? <LineIcon name="mute" className="h-5 w-5" /> : <LineIcon name="headphones" className="h-5 w-5" />}
       </button>
