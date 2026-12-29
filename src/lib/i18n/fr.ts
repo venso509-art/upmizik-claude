@@ -2116,4 +2116,8 @@ export const FR: Record<string, string> = {
   "Otomatik: mizik an avan an oswa sa ki pi koute a": "Automatique : la musique mise en avant ou la plus écoutée",
   "Bouton “Koute sou UpMizik” la ap mennen moun sou mizik sa a.": "Le bouton « Écouter sur UpMizik » mènera vers cette musique.",
   "Chwazi youn nan mizik pa w yo": "Choisissez une de vos musiques",
+  "Swiv UpMizik sou WhatsApp": "Suivez UpMizik sur WhatsApp",
+  "Nouvèl sit la, konsèy pou atis yo ak dènye mizik yo, dirèk sou telefòn ou.": "Les nouvelles du site, des conseils pour les artistes et les dernières musiques, directement sur votre téléphone.",
+  "Swiv chèn nan": "Suivre la chaîne",
+  "Ou bezwen èd? Ekri nou": "Besoin d'aide ? Écrivez-nous",
 };

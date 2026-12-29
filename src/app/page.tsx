@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WHATSAPP_CHANNEL_URL, WHATSAPP_URL } from "@/lib/site";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { SongCard } from "@/components/SongCard";
@@ -303,6 +304,26 @@ export default async function Home(props: { searchParams: Promise<{ jan?: string
 
       {/* ===== SOSYAL: dènye pòs atis yo ===== */}
       <SocialStrip posts={withImageUrls(supabase, (feedRows ?? []) as FeedPost[])} now={now} />
+
+      {/* ===== CHÈN WHATSAPP: nouvèl + èd ===== */}
+      <section className="mx-auto max-w-6xl px-4 pb-16">
+        <div className="flex flex-col gap-6 border-t border-zinc-800 pt-10 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-xl">
+            <h2 className="text-2xl font-bold tracking-tight text-white">{t("Swiv UpMizik sou WhatsApp")}</h2>
+            <p className="mt-3 text-zinc-400">
+              {t("Nouvèl sit la, konsèy pou atis yo ak dènye mizik yo, dirèk sou telefòn ou.")}
+            </p>
+          </div>
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+            <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="btn-primary inline-block rounded-full px-6 py-3">
+              {t("Swiv chèn nan")}
+            </a>
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="px-2 py-3 text-sm text-zinc-300 underline-offset-4 hover:text-white hover:underline">
+              {t("Ou bezwen èd? Ekri nou")}
+            </a>
+          </div>
+        </div>
+      </section>
 
     </>
   );
