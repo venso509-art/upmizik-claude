@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { fromOurSite } from "@/lib/siteOrigin";
 import { bunnyConfig, createBunnyVideo, deleteBunnyVideo, runReelCleanup, tusCredentials } from "@/lib/bunny";
 
 // Start a reel: create the video on Bunny, record it (Pro artists only, checked in the DB),
 // and hand the browser short-lived credentials to upload the file straight to Bunny.
 export async function POST(request: Request) {
-  const origin = request.headers.get("origin");
-  if (origin && new URL(origin).host !== new URL(request.url).host) {
+  if (!fromOurSite(request)) {
     return NextResponse.json({ error: "Demann sa a pa soti sou UpMizik." }, { status: 403 });
   }
   const cfg = bunnyConfig();

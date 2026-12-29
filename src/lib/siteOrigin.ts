@@ -11,3 +11,17 @@ export function siteOrigin(request: NextRequest) {
   if (!ok) return "https://upmizik.com";
   return `${proto === "http" ? "http" : "https"}://${host}`;
 }
+
+// True when a browser request comes from UpMizik itself (or has no Origin header).
+// Behind Coolify, request.url is "localhost:3000", so compare the Origin against our own domain names.
+export function fromOurSite(request: Request) {
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  let name: string;
+  try {
+    name = new URL(origin).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  return name === "upmizik.com" || name === "www.upmizik.com" || name === "localhost" || name === "127.0.0.1";
+}
