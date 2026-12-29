@@ -40,12 +40,13 @@ type Row = {
   trim_start: number | string | null;
   trim_end: number | string | null;
   artist_id: string;
+  song_id: string | null;
   created_at: string;
   profiles: { display_name: string; avatar_url: string | null; is_verified: boolean | null; featured_song_id: string | null } | null;
 };
 
 const SELECT =
-  "id, title, hashtags, bunny_video_id, width, height, like_count, comment_count, share_count, view_count, cover_path, trim_start, trim_end, artist_id, created_at, profiles!reels_artist_id_fkey(display_name, avatar_url, is_verified, featured_song_id)";
+  "id, title, hashtags, bunny_video_id, width, height, like_count, comment_count, share_count, view_count, cover_path, trim_start, trim_end, artist_id, song_id, created_at, profiles!reels_artist_id_fkey(display_name, avatar_url, is_verified, featured_song_id)";
 
 // Ready, visible reels, newest first. Optionally only one artist's, or only one hashtag.
 export async function loadReels(
@@ -88,13 +89,21 @@ export async function loadReels(
       ? supabase.from("artist_follows").select("artist_id").eq("follower_id", opts.userId).in("artist_id", artistIds)
       : Promise.resolve({ data: [] as { artist_id: string }[] }),
     artistIds.length
-      ? supabase.from("songs").select("id, artist_id").in("artist_id", artistIds).is("archived_at", null).order("created_at", { ascending: false }).limit(200)
+      ? supabase.from("songs").select("id, artist_id").in("artist_id", artistIds).is("archived_at", null).order("listen_count", { ascending: false }).limit(500)
       : Promise.resolve({ data: [] as { id: string; artist_id: string }[] }),
   ]);
   const liked = new Set(((likesRes.data ?? []) as { reel_id: string }[]).map((m) => m.reel_id));
   const following = new Set(((followsRes.data ?? []) as { artist_id: string }[]).map((m) => m.artist_id));
-  const latestSong = new Map<string, string>();
-  for (const s of (songsRes.data ?? []) as { id: string; artist_id: string }[]) if (!latestSong.has(s.artist_id)) latestSong.set(s.artist_id, s.id);
+  // Songs that can still be played, and each artist's most listened one
+  const playable = new Set<string>();
+  const topSong = new Map<string, string>();
+  for (const s of (songsRes.data ?? []) as { id: string; artist_id: string }[]) {
+    playable.add(s.id);
+    if (!topSong.has(s.artist_id)) topSong.set(s.artist_id, s.id);
+  }
+  // The song the artist picked for this reel, else their featured song, else their most listened
+  const songFor = (r: Row) =>
+    [r.song_id, r.profiles?.featured_song_id].find((id): id is string => !!id && playable.has(id)) ?? topSong.get(r.artist_id) ?? null;
   const num = (v: number | string | null) => (v === null || v === undefined ? null : Number(v));
 
   return rows.flatMap((r) => {
@@ -117,7 +126,7 @@ export async function loadReels(
         trimEnd: num(r.trim_end),
         liked: liked.has(r.id),
         following: following.has(r.artist_id),
-        songId: (r.profiles?.featured_song_id && latestSong.has(r.artist_id) ? r.profiles.featured_song_id : latestSong.get(r.artist_id)) ?? null,
+        songId: songFor(r),
         artistId: r.artist_id,
         artistName: r.profiles?.display_name ?? "Atis",
         artistAvatar: r.profiles?.avatar_url ?? null,
