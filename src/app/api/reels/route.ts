@@ -23,12 +23,14 @@ export async function POST(request: Request) {
     coverPath?: unknown;
     trimStart?: unknown;
     trimEnd?: unknown;
+    songId?: unknown;
   } | null;
   const title = typeof body?.title === "string" ? body.title.replace(/\s+/g, " ").trim().slice(0, 150) : "";
   const hashtags = Array.isArray(body?.hashtags) ? body.hashtags.filter((h): h is string => typeof h === "string").slice(0, 10) : [];
   if (!title) return NextResponse.json({ error: "Mete yon tit." }, { status: 400 });
   if (body?.rights !== true) return NextResponse.json({ error: "Konfime ou gen dwa sou videyo a ak mizik li." }, { status: 400 });
   const coverPath = typeof body?.coverPath === "string" ? body.coverPath : null;
+  const songId = typeof body?.songId === "string" && /^[0-9a-f-]{36}$/i.test(body.songId) ? body.songId : null;
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.round(v * 10) / 10 : null);
   const trimStart = num(body?.trimStart);
   const trimEnd = num(body?.trimEnd);
@@ -49,6 +51,7 @@ export async function POST(request: Request) {
     p_cover_path: coverPath,
     p_trim_start: trimStart,
     p_trim_end: trimEnd,
+    p_song_id: songId,
   });
   if (error || !reelId) {
     await deleteBunnyVideo(cfg, videoId);

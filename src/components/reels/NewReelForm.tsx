@@ -30,7 +30,7 @@ function readDuration(file: File): Promise<{ seconds: number; url: string }> {
   });
 }
 
-export function NewReelForm() {
+export function NewReelForm({ songs }: { songs: { id: string; title: string }[] }) {
   const { t } = useT();
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
@@ -42,6 +42,7 @@ export function NewReelForm() {
   const [trim, setTrim] = useState<{ start: number; end: number } | null>(null);
   const [coverAt, setCoverAt] = useState(0);
   const [rights, setRights] = useState(false);
+  const [songId, setSongId] = useState("");
   const previewRef = useRef<HTMLVideoElement>(null);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -141,6 +142,7 @@ export function NewReelForm() {
         coverPath,
         trimStart: trim?.start ?? null,
         trimEnd: trim?.end ?? null,
+        songId: songId || null,
       }),
     }).catch(() => null);
     const d = (await res?.json().catch(() => null)) as { reelId?: string; upload?: Upload; error?: string } | null;
@@ -288,6 +290,28 @@ export function NewReelForm() {
         />
         <p className="mt-1 text-xs text-zinc-500">{t("Jiska 10, separe ak yon espas.")}</p>
       </div>
+
+      {songs.length > 0 && (
+        <div>
+          <label htmlFor="reel-song" className="mb-1.5 block text-sm font-medium text-zinc-300">
+            {t("Mizik pou moun yo koute")}
+          </label>
+          <select
+            id="reel-song"
+            value={songId}
+            onChange={(e) => setSongId(e.target.value)}
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-white focus:border-citron-400 focus:outline-none"
+          >
+            <option value="">{t("Otomatik: mizik an avan an oswa sa ki pi koute a")}</option>
+            {songs.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.title}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-zinc-500">{t("Bouton “Koute sou UpMizik” la ap mennen moun sou mizik sa a.")}</p>
+        </div>
+      )}
 
       <label className="flex cursor-pointer items-start gap-3 text-sm text-zinc-300">
         <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} required className="mt-0.5 h-4 w-4 accent-citron-400" />

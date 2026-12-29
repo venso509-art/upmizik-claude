@@ -6,6 +6,7 @@ import { AuthCard } from "@/components/auth/ui";
 import { NewReelForm } from "@/components/reels/NewReelForm";
 import { isPro } from "@/lib/pro";
 import { getT } from "@/lib/i18n/server";
+import { displayTitle } from "@/lib/displayTitle";
 
 export const metadata: Metadata = { title: "Mete yon reel | UpMizik" };
 
@@ -29,9 +30,17 @@ export default async function NewReelPage() {
     );
   }
 
+  const { data: songs } = await supabase
+    .from("songs")
+    .select("id, title")
+    .eq("artist_id", user.id)
+    .is("archived_at", null)
+    .order("created_at", { ascending: false })
+    .limit(200);
+
   return (
     <AuthCard title={t("Mete yon reel")} subtitle={t("Yon videyo vètikal jiska 60 segonn, Full HD oswa 4K.")}>
-      <NewReelForm />
+      <NewReelForm songs={(songs ?? []).map((s) => ({ id: s.id, title: displayTitle(s.title) }))} />
     </AuthCard>
   );
 }
