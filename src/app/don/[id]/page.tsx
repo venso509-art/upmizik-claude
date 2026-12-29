@@ -31,9 +31,17 @@ async function getArtist(id: string) {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const artist = await getArtist(params.id);
-  return artist
-    ? { title: `Sipòte ${artist.display_name} | UpMizik`, description: `Fè yon don bay ${artist.display_name} ak MonCash oswa NatCash.` }
-    : { title: "Atis pa jwenn | UpMizik" };
+  if (!artist) return { title: "Atis pa jwenn | UpMizik" };
+  const title = `Sipòte ${artist.display_name} sou UpMizik`;
+  const description = `Fè yon don bay ${artist.display_name} ak MonCash oswa NatCash.`;
+  // Link preview shows the artist's photo
+  const images = [{ url: artist.avatar_url ?? "/og.jpg", alt: artist.display_name }];
+  return {
+    title: `Sipòte ${artist.display_name} | UpMizik`,
+    description,
+    openGraph: { type: "profile", siteName: "UpMizik", title, description, url: `/don/${artist.id}`, images },
+    twitter: { card: "summary_large_image", title, description, images: [artist.avatar_url ?? "/og.jpg"] },
+  };
 }
 
 const STEPS = [
