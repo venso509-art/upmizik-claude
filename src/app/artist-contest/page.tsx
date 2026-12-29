@@ -15,11 +15,29 @@ import { getT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata(props: { searchParams: Promise<{ atis?: string }> }): Promise<Metadata> {
   const t = await getT();
+  const description = t("Chak mwa, atis ayisyen yo antre ak yon chante epi fanatik yo sipòte yo. Rive $50 oswa $100 pou yo jwenn plis lajan ak plis vizibilite sou UpMizik.");
+  const base: Metadata = { title: "Artist Contest | UpMizik", description };
+  // A link to one artist's contest card (?atis=…) previews with that artist's photo
+  const { atis } = await props.searchParams;
+  if (!atis || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(atis)) return base;
+  const { data: artist } = await (await createClient())
+    .from("profiles")
+    .select("display_name, avatar_url")
+    .eq("id", atis)
+    .eq("role", "artist")
+    .eq("status", "approved")
+    .is("archived_at", null)
+    .maybeSingle();
+  if (!artist) return base;
+  const title = `${artist.display_name} · Artist Contest UpMizik`;
+  const images = [{ url: artist.avatar_url ?? "/og.jpg", alt: artist.display_name }];
   return {
-    title: "Artist Contest | UpMizik",
-    description: t("Chak mwa, atis ayisyen yo antre ak yon chante epi fanatik yo sipòte yo. Rive $50 oswa $100 pou yo jwenn plis lajan ak plis vizibilite sou UpMizik."),
+    title,
+    description,
+    openGraph: { siteName: "UpMizik", title, description, url: `/artist-contest?atis=${atis}`, images },
+    twitter: { card: "summary_large_image", title, description, images: [artist.avatar_url ?? "/og.jpg"] },
   };
 }
 
