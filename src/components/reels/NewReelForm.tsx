@@ -74,16 +74,39 @@ export function NewReelForm({ songs }: { songs: { id: string; title: string }[] 
     }
   }
 
-  // Grab the frame shown in the preview as a JPEG (max 720 px wide)
+  // Grab the frame shown in the preview as a JPEG (max 720 px wide).
+  // A black (or almost black) frame is not kept: Bunny's own thumbnail is shown instead.
   async function captureCover(): Promise<Blob | null> {
     const v = previewRef.current;
     if (!v || !v.videoWidth) return null;
+    if (v.seeking) await new Promise((r) => v.addEventListener("seeked", r, { once: true }));
     const w = Math.min(720, v.videoWidth);
     const canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = Math.round((v.videoHeight / v.videoWidth) * w);
-    canvas.getContext("2d")?.drawImage(v, 0, 0, canvas.width, canvas.height);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+    try {
+      const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      let sum = 0;
+      let n = 0;
+      for (let i = 0; i < data.length; i += 4 * 97) {
+        sum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+        n++;
+      }
+      if (n && sum / n < 18) return null;
+    } catch {
+      return null;
+    }
     return new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+  }
+
+  // Default preview image: a bit into the clip, not the first frame (often black)
+  function defaultCoverAt(duration: number) {
+    const start = trim?.start ?? 0;
+    const end = trim?.end ?? duration;
+    return Math.min(end, start + Math.max(1, (end - start) * 0.25));
   }
 
   function seekCover(sec: number) {
@@ -220,7 +243,7 @@ export function NewReelForm({ songs }: { songs: { id: string; title: string }[] 
             muted
             playsInline
             preload="auto"
-            onLoadedData={() => seekCover(trim?.start ?? 0)}
+            onLoadedData={(e) => seekCover(defaultCoverAt(e.currentTarget.duration || 0))}
           />
           <div>
             <label htmlFor="reel-cover" className="mb-1.5 block text-sm font-medium text-zinc-300">

@@ -40,7 +40,7 @@ export function ReelsBrowse({ reels, canPost, query }: { reels: Reel[]; canPost:
         <p className="mt-10 text-center text-zinc-400">{t("Poko gen reels.")}</p>
       ) : (
         <>
-          {perArtist.length > 1 && !query?.atis && (
+          {perArtist.length > 0 && !query?.atis && (
             <section className="mt-5" aria-label={t("Atis yo")}>
               <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {perArtist.map((r) => (
