@@ -240,25 +240,16 @@ export async function requestPasswordReset(formData: FormData): Promise<QuickAut
   return { ok: true };
 }
 
-// Verifye kòd la: dabò kòd imèl otomatik la (Supabase), apre sa kòd admin nan te voye sou WhatsApp
+// Verifye kòd la.
+// - Kòd WhatsApp (admin nan te voye l): nou verifye l isit la menm.
+// - Kòd imèl otomatik la (Supabase): nou tcheke fòma a sèlman. Nou verifye l vrèman nan
+//   dènye etap la (resetPasswordWithCode), pou moun nan pa konekte anvan l chwazi nouvo modpas li.
 export async function verifyResetCode(email: string, code: string): Promise<QuickAuthResult> {
   if (!/^\d{6}$/.test(code.trim())) return { error: tk("Kòd la gen 6 chif.") };
   const supabase = await createClient();
 
-  const otp = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: "recovery" });
-  if (!otp.error && otp.data.user) {
-    // Kòd imèl la bon: moun nan konekte. Men yon kont bloke (oswa atis ki poko apwouve) pa rete konekte.
-    const { data: profile } = await supabase.from("profiles").select("role, status").eq("id", otp.data.user.id).single();
-    const blocked =
-      profile?.status === "blocked"
-        ? tk("Kont ou bloke. Kontakte ekip UpMizik la: upmizikcontact@gmail.com.")
-        : await artistLoginBlock(supabase, otp.data.user.id, profile);
-    if (blocked) {
-      await supabase.auth.signOut();
-      return { error: blocked };
-    }
-    return { ok: true };
-  }
+  const { data: hasWhatsAppCode } = await supabase.rpc("has_password_reset", { p_email: email.trim() });
+  if (!hasWhatsAppCode) return { ok: true };
 
   const { data, error } = await supabase.rpc("verify_reset_code", { p_email: email.trim(), p_code: code.trim() });
   if (error) return { error: `Gen yon erè ki rive: ${error.message}` };
@@ -278,19 +269,34 @@ export async function resetPasswordWithCode(formData: FormData): Promise<QuickAu
   if (password !== confirm) return { error: tk("2 modpas yo pa menm.") };
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: hasWhatsAppCode } = await supabase.rpc("has_password_reset", { p_email: email });
 
-  if (user?.email && user.email.toLowerCase() === email.toLowerCase()) {
-    // Chemen imèl otomatik la: verifyResetCode te deja konekte moun nan ak kòd la
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) return { error: translateError(error) };
-    await supabase.rpc("complete_password_reset_email");
-  } else {
+  if (hasWhatsAppCode) {
     const { data, error } = await supabase.rpc("reset_password_with_code", { p_email: email, p_code: code, p_new_password: password });
     if (error) return { error: `Gen yon erè ki rive: ${error.message}` };
     if (data) return { error: String(data) };
+  } else {
+    // Kòd imèl otomatik la: verifye l kounye a, apre sa chanje modpas la
+    const otp = await supabase.auth.verifyOtp({ email: email.toLowerCase(), token: code, type: "recovery" });
+    if (otp.error || !otp.data.user) return { error: tk("Kòd la pa bon oswa li ekspire. Mande yon nouvo kòd.") };
+
+    // Yon kont bloke (oswa atis ki poko apwouve) pa ka chanje modpas li pou l konekte
+    const { data: profile } = await supabase.from("profiles").select("role, status").eq("id", otp.data.user.id).single();
+    const blocked =
+      profile?.status === "blocked"
+        ? tk("Kont ou bloke. Kontakte ekip UpMizik la: upmizikcontact@gmail.com.")
+        : await artistLoginBlock(supabase, otp.data.user.id, profile);
+    if (blocked) {
+      await supabase.auth.signOut();
+      return { error: blocked };
+    }
+
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) {
+      await supabase.auth.signOut();
+      return { error: translateError(error) };
+    }
+    await supabase.rpc("complete_password_reset_email");
   }
 
   const res = await passwordLogin(email, password);

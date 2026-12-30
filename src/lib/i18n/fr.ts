@@ -2128,4 +2128,5 @@ export const FR: Record<string, string> = {
   "Pou moun ki pa ka louvri imèl yo ankò: ekip UpMizik la ap voye kòd la sou WhatsApp.": "Si vous n'avez plus accès à votre e-mail : l'équipe UpMizik vous enverra le code sur WhatsApp.",
   "<b>Kòd la sou wout!</b> Nou voye l nan {to}. Gade nan bwat imèl ou (ak spam yo), kopye kòd la epi mete l isit la.": "<b>Le code est en route !</b> Nous l'avons envoyé à {to}. Regardez dans votre boîte mail (et les spams), copiez le code et collez-le ici.",
   "Mete kòd 6 chif ou resevwa a.": "Entrez le code à 6 chiffres que vous avez reçu.",
+  "Kòd la pa bon oswa li ekspire. Mande yon nouvo kòd.": "Le code est incorrect ou a expiré. Demandez un nouveau code.",
 };
