@@ -13,6 +13,7 @@ import { SplashScreen } from "@/components/SplashScreen";
 import { NoZoom } from "@/components/NoZoom";
 import { OfflineNotification } from "@/components/OfflineNotification";
 import { InstallAppPrompt } from "@/components/InstallAppPrompt";
+import { WhatsAppChannelPrompt } from "@/components/WhatsAppChannelPrompt";
 import { SPLASH_HEAD_SCRIPT } from "@/lib/splash";
 import { getSettings } from "@/lib/settings-server";
 import { PlayerProvider } from "@/components/player/PlayerProvider";
@@ -108,6 +109,8 @@ export default async function RootLayout({
             <BoostPopup />
             {/* 🔔 Moun ki konekte: aktive notifikasyon sou telefòn (yon fwa, apre 25 s) */}
             <PushPrompt />
+            {/* Vizitè yo: envitasyon pou antre nan chèn WhatsApp la (apre 20 s, pa janm ak yon lòt fenèt) */}
+            <WhatsAppChannelPrompt />
             <ServiceWorkerRegister />
           </PlayerProvider>
         </SettingsProvider>

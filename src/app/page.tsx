@@ -306,7 +306,7 @@ export default async function Home(props: { searchParams: Promise<{ jan?: string
       <SocialStrip posts={withImageUrls(supabase, (feedRows ?? []) as FeedPost[])} now={now} />
 
       {/* ===== CHÈN WHATSAPP: nouvèl + èd ===== */}
-      <section className="mx-auto max-w-6xl px-4 pb-16">
+      <section id="whatsapp" className="mx-auto max-w-6xl px-4 pb-16">
         <div className="flex flex-col gap-6 border-t border-zinc-800 pt-10 md:flex-row md:items-end md:justify-between">
           <div className="max-w-xl">
             <h2 className="text-2xl font-bold tracking-tight text-white">{t("Swiv UpMizik sou WhatsApp")}</h2>

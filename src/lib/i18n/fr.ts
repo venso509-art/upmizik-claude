@@ -2120,4 +2120,6 @@ export const FR: Record<string, string> = {
   "Nouvèl sit la, konsèy pou atis yo ak dènye mizik yo, dirèk sou telefòn ou.": "Les nouvelles du site, des conseils pour les artistes et les dernières musiques, directement sur votre téléphone.",
   "Swiv chèn nan": "Suivre la chaîne",
   "Ou bezwen èd? Ekri nou": "Besoin d'aide ? Écrivez-nous",
+  "Nouvo mizik, konkou ak nouvèl atis yo, dirèk sou telefòn ou.": "Nouvelles musiques, concours et nouvelles des artistes, directement sur votre téléphone.",
+  "Antre nan chèn nan": "Rejoindre la chaîne",
 };
