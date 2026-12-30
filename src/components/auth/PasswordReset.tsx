@@ -47,6 +47,19 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
     });
   }
 
+  // Bouton "Kole kòd la": li kòd la nan sa moun nan te kopye nan imèl la (egz: "Kòd ou: 123456")
+  async function pasteCode() {
+    setError(undefined);
+    try {
+      const text = await navigator.clipboard.readText();
+      const found = text.match(/\d{6}/) ?? text.replace(/\D/g, "").match(/^\d{6}$/);
+      if (found) setCode(found[0]);
+      else setError(t("Nou pa jwenn kòd 6 chif la nan sa w kopye a. Kopye kòd la nan imèl la epi eseye ankò."));
+    } catch {
+      setError(t("Telefòn nan pa kite n li sa w kopye a. Kenbe dwèt ou sou kare kòd la epi chwazi « Coller »."));
+    }
+  }
+
   function submitCode(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     run(async () => {
@@ -190,16 +203,24 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
           />
         </Field>
         <Field label={t("Kòd la (6 chif)")}>
-          <input
-            required
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            placeholder="123456"
-            className={`${inputClass} text-center font-mono text-2xl tracking-[0.5em]`}
-          />
+          <div className="flex gap-2">
+            <input
+              required
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              placeholder="123456"
+              className={`${inputClass} min-w-0 flex-1 text-center font-mono text-2xl tracking-[0.5em]`}
+            />
+            <button
+              type="button"
+              onClick={pasteCode}
+              className="shrink-0 rounded-lg border border-zinc-700 px-3 text-sm font-semibold text-zinc-200 transition hover:border-zinc-500 hover:text-white"
+            >
+              {t("Kole kòd la")}
+            </button>
+          </div>
         </Field>
 
         <FormMessage error={error} />
