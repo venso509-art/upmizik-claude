@@ -2137,4 +2137,5 @@ export const FR: Record<string, string> = {
   "Kole kòd la": "Coller le code",
   "Nou pa jwenn kòd 6 chif la nan sa w kopye a. Kopye kòd la nan imèl la epi eseye ankò.": "Nous n'avons pas trouvé le code à 6 chiffres dans ce que vous avez copié. Copiez le code dans l'e-mail et réessayez.",
   "Telefòn nan pa kite n li sa w kopye a. Kenbe dwèt ou sou kare kòd la epi chwazi « Coller ».": "Votre téléphone ne nous laisse pas lire ce que vous avez copié. Appuyez longuement sur la case du code et choisissez « Coller ».",
+  "Retounen": "Retour",
 };

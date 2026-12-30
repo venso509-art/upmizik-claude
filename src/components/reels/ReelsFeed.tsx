@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type Hls from "hls.js";
 import { useT } from "@/components/LangProvider";
 import { LineIcon } from "@/components/LineIcon";
@@ -39,6 +40,7 @@ const count = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 :
 
 export function ReelsFeed({ initial, userId, isAdmin, canPost, query }: Props) {
   const { t } = useT();
+  const router = useRouter();
   const [reels, setReels] = useState(initial);
   const [active, setActive] = useState(0);
   const [muted, setMuted] = useState(true);
@@ -126,8 +128,25 @@ export function ReelsFeed({ initial, userId, isAdmin, canPost, query }: Props) {
     flash(t("Reel la efase."));
   }
 
+  // Flèch « < » anlè agoch: retounen nan paj anvan an (oswa sou akèy si moun nan te rive dirèk sou yon reel)
+  function goBack() {
+    const fromSite = typeof document !== "undefined" && document.referrer.startsWith(window.location.origin);
+    if (fromSite && window.history.length > 1) router.back();
+    else router.push("/");
+  }
+
   return (
     <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] top-0 z-40 bg-black md:relative md:inset-auto md:z-auto md:h-[calc(100dvh-4.5rem)]">
+      <button
+        type="button"
+        onClick={goBack}
+        aria-label={t("Retounen")}
+        className="absolute left-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/40 text-white transition hover:bg-black/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white md:top-4"
+      >
+        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      </button>
       <div ref={listRef} className="mx-auto h-full max-w-[min(100%,calc(100dvh*9/16))] snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {reels.length === 0 && (
           <div className="flex h-full flex-col items-center justify-center gap-4 px-8 text-center">
