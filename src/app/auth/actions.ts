@@ -26,6 +26,8 @@ function translateError(error: AuthError): string {
       return tk("Modpas la twò fèb. Itilize omwen 8 karaktè.");
     case "over_email_send_rate_limit":
       return tk("Nou voye twòp imèl konfimasyon nan dènye èdtan an. Eseye ankò pita.");
+    case "same_password":
+      return tk("Chwazi yon modpas ki diferan de ansyen an.");
     case "over_request_rate_limit":
       return tk("Twòp tantativ soti nan koneksyon ou. Tann kèk minit epi eseye ankò.");
     default:
@@ -211,23 +213,54 @@ export async function checkPasswordReset(email: string): Promise<boolean> {
   return data === true;
 }
 
+// "Mwen bliye modpas mwen":
+// - IMÈL (otomatik): Supabase voye yon kòd 6 chif pa Resend (noreply@upmizik.com), SÈLMAN
+//   bay imèl kont lan. Pa janm bay yon lòt adrès: konsa pèsonn pa ka resevwa kòd yon lòt kont.
+// - WHATSAPP (sekou, pou moun ki pa gen aksè ak imèl yo ankò): sit la kreye yon kòd epi
+//   admin nan voye l alamen (/admin/modpas), tankou anvan.
 export async function requestPasswordReset(formData: FormData): Promise<QuickAuthResult> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const kind = formData.get("contact_kind") === "email" ? "email" : "whatsapp";
   const contact = String(formData.get("contact") ?? "").trim();
 
   if (!EMAIL_RE.test(email)) return { error: tk("Mete imèl kont ou an.") };
-  if (kind === "whatsapp" && contact.replace(/\D/g, "").length < 8) return { error: tk("Mete yon nimewo WhatsApp valid (egz: +509 3412 3456).") };
-  if (kind === "email" && !EMAIL_RE.test(contact)) return { error: tk("Mete yon imèl valid kote pou n voye kòd la.") };
+  const supabase = await createClient();
 
-  const { error } = await (await createClient()).rpc("request_password_reset", { p_email: email, p_contact_kind: kind, p_contact: contact });
+  if (kind === "email") {
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    if (error) return { error: translateError(error) };
+    // Pou admin nan wè l nan /admin/modpas (li pa bezwen fè anyen)
+    await supabase.rpc("log_password_reset_email", { p_email: email });
+    return { ok: true };
+  }
+
+  if (contact.replace(/\D/g, "").length < 8) return { error: tk("Mete yon nimewo WhatsApp valid (egz: +509 3412 3456).") };
+  const { error } = await supabase.rpc("request_password_reset", { p_email: email, p_contact_kind: kind, p_contact: contact });
   if (error) return { error: error.message };
   return { ok: true };
 }
 
+// Verifye kòd la: dabò kòd imèl otomatik la (Supabase), apre sa kòd admin nan te voye sou WhatsApp
 export async function verifyResetCode(email: string, code: string): Promise<QuickAuthResult> {
   if (!/^\d{6}$/.test(code.trim())) return { error: tk("Kòd la gen 6 chif.") };
-  const { data, error } = await (await createClient()).rpc("verify_reset_code", { p_email: email.trim(), p_code: code.trim() });
+  const supabase = await createClient();
+
+  const otp = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: "recovery" });
+  if (!otp.error && otp.data.user) {
+    // Kòd imèl la bon: moun nan konekte. Men yon kont bloke (oswa atis ki poko apwouve) pa rete konekte.
+    const { data: profile } = await supabase.from("profiles").select("role, status").eq("id", otp.data.user.id).single();
+    const blocked =
+      profile?.status === "blocked"
+        ? tk("Kont ou bloke. Kontakte ekip UpMizik la: upmizikcontact@gmail.com.")
+        : await artistLoginBlock(supabase, otp.data.user.id, profile);
+    if (blocked) {
+      await supabase.auth.signOut();
+      return { error: blocked };
+    }
+    return { ok: true };
+  }
+
+  const { data, error } = await supabase.rpc("verify_reset_code", { p_email: email.trim(), p_code: code.trim() });
   if (error) return { error: `Gen yon erè ki rive: ${error.message}` };
   if (data) return { error: String(data) };
   return { ok: true };
@@ -244,9 +277,21 @@ export async function resetPasswordWithCode(formData: FormData): Promise<QuickAu
   if (pwProblem) return { error: pwProblem };
   if (password !== confirm) return { error: tk("2 modpas yo pa menm.") };
 
-  const { data, error } = await (await createClient()).rpc("reset_password_with_code", { p_email: email, p_code: code, p_new_password: password });
-  if (error) return { error: `Gen yon erè ki rive: ${error.message}` };
-  if (data) return { error: String(data) };
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (user?.email && user.email.toLowerCase() === email.toLowerCase()) {
+    // Chemen imèl otomatik la: verifyResetCode te deja konekte moun nan ak kòd la
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) return { error: translateError(error) };
+    await supabase.rpc("complete_password_reset_email");
+  } else {
+    const { data, error } = await supabase.rpc("reset_password_with_code", { p_email: email, p_code: code, p_new_password: password });
+    if (error) return { error: `Gen yon erè ki rive: ${error.message}` };
+    if (data) return { error: String(data) };
+  }
 
   const res = await passwordLogin(email, password);
   if (res.error) return { ok: true, message: `Modpas ou chanje ✅ ${res.error}` };

@@ -9,6 +9,7 @@ import { PasswordResetList, type AdminPasswordReset } from "@/components/admin/P
 export const metadata: Metadata = { title: "Admin: Modpas | UpMizik" };
 
 const TABS = [
+  { key: "auto", label: "📧 Imèl otomatik", statuses: [] },
   { key: "pending", label: "⏳ Pou voye", statuses: ["pending"] },
   { key: "sent", label: "📨 Voye", statuses: ["sent"] },
   { key: "done", label: "✅ Fini", statuses: ["used", "locked", "cancelled"] },
@@ -29,6 +30,16 @@ type Row = {
   user: { display_name: string } | { display_name: string }[] | null;
 };
 
+type AutoRow = {
+  id: string;
+  email: string;
+  created_at: string;
+  completed_at: string | null;
+  user: { display_name: string } | { display_name: string }[] | null;
+};
+
+const fmt = (iso: string) => new Date(iso).toLocaleString("fr-HT", { dateStyle: "short", timeStyle: "short" });
+
 // Moun ki bliye modpas yo mande yon kòd; admin nan voye l ba yo sou WhatsApp oswa pa imèl
 export default async function AdminPasswordResetsPage(props: { searchParams: Promise<{ status?: string }> }) {
   const searchParams = await props.searchParams;
@@ -38,6 +49,14 @@ export default async function AdminPasswordResetsPage(props: { searchParams: Pro
   if (!(await isAdmin(supabase, user.id))) redirect("/");
 
   const tab = TABS.find((t) => t.key === searchParams.status) ?? TABS[0];
+  const autoPromise = supabase
+    .from("password_reset_emails")
+    .select("id, email, created_at, completed_at, user:profiles!password_reset_emails_user_id_fkey(display_name)")
+    .order("created_at", { ascending: false })
+    .limit(100)
+    .returns<AutoRow[]>();
+  const autoCount = supabase.from("password_reset_emails").select("id", { count: "exact", head: true });
+  const [{ data: autoData }, { count: autoTotal }] = await Promise.all([autoPromise, autoCount]);
   const [{ data, error }, ...counts] = await Promise.all([
     supabase
       .from("password_resets")
@@ -46,7 +65,7 @@ export default async function AdminPasswordResetsPage(props: { searchParams: Pro
       .order("created_at", { ascending: false })
       .limit(100)
       .returns<Row[]>(),
-    ...TABS.map((t) => supabase.from("password_resets").select("id", { count: "exact", head: true }).in("status", [...t.statuses])),
+    ...TABS.map((t) => t.statuses.length === 0 ? Promise.resolve({ count: autoTotal ?? 0 }) : supabase.from("password_resets").select("id", { count: "exact", head: true }).in("status", [...t.statuses])),
   ]);
 
   const requests: AdminPasswordReset[] = (data ?? []).map((r) => {
@@ -73,8 +92,8 @@ export default async function AdminPasswordResetsPage(props: { searchParams: Pro
 
       <h1 className="text-3xl font-extrabold tracking-tight text-white">🔑 Demann chanje modpas</h1>
       <p className="mt-1 text-zinc-400">
-        Sit la kreye yon kòd 6 chif pou chak demann. Voye l bay moun nan sou WhatsApp oswa pa imèl: li mete l sou paj Konekte a epi li chwazi
-        yon nouvo modpas. Verifye non an ak imèl la anvan w voye kòd la.
+        Pa imèl: kòd la pati otomatikman nan imèl kont lan (noreply@upmizik.com), ou pa gen anyen pou fè. Pa WhatsApp (moun ki pa ka louvri
+        imèl yo ankò): voye kòd la ba yo, epi verifye non an ak imèl la anvan.
       </p>
 
       <nav className="mt-6 flex flex-wrap gap-2">
@@ -91,7 +110,31 @@ export default async function AdminPasswordResetsPage(props: { searchParams: Pro
         ))}
       </nav>
 
-      {error ? (
+      {tab.key === "auto" ? (
+        <div className="mt-6 divide-y divide-zinc-800 rounded-xl border border-zinc-800">
+          {(autoData ?? []).length === 0 ? (
+            <p className="p-4 text-sm text-zinc-400">Pa gen demann imèl otomatik pou kounye a.</p>
+          ) : (
+            (autoData ?? []).map((r) => {
+              const u = Array.isArray(r.user) ? r.user[0] : r.user;
+              return (
+                <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-white">{u?.display_name ?? "Itilizatè"}</p>
+                    <p className="truncate text-zinc-400">{r.email}</p>
+                  </div>
+                  <div className="text-right text-zinc-400">
+                    <p>Kòd voye: {fmt(r.created_at)}</p>
+                    <p className={r.completed_at ? "text-emerald-400" : "text-zinc-500"}>
+                      {r.completed_at ? `Modpas chanje: ${fmt(r.completed_at)}` : "Poko chanje modpas li"}
+                    </p>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      ) : error ? (
         <p className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
           Paj la pa ka chaje demann yo. Kouri migration 20261205000000_password_reset_codes.sql nan Supabase.
         </p>

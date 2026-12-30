@@ -15,15 +15,15 @@ const buttonClass =
   "w-full rounded-lg btn-primary px-4 py-3 font-semibold transition disabled:cursor-not-allowed disabled:opacity-60";
 
 // "Mwen bliye modpas mwen" an 3 etap:
-// 1. moun nan mande yon kòd (imèl kont lan + WhatsApp oswa imèl kote pou n voye l)
-// 2. li mete kòd 6 chif ekip UpMizik la voye ba li a
+// 1. moun nan mande yon kòd: pa imèl (otomatik, bay imèl kont lan sèlman) oswa sou WhatsApp (admin nan voye l)
+// 2. li mete kòd 6 chif la
 // 3. li chwazi yon nouvo modpas epi li konekte touswit
 export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEmail: string; initialStep: ResetStep; onBack: () => void }) {
   const { t } = useT();
   const router = useRouter();
   const [step, setStep] = useState<Step>(initialStep);
   const [email, setEmail] = useState(initialEmail);
-  const [kind, setKind] = useState<"whatsapp" | "email">("whatsapp");
+  const [kind, setKind] = useState<"whatsapp" | "email">("email");
   const [contact, setContact] = useState("");
   const [code, setCode] = useState("");
   const [sentTo, setSentTo] = useState<string>();
@@ -42,7 +42,7 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
     run(async () => {
       const res = await requestPasswordReset(fd);
       if (res.error) return setError(res.error);
-      setSentTo(kind === "whatsapp" ? `WhatsApp ${contact}` : `imèl ${contact}`);
+      setSentTo(kind === "whatsapp" ? `WhatsApp ${contact}` : email);
       setStep("code");
     });
   }
@@ -93,7 +93,7 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
     return (
       <form onSubmit={submitRequest} className="space-y-5">
         <div className="rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/10 p-4 text-sm text-fuchsia-100">
-          <Rich text={t("<b>Chanje modpas ou.</b> Ekip UpMizik la ap voye yon <b>kòd 6 chif</b> ba ou sou WhatsApp oswa pa imèl. Ak kòd la, w ap ka chwazi yon nouvo modpas.")} />
+          <Rich text={t("<b>Chanje modpas ou.</b> N ap voye yon <b>kòd 6 chif</b> ba ou pa imèl, touswit. Ak kòd la, w ap ka chwazi yon nouvo modpas.")} />
         </div>
 
         <Field label={t("Imèl kont ou")}>
@@ -118,7 +118,7 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
                 type="button"
                 onClick={() => {
                   setKind(k);
-                  setContact(k === "email" ? email : "");
+                  setContact("");
                 }}
                 className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${
                   kind === k ? "border-fuchsia-500 bg-fuchsia-500/15 text-white" : "border-zinc-800 text-zinc-400 hover:border-zinc-600"
@@ -129,15 +129,22 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
             ))}
           </div>
           <input type="hidden" name="contact_kind" value={kind} />
-          <input
-            name="contact"
-            type={kind === "email" ? "email" : "tel"}
-            required
-            value={contact}
-            onChange={(e) => setContact(e.target.value)}
-            placeholder={kind === "email" ? "ou@egzanp.com" : "+509 3412 3456"}
-            className={`${inputClass} mt-2`}
-          />
+          {kind === "email" ? (
+            <p className="mt-2 text-xs text-zinc-400">{t("Kòd la ap rive otomatikman nan imèl kont ou an, nan kèk segonn. Gade nan spam yo tou.")}</p>
+          ) : (
+            <>
+              <input
+                name="contact"
+                type="tel"
+                required
+                value={contact}
+                onChange={(e) => setContact(e.target.value)}
+                placeholder="+509 3412 3456"
+                className={`${inputClass} mt-2`}
+              />
+              <p className="mt-2 text-xs text-zinc-400">{t("Pou moun ki pa ka louvri imèl yo ankò: ekip UpMizik la ap voye kòd la sou WhatsApp.")}</p>
+            </>
+          )}
         </div>
 
         <FormMessage error={error} />
@@ -155,7 +162,11 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
   if (step === "code") {
     return (
       <form onSubmit={submitCode} className="space-y-5">
-        {sentTo ? (
+        {sentTo && kind === "email" ? (
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-100">
+            <Rich text={t("<b>Kòd la sou wout!</b> Nou voye l nan {to}. Gade nan bwat imèl ou (ak spam yo), kopye kòd la epi mete l isit la.", { to: sentTo })} />
+          </div>
+        ) : sentTo ? (
           <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-100">
             <Rich text={t("<b>Demann ou an rive!</b> Ekip UpMizik la ap voye kòd la ba ou sou {to}. Lè w resevwa l, kopye l epi mete l isit la.", { to: sentTo })} />
             <br />
@@ -163,7 +174,7 @@ export function PasswordReset({ initialEmail, initialStep, onBack }: { initialEm
           </div>
         ) : (
           <div className="rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/10 p-4 text-sm text-fuchsia-100">
-            {t("Mete kòd 6 chif ekip UpMizik la voye ba ou a.")}
+            {t("Mete kòd 6 chif ou resevwa a.")}
           </div>
         )}
 

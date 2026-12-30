@@ -2122,4 +2122,10 @@ export const FR: Record<string, string> = {
   "Ou bezwen èd? Ekri nou": "Besoin d'aide ? Écrivez-nous",
   "Nouvo mizik, konkou ak nouvèl atis yo, dirèk sou telefòn ou.": "Nouvelles musiques, concours et nouvelles des artistes, directement sur votre téléphone.",
   "Antre nan chèn nan": "Rejoindre la chaîne",
+  "Chwazi yon modpas ki diferan de ansyen an.": "Choisissez un mot de passe différent de l'ancien.",
+  "<b>Chanje modpas ou.</b> N ap voye yon <b>kòd 6 chif</b> ba ou pa imèl, touswit. Ak kòd la, w ap ka chwazi yon nouvo modpas.": "<b>Changez votre mot de passe.</b> Nous vous envoyons tout de suite un <b>code à 6 chiffres</b> par e-mail. Avec ce code, vous pourrez choisir un nouveau mot de passe.",
+  "Kòd la ap rive otomatikman nan imèl kont ou an, nan kèk segonn. Gade nan spam yo tou.": "Le code arrive automatiquement dans l'e-mail de votre compte, en quelques secondes. Pensez à regarder dans les spams.",
+  "Pou moun ki pa ka louvri imèl yo ankò: ekip UpMizik la ap voye kòd la sou WhatsApp.": "Si vous n'avez plus accès à votre e-mail : l'équipe UpMizik vous enverra le code sur WhatsApp.",
+  "<b>Kòd la sou wout!</b> Nou voye l nan {to}. Gade nan bwat imèl ou (ak spam yo), kopye kòd la epi mete l isit la.": "<b>Le code est en route !</b> Nous l'avons envoyé à {to}. Regardez dans votre boîte mail (et les spams), copiez le code et collez-le ici.",
+  "Mete kòd 6 chif ou resevwa a.": "Entrez le code à 6 chiffres que vous avez reçu.",
 };
