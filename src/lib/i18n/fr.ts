@@ -2129,4 +2129,9 @@ export const FR: Record<string, string> = {
   "<b>Kòd la sou wout!</b> Nou voye l nan {to}. Gade nan bwat imèl ou (ak spam yo), kopye kòd la epi mete l isit la.": "<b>Le code est en route !</b> Nous l'avons envoyé à {to}. Regardez dans votre boîte mail (et les spams), copiez le code et collez-le ici.",
   "Mete kòd 6 chif ou resevwa a.": "Entrez le code à 6 chiffres que vous avez reçu.",
   "Kòd la pa bon oswa li ekspire. Mande yon nouvo kòd.": "Le code est incorrect ou a expiré. Demandez un nouveau code.",
+  "Yon lèt miniskil (a-z)": "Une lettre minuscule (a-z)",
+  "Yon lèt majiskil (A-Z)": "Une lettre majuscule (A-Z)",
+  "Yon senbòl (egz: ! @ # . -)": "Un symbole (ex : ! @ # . -)",
+  "Modpas la dwe gen yon lèt miniskil, yon lèt majiskil, yon chif AK yon senbòl (egz: Konpa2026!).": "Le mot de passe doit contenir une minuscule, une majuscule, un chiffre ET un symbole (ex : Konpa2026!).",
+  "Egz: Konpa2026! (majiskil, chif, senbòl)": "Ex : Konpa2026! (majuscule, chiffre, symbole)",
 };

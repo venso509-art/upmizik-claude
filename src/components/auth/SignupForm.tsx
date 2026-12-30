@@ -82,7 +82,7 @@ export function SignupForm({ quotes, initialPlan = "listener", referral = "" }: 
           <input name="email" type="email" required autoComplete="email" placeholder={t("ou@egzanp.com")} className={inputClass} />
         </Field>
         <Field label={t("Modpas (pou konekte)")}>
-          <PasswordField placeholder={t("Egz: Konpa2026 (lèt ak chif)")} showStrength />
+          <PasswordField placeholder={t("Egz: Konpa2026! (majiskil, chif, senbòl)")} showStrength />
         </Field>
 
         {isArtist && (

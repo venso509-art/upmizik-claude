@@ -23,7 +23,7 @@ function translateError(error: AuthError): string {
     case "user_already_exists":
       return tk("Gen yon kont ki deja egziste ak imèl sa a.");
     case "weak_password":
-      return tk("Modpas la twò fèb. Itilize omwen 8 karaktè.");
+      return tk("Modpas la dwe gen yon lèt miniskil, yon lèt majiskil, yon chif AK yon senbòl (egz: Konpa2026!).");
     case "over_email_send_rate_limit":
       return tk("Nou voye twòp imèl konfimasyon nan dènye èdtan an. Eseye ankò pita.");
     case "same_password":
