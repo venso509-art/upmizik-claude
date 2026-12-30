@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { loadReels } from "@/lib/reels";
 import { ReelsFeed } from "@/components/reels/ReelsFeed";
+import { ReelsBrowse } from "@/components/reels/ReelsBrowse";
 import { reelUrls } from "@/lib/bunny";
 
 type Props = { searchParams: Promise<{ r?: string; atis?: string; tag?: string }> };
@@ -44,11 +45,14 @@ export default async function ReelsPage({ searchParams }: Props) {
   const { data: { user } } = await supabase.auth.getUser();
 
   const [reels, me, admin] = await Promise.all([
-    loadReels(supabase, { userId: user?.id ?? null, first: sp.r ?? null, artistId: sp.atis, hashtag: sp.tag, limit: 20 }),
+    // San ?r= : paj chwazi a (imaj sèlman), ak plis reels. Ak ?r= : lektè a kòmanse sou reel sa a.
+    loadReels(supabase, { userId: user?.id ?? null, first: sp.r ?? null, artistId: sp.atis, hashtag: sp.tag, limit: sp.r ? 20 : 48 }),
     user ? supabase.from("profiles").select("role, status").eq("id", user.id).maybeSingle() : Promise.resolve({ data: null }),
     user ? supabase.rpc("is_admin") : Promise.resolve({ data: false }),
   ]);
   const canPost = me.data?.role === "artist" && me.data.status === "approved";
+
+  if (!sp.r) return <ReelsBrowse reels={reels} canPost={canPost} query={{ atis: sp.atis, tag: sp.tag }} />;
 
   return (
     <>
