@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Portal } from "@/components/Portal";
 import { useT } from "@/components/LangProvider";
 import { translateNotification } from "@/lib/i18n/notifications";
+import { markRead } from "@/app/mesaj/actions";
 
 export type Incoming = { id: string; type: string; title: string; body: string; link: string | null };
 
@@ -129,7 +130,15 @@ export function NotificationCard({ n, onClose }: { n: Incoming; onClose: () => v
     <div
       className="group pointer-events-auto relative w-full max-w-sm rounded-[1.25rem] bg-[#FFFFFF] shadow-[0_18px_45px_-12px_rgba(14, 14, 14,0.55),0_4px_14px_rgba(14, 14, 14,0.18)] ring-1 ring-[#0E0E0E]/5 motion-safe:animate-toast-pop"
     >
-      <Link href={n.link ?? "/mesaj"} onClick={onClose} className="flex items-center gap-3.5 py-3.5 pl-3.5 pr-10">
+      <Link
+        href={n.link ?? "/mesaj"}
+        onClick={() => {
+          // Klike sou ti kat la = mesaj la li
+          void markRead([n.id]);
+          onClose();
+        }}
+        className="flex items-center gap-3.5 py-3.5 pl-3.5 pr-10"
+      >
         <span
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FFD700] text-[#0E0E0E] shadow-[inset_0_-2px_0_rgba(0,0,0,0.08)]"
           aria-hidden

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteNotification, markAllRead, markRead } from "@/app/mesaj/actions";
 import { useT } from "@/components/LangProvider";
@@ -45,6 +46,7 @@ function timeAgo(iso: string, t: T, lang: Lang) {
 // Yo rete konsa jiskaske moun nan louvri yo (oswa peze « Make tout kòm li »).
 export function Inbox({ items }: { items: InboxItem[] }) {
   const { t, lang } = useT();
+  const router = useRouter();
   const [read, setRead] = useState<Set<string>>(() => new Set(items.filter((i) => i.readAt).map((i) => i.id)));
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   // Seksyon yo fikse lè paj la louvri: yon mesaj ou fèk li pa sote al nan lòt seksyon an (li jis chanje koulè)
@@ -60,6 +62,17 @@ export function Inbox({ items }: { items: InboxItem[] }) {
     if (read.has(id)) return;
     setRead((prev) => new Set(prev).add(id));
     startTransition(() => markRead([id]));
+  }
+
+  // Mesaj ki POKO li: klike nenpòt kote sou li → li make kòm li epi paj li a louvri touswit.
+  // Mesaj ki deja li: klike sou kat la pa fè anyen, se lyen « Wè detay » anba a ki louvri l.
+  // (Si moun nan ap seleksyone tèks pou l kopye, nou pa chanje paj.)
+  function openCard(n: InboxItem) {
+    if (read.has(n.id)) return;
+    open(n.id);
+    if (!n.link) return;
+    if (typeof window !== "undefined" && window.getSelection()?.toString()) return;
+    router.push(n.link);
   }
 
   function openAll() {
@@ -89,8 +102,18 @@ export function Inbox({ items }: { items: InboxItem[] }) {
     return (
       <li
         key={n.id}
-        onClick={() => open(n.id)}
-        className={`group relative overflow-hidden rounded-2xl border p-5 transition duration-300 motion-safe:animate-fade-up ${
+        onClick={() => openCard(n)}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openCard(n);
+          }
+        }}
+        role={isNew ? (n.link ? "link" : "button") : undefined}
+        tabIndex={isNew ? 0 : undefined}
+        aria-label={isNew ? n.title : undefined}
+        className={`group relative overflow-hidden rounded-2xl border p-5 transition duration-300 motion-safe:animate-fade-up focus-visible:outline focus-visible:outline-2 focus-visible:outline-citron-400 ${
           isNew
             ? "cursor-pointer border-citron-400/60 bg-gradient-to-br from-citron-400/[0.16] via-zinc-900/80 to-zinc-900/60 shadow-lg shadow-citron-400/10 hover:border-citron-300"
             : "border-zinc-800/80 bg-zinc-900/30"
@@ -117,7 +140,7 @@ export function Inbox({ items }: { items: InboxItem[] }) {
             <div className="mt-3 flex flex-wrap items-center gap-4 text-xs">
               <span className={isNew ? "font-semibold text-citron-300" : "text-zinc-500"}>{timeAgo(n.createdAt, t, lang)}</span>
               {n.link && (
-                <Link href={n.link} onClick={() => open(n.id)} className={`font-semibold ${isNew ? "text-citron-300 hover:text-citron-200" : "text-fuchsia-400 hover:text-fuchsia-300"}`}>
+                <Link href={n.link} onClick={(e) => { e.stopPropagation(); open(n.id); }} className={`font-semibold ${isNew ? "text-citron-300 hover:text-citron-200" : "text-fuchsia-400 hover:text-fuchsia-300"}`}>
                   {t("Wè detay")}
                 </Link>
               )}
