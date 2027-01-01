@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { reviewRegistration } from "@/app/admin/enskripsyon/actions";
+import { reviewRegistration, type NotifyChannel } from "@/app/admin/enskripsyon/actions";
+import { whatsappLink } from "@/lib/donations";
 import { DONATION_METHODS, formatHTG, formatUSD, type DonationMethod } from "@/lib/donations";
 import { formatDate } from "@/lib/finance";
 import { FormMessage, inputClass } from "@/components/auth/ui";
@@ -45,7 +46,14 @@ const BADGE = {
 };
 
 // Desizyon admin nan sot pran: pou n louvri pop-up mesaj la (WhatsApp/imèl)
-type FollowUp = { r: AdminRegistration; decision: "verified" | "rejected"; reason: string | null };
+type FollowUp = {
+  r: AdminRegistration;
+  decision: "verified" | "rejected";
+  reason: string | null;
+  channel: NotifyChannel;
+  emailedTo?: string;
+  emailError?: string;
+};
 
 function RegistrationCard({ r, onReviewed }: { r: AdminRegistration; onReviewed: (f: FollowUp) => void }) {
   const [rejecting, setRejecting] = useState(false);
@@ -53,14 +61,52 @@ function RegistrationCard({ r, onReviewed }: { r: AdminRegistration; onReviewed:
   const [zoom, setZoom] = useState(false);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
+  // Kijan atis la resevwa avi a: imèl (otomatik) oswa WhatsApp (mesaj la deja ekri)
+  const [channel, setChannel] = useState<NotifyChannel>(r.email || !r.phone ? "email" : "whatsapp");
 
   function run(approve: boolean) {
     startTransition(async () => {
-      const res = await reviewRegistration(r.id, approve, note);
+      const res = await reviewRegistration(r.id, approve, note, channel);
       setError(res.error);
-      if (!res.error) onReviewed({ r, decision: approve ? "verified" : "rejected", reason: approve ? null : note.trim() });
+      if (!res.error)
+        onReviewed({
+          r,
+          decision: approve ? "verified" : "rejected",
+          reason: approve ? null : note.trim(),
+          channel,
+          emailedTo: res.emailedTo,
+          emailError: res.emailError,
+        });
     });
   }
+
+  const channelPicker = r.status === "pending" && (r.email || r.phone) && (
+    <fieldset className="pt-1">
+      <legend className="mb-1.5 text-xs text-zinc-500">Voye avi a bay atis la pa:</legend>
+      <div className="flex flex-wrap gap-2">
+        {r.email && (
+          <button
+            type="button"
+            onClick={() => setChannel("email")}
+            aria-pressed={channel === "email"}
+            className={`rounded-lg border px-3 py-1.5 text-sm transition ${channel === "email" ? "border-citron-400 bg-citron-400/10 text-white" : "border-zinc-700 text-zinc-400 hover:text-white"}`}
+          >
+            Imèl (otomatik)
+          </button>
+        )}
+        {r.phone && (
+          <button
+            type="button"
+            onClick={() => setChannel("whatsapp")}
+            aria-pressed={channel === "whatsapp"}
+            className={`rounded-lg border px-3 py-1.5 text-sm transition ${channel === "whatsapp" ? "border-emerald-400 bg-emerald-400/10 text-white" : "border-zinc-700 text-zinc-400 hover:text-white"}`}
+          >
+            WhatsApp
+          </button>
+        )}
+      </div>
+    </fieldset>
+  );
 
   return (
     <li className="grid gap-5 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 sm:grid-cols-[10rem_1fr]">
@@ -107,6 +153,8 @@ function RegistrationCard({ r, onReviewed }: { r: AdminRegistration; onReviewed:
 
         <FormMessage error={error} />
 
+        {!rejecting && channelPicker}
+
         {r.status === "pending" && !rejecting && (
           <div className="flex flex-wrap gap-2 pt-1">
             <button
@@ -139,6 +187,7 @@ function RegistrationCard({ r, onReviewed }: { r: AdminRegistration; onReviewed:
             />
             <p className="text-xs text-zinc-500">Rezon tou pare (klike pou chwazi, ou ka modifye l apre):</p>
             <ReasonChips reasons={REJECT_REASONS.registration} onPick={setNote} />
+            {channelPicker}
             <div className="flex justify-end gap-2">
               <button onClick={() => setRejecting(false)} disabled={pending} className="rounded-lg px-4 py-2 text-sm text-zinc-400 hover:text-white">
                 Anile
@@ -179,12 +228,16 @@ function RegistrationCard({ r, onReviewed }: { r: AdminRegistration; onReviewed:
   );
 }
 
-// Pop-up apre yon desizyon: mesaj la deja ekri dapre chwa a, admin nan jis voye l sou WhatsApp oswa imèl
+// Pop-up apre yon desizyon:
+// - Imèl: li deja pati otomatikman, admin nan jis wè konfimasyon an
+// - WhatsApp: yon sèl bouton, mesaj la deja ekri, WhatsApp louvri pou l voye l
 function FollowUpModal({ followUp, onClose }: { followUp: FollowUp; onClose: () => void }) {
-  const { r, decision, reason } = followUp;
+  const { r, decision, reason, channel, emailedTo, emailError } = followUp;
   const approved = decision === "verified";
-  // Plizyè modèl pou desizyon sa a: remèsiman si l apwouve, rezon an si l rejte
   const followTemplates = approved ? registrationApprovedTemplates(r.artistName) : registrationRejectedTemplates(r.artistName, reason);
+  const waText = followTemplates[0].text;
+  // Si imèl la pa t ka pati, oswa pou yon lòt mesaj: bwat kontak manyèl la
+  const showManual = channel === "email" ? Boolean(emailError) : false;
   return (
     <Portal>
       <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
@@ -202,19 +255,47 @@ function FollowUpModal({ followUp, onClose }: { followUp: FollowUp; onClose: () 
             <p className="mt-1 text-sm text-white/80">🔔 Mesaj la deja voye otomatikman nan bwat mesaj atis la sou sit la.</p>
           </div>
           <div className="space-y-3 p-6">
-            <p className="text-sm text-zinc-300">Voye l tou sou WhatsApp oswa imèl, pou atis la wè l touswit:</p>
-            <ArtistContactBox
-              artistId={r.artistId}
-              name={r.artistName}
-              email={r.email}
-              phone={r.phone}
-              reason={reason}
-              defaultBody={followTemplates[0].text}
-              templates={followTemplates}
-              initiallyOpen
-              showInApp={false}
-              onClose={onClose}
-            />
+            {channel === "email" && emailedTo && (
+              <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-100">
+                📧 Imèl la pati otomatikman bay <b>{emailedTo}</b>. Ou pa gen anyen pou fè.
+              </p>
+            )}
+            {channel === "email" && emailError && (
+              <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100">
+                Imèl otomatik la pa t ka pati: {emailError} Ou ka voye l alamen anba a.
+              </p>
+            )}
+            {channel === "whatsapp" && r.phone && (
+              <>
+                <p className="text-sm text-zinc-300">Mesaj la deja ekri. Peze bouton an, WhatsApp ap louvri, epi peze « Voye ».</p>
+                <a
+                  href={whatsappLink(r.phone, waText)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={onClose}
+                  className="block rounded-xl bg-emerald-600 px-4 py-3 text-center font-semibold text-white transition hover:bg-emerald-500"
+                >
+                  Voye sou WhatsApp
+                </a>
+              </>
+            )}
+            {showManual && (
+              <ArtistContactBox
+                artistId={r.artistId}
+                name={r.artistName}
+                email={r.email}
+                phone={r.phone}
+                reason={reason}
+                defaultBody={followTemplates[0].text}
+                templates={followTemplates}
+                initiallyOpen
+                showInApp={false}
+                onClose={onClose}
+              />
+            )}
+            <button type="button" onClick={onClose} className="w-full rounded-xl border border-zinc-700 px-4 py-2.5 text-sm text-zinc-300 hover:text-white">
+              Fèmen
+            </button>
           </div>
         </div>
       </div>
