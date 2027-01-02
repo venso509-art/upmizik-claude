@@ -68,6 +68,13 @@ export default async function AdminPasswordResetsPage(props: { searchParams: Pro
     ...TABS.map((t) => t.statuses.length === 0 ? Promise.resolve({ count: autoTotal ?? 0 }) : supabase.from("password_resets").select("id", { count: "exact", head: true }).in("status", [...t.statuses])),
   ]);
 
+  // Phone saved on each account, to compare with the number the requester typed
+  const ids = (data ?? []).map((r) => r.id);
+  const { data: phones } = ids.length
+    ? await supabase.rpc("admin_password_reset_phones", { p_ids: ids })
+    : { data: [] };
+  const phoneById = new Map(((phones ?? []) as { reset_id: string; account_phone: string | null }[]).map((p) => [p.reset_id, p.account_phone]));
+
   const requests: AdminPasswordReset[] = (data ?? []).map((r) => {
     const u = Array.isArray(r.user) ? r.user[0] : r.user;
     return {
@@ -76,6 +83,7 @@ export default async function AdminPasswordResetsPage(props: { searchParams: Pro
       email: r.email,
       contactKind: r.contact_kind,
       contact: r.contact,
+      accountPhone: phoneById.get(r.id) ?? null,
       code: r.code,
       status: r.status,
       attempts: r.attempts,

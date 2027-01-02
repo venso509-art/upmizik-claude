@@ -10,6 +10,8 @@ export type AdminPasswordReset = {
   email: string;
   contactKind: "whatsapp" | "email";
   contact: string;
+  // Phone saved on the account (artist_private), null when the account has none
+  accountPhone: string | null;
   code: string;
   status: "pending" | "sent" | "used" | "locked" | "cancelled";
   attempts: number;
@@ -42,6 +44,24 @@ export function resetMessage(r: Pick<AdminPasswordReset, "name" | "email" | "cod
   );
 }
 
+// Compare the last 8 digits so "+509 3412 3456" and "34123456" match
+const lastDigits = (v: string) => v.replace(/\D/g, "").slice(-8);
+
+// Does the contact the requester typed belong to the account?
+function contactCheck(r: AdminPasswordReset): { ok: boolean; text: string } {
+  if (r.contactKind === "email") {
+    return r.contact.trim().toLowerCase() === r.email.trim().toLowerCase()
+      ? { ok: true, text: "Imèl sa a se imèl kont lan." }
+      : { ok: false, text: "Atansyon: imèl sa a pa imèl kont lan. Pa voye kòd la si w pa fin sèten se moun nan." };
+  }
+  if (!r.accountPhone) {
+    return { ok: false, text: "Kont sa a pa gen nimewo anrejistre. Verifye idantite moun nan yon lòt jan, oswa di l itilize kòd imèl otomatik la." };
+  }
+  return lastDigits(r.contact) === lastDigits(r.accountPhone)
+    ? { ok: true, text: `Nimewo a menm ak sa ki sou kont lan (${r.accountPhone}).` }
+    : { ok: false, text: `Atansyon: nimewo sou kont lan se ${r.accountPhone}. Li pa menm ak nimewo moun nan bay la. Pa voye kòd la.` };
+}
+
 function ResetCard({ r }: { r: AdminPasswordReset }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string>();
@@ -49,6 +69,7 @@ function ResetCard({ r }: { r: AdminPasswordReset }) {
   const active = r.status === "pending" || r.status === "sent";
   const expired = active && new Date(r.expiresAt) < new Date();
   const message = resetMessage(r);
+  const check = contactCheck(r);
 
   async function copy(what: "code" | "message") {
     try {
@@ -85,6 +106,16 @@ function ResetCard({ r }: { r: AdminPasswordReset }) {
         </div>
         <span className="rounded-full bg-zinc-800 px-3 py-1 text-xs text-zinc-300">{expired ? "⌛ Ekspire" : STATUS_LABEL[r.status]}</span>
       </div>
+
+      {active && !expired && (
+        <p
+          className={`mt-3 rounded-lg border px-3 py-2 text-sm ${
+            check.ok ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-red-500/40 bg-red-500/10 text-red-200"
+          }`}
+        >
+          {check.text}
+        </p>
+      )}
 
       <p className="mt-3 text-sm text-zinc-400">
         Pwoblèm nan: moun sa a bliye modpas li e li mande yon kòd pou l chanje l. Voye kòd la ba li sou{" "}
