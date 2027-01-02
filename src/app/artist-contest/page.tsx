@@ -137,7 +137,8 @@ export default async function ArtistContestPage(props: { searchParams: Promise<{
   const { data: songRows } = !demo && songIds.length
     ? await supabase.from("songs").select(SONG_SELECT).in("id", songIds).returns<SongRow[]>()
     : { data: [] as SongRow[] };
-  const covers = new Map((songRows ?? []).map((s) => [s.id, toTrack(supabase, s).coverUrl]));
+  const tracks = new Map((songRows ?? []).map((s) => [s.id, toTrack(supabase, s)]));
+  const covers = new Map([...tracks].map(([id, tr]) => [id, tr.coverUrl]));
   const cards: { c: ContestCardData; rank: number }[] = rows.map((r, i) => ({
     rank: i + 1,
     c: {
@@ -153,6 +154,8 @@ export default async function ArtistContestPage(props: { searchParams: Promise<{
   }));
   // Atis ki nan lyen an parèt an premye
   if (focus) cards.sort((a, b) => (a.c.artistId === focus.artist_id ? -1 : b.c.artistId === focus.artist_id ? 1 : 0));
+  // Tapping a cover plays that song, then the other contest songs in the page order
+  const contestQueue = cards.map(({ c }) => (c.songId ? tracks.get(c.songId) : undefined)).filter((tr) => !!tr);
   const labels = {
     share: t("Pataje"),
     support: t("Sipòte"),
@@ -279,7 +282,15 @@ export default async function ArtistContestPage(props: { searchParams: Promise<{
           ) : (
             <div className="mt-8 grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
               {cards.map(({ c, rank }) => (
-                <ContestCard key={c.entryId} c={c} rank={rank} focus={c.artistId === focus?.artist_id} labels={labels} />
+                <ContestCard
+                  key={c.entryId}
+                  c={c}
+                  rank={rank}
+                  focus={c.artistId === focus?.artist_id}
+                  labels={labels}
+                  track={c.songId ? (tracks.get(c.songId) ?? null) : null}
+                  queue={contestQueue}
+                />
               ))}
             </div>
           )}

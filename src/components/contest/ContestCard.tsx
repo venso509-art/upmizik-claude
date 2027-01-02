@@ -5,6 +5,8 @@ import { LineIcon } from "@/components/LineIcon";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { CoverImage } from "@/components/CoverImage";
 import { displayTitle } from "@/lib/displayTitle";
+import { ContestCoverPlay } from "@/components/contest/ContestCoverPlay";
+import type { Track } from "@/components/player/PlayerProvider";
 
 // ===== Kat "pochèt vinil" Artist Contest la =====
 // Kouvèti a se pochèt la; disk la soti sou kote dwat la (etikèt sitwon). 3 bouton sèlman: Pataje · Sipòte · Kòmante.
@@ -30,7 +32,21 @@ const DISC_STYLE: React.CSSProperties = {
     "radial-gradient(circle, #FFD700 0 15%, #0d0d0d 15% 17%, transparent 17%), repeating-radial-gradient(circle, #0d0d0d 0 1.5px, #262626 1.5px 3px)",
 };
 
-export function ContestCard({ c, rank, focus = false, labels }: { c: ContestCardData; rank: number; focus?: boolean; labels: Labels }) {
+export function ContestCard({
+  c,
+  rank,
+  focus = false,
+  labels,
+  track = null,
+  queue = [],
+}: {
+  c: ContestCardData;
+  rank: number;
+  focus?: boolean;
+  labels: Labels;
+  track?: Track | null;
+  queue?: Track[];
+}) {
   const action =
     "flex flex-1 items-center justify-center gap-1.5 py-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-citron-400";
 
@@ -40,7 +56,9 @@ export function ContestCard({ c, rank, focus = false, labels }: { c: ContestCard
       <div className="relative w-[82%]">
         <span className="absolute inset-y-[3%] left-[24%] aspect-square rounded-full shadow-[inset_0_0_0_1px_#3f3f46]" style={DISC_STYLE} aria-hidden />
         <div className="relative aspect-square overflow-hidden rounded-[3px] bg-zinc-800 shadow-[8px_0_24px_rgba(0,0,0,0.65)]">
-          <CoverImage coverUrl={c.coverUrl} title={c.songTitle ?? c.artistName} />
+          <ContestCoverPlay track={track} queue={queue}>
+            <CoverImage coverUrl={c.coverUrl} title={c.songTitle ?? c.artistName} />
+          </ContestCoverPlay>
         </div>
       </div>
 
