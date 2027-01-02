@@ -44,8 +44,12 @@ export function resetMessage(r: Pick<AdminPasswordReset, "name" | "email" | "cod
   );
 }
 
-// Compare the last 8 digits so "+509 3412 3456" and "34123456" match
-const lastDigits = (v: string) => v.replace(/\D/g, "").slice(-8);
+// Full international form, same rule as whatsappLink: "+509 3412 3456", "0050934123456"
+// and "34123456" all become "50934123456". A foreign number never matches a Haitian one.
+const normPhone = (v: string) => {
+  const d = v.replace(/\D/g, "").replace(/^00/, "");
+  return d.length === 8 ? `509${d}` : d;
+};
 
 // Does the contact the requester typed belong to the account?
 function contactCheck(r: AdminPasswordReset): { ok: boolean; text: string } {
@@ -57,7 +61,8 @@ function contactCheck(r: AdminPasswordReset): { ok: boolean; text: string } {
   if (!r.accountPhone) {
     return { ok: false, text: "Kont sa a pa gen nimewo anrejistre. Verifye idantite moun nan yon lòt jan, oswa di l itilize kòd imèl otomatik la." };
   }
-  return lastDigits(r.contact) === lastDigits(r.accountPhone)
+  const typed = normPhone(r.contact);
+  return typed.length >= 10 && typed === normPhone(r.accountPhone)
     ? { ok: true, text: `Nimewo a menm ak sa ki sou kont lan (${r.accountPhone}).` }
     : { ok: false, text: `Atansyon: nimewo sou kont lan se ${r.accountPhone}. Li pa menm ak nimewo moun nan bay la. Pa voye kòd la.` };
 }
@@ -91,7 +96,7 @@ function ResetCard({ r }: { r: AdminPasswordReset }) {
 
   const sendHref =
     r.contactKind === "whatsapp"
-      ? whatsappLink(r.contact, message)
+      ? whatsappLink(check.ok && r.accountPhone ? r.accountPhone : r.contact, message)
       : `mailto:${r.contact}?subject=${encodeURIComponent("Kòd UpMizik pou chanje modpas ou")}&body=${encodeURIComponent(message)}`;
 
   return (
