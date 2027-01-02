@@ -215,7 +215,19 @@ export default async function ArtistContestPage(props: { searchParams: Promise<{
           <ContestInviteButton startDate={started ? null : fmtDay(haitiMidnight(startMonth))} />
         </div>
         {timer && <ContestTimer {...timer} />}
-        {resCount && (
+        {/* Contest already running: no reservations, approved artists who are not in yet go to their dashboard */}
+        {started && reserveMode === "artist" && user && !rows.some((r) => r.artist_id === user.id) && (
+          <section aria-labelledby="antre" className="mt-4 flex flex-col gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 id="antre" className="font-semibold text-white">{t("Antre nan konkou mwa sa a")}</h2>
+              <p className="mt-1 text-sm text-zinc-300">{t("Antre a gratis. Chwazi yon chante nan dashboard ou.")}</p>
+            </div>
+            <Link href="/dashboard#konkou" className="shrink-0 rounded-full bg-[#FFD700] px-5 py-2.5 text-center text-sm font-semibold text-zinc-950 hover:bg-[#ffe033]">
+              {t("Antre kounye a")}
+            </Link>
+          </section>
+        )}
+        {!started && resCount && (
           <ContestReserve
             mode={reserveMode}
             monthLabel={new Date(`${resCount.month.slice(0, 10)}T12:00:00Z`).toLocaleDateString("fr-HT", { month: "long", year: "numeric" })}
